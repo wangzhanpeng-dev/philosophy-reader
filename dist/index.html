@@ -3,7 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f8f6f0">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f7f7f5" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#181819" media="(prefers-color-scheme: dark)">
   <meta name="description" content="从人物、哲学问题和原著进入思想读本。阅读哲学家的主要观点、比较不同论证，并找到适合开始的书。">
   <title>思想读本 · 从一个问题开始读哲学</title>
   <link rel="icon" href="assets/reader-icon.png" type="image/png">
@@ -15,42 +17,56 @@
   <a class="skip-link" href="#main">跳到正文</a>
   <header class="masthead"><div class="shell masthead-inner">
     <a class="brand" href="#top"><span class="brand-mark"><i class="book-icon" aria-hidden="true"></i></span><span>思想读本</span></a>
-    <div class="nav-group"><nav class="main-nav" aria-label="网站导航">
-      <a href="#people">思想家</a><a href="#topics">哲学问题</a><a href="#reading">原著精读</a><a href="#library">书籍</a><a href="#routes">阅读路线</a>
+    <nav class="main-nav" aria-label="网站导航">
+      <a href="#top">导览</a><a href="#people">思想家</a><a href="#topics" aria-label="哲学问题"><span class="nav-long">哲学</span>问题</a><a href="#reading" aria-label="原著精读"><span class="nav-long">原著</span>精读</a><a href="#library">书库</a><a href="#routes" aria-label="阅读路线"><span class="nav-long">阅读</span>路线</a>
     </nav>
-    <details class="type-control">
-      <summary aria-label="调整正文字号" title="调整正文字号"><span aria-hidden="true">A<span>a</span></span></summary>
-      <fieldset class="type-options"><legend>正文字号</legend>
-        <label><input type="radio" name="text-size" value="normal" checked> 标准</label>
-        <label><input type="radio" name="text-size" value="large"> 较大</label>
-        <label><input type="radio" name="text-size" value="largest"> 大字</label>
-      </fieldset>
-    </details></div>
+    <details class="type-control enhanced-only">
+        <summary aria-label="调整正文字号" title="调整正文字号"><span aria-hidden="true">A<span>a</span></span></summary>
+        <fieldset class="type-options"><legend>正文字号</legend>
+          <label><input type="radio" name="text-size" value="normal" checked>标准</label>
+          <label><input type="radio" name="text-size" value="large">较大</label>
+          <label><input type="radio" name="text-size" value="largest">大字</label>
+        </fieldset>
+      </details>
   </div></header>
 
   <main id="main">
-    <section class="hero"><div class="shell hero-grid">
-      <div class="hero-copy"><p class="kicker"><span aria-hidden="true"></span>一本可以慢慢读的思想读本</p>
-        <h1>从一个问题<br><em>开始读哲学</em></h1>
-        <p class="hero-intro">认识思想家，读懂重要观点，找到值得翻开的书。循着自己关心的问题，和不同时代的思想相遇。</p>
-        <div class="hero-actions"><a class="primary-action" href="#people"><i class="book-icon" aria-hidden="true"></i>开始阅读</a><a class="text-action" href="#routes">看看阅读路线</a></div>
-        <p class="hero-count"><span>16 位思想家</span><span>70 个观点</span><span>35 本书</span></p>
+    <section class="shell hero" aria-labelledby="welcome-title">
+      <figure class="hero-art"><img src="assets/library-cover.webp" width="1300" height="867" fetchpriority="high" alt="摊开的旧书、古典雕像与藏书室组成的版画"></figure>
+      <div class="hero-copy">
+        <p class="hero-count">16 位思想家 <span>·</span> 70 个观点 <span>·</span> 35 本书</p>
+        <h1 id="welcome-title">从一个问题<br>开始读哲学</h1>
+        <p class="hero-intro">自由意味着什么？欲望从哪里来？<br>带着自己的问题，读思想家的回答。</p>
+        <div class="hero-actions"><a class="primary-action" href="#topics">从问题读起</a><a class="text-action" href="#library">浏览书库</a></div>
       </div>
-      <figure class="hero-art"><img src="assets/library-cover.webp" width="1300" height="867" fetchpriority="high" alt="旧书、藏书室与雕像的版画风格拼贴"></figure>
-    </div></section>
+    </section>
 
-    <section class="entry-chapter"><div class="shell">
-      <div class="entry-title"><p class="kicker"><span aria-hidden="true"></span>选择你的入口</p><h2>从感兴趣的地方读起</h2></div>
-      <div class="entry-grid">
-        <a href="#people"><span class="entry-icon entry-people" aria-hidden="true">人</span><span><strong>认识思想家</strong><small>找到他的核心问题与主要观点</small></span><span class="entry-plus" aria-hidden="true">＋</span></a>
-        <a href="#topics"><span class="entry-icon entry-topics" aria-hidden="true">问</span><span><strong>从问题出发</strong><small>对照不同思想家的回答</small></span><span class="entry-plus" aria-hidden="true">＋</span></a>
-        <a href="#library"><span class="entry-icon entry-books" aria-hidden="true">书</span><span><strong>翻开一本书</strong><small>找到起读章节和阅读问题</small></span><span class="entry-plus" aria-hidden="true">＋</span></a>
-      </div>
-    </div></section>
+    <section class="shell spotlight" aria-labelledby="spotlight-title">
+      <div class="section-heading"><div><p class="kicker">专题选读</p><h2 id="spotlight-title">欲望、他者与选择</h2></div>
+        <a class="section-link" href="#reading">全部精读</a></div>
+      <div class="feature-grid">
+      <a class="feature-card" href="#lesson-freud-resistance" data-open-profile>
+        <span class="feature-portrait"><img src="assets/freud.webp" alt="" loading="lazy"></span>
+        <div class="feature-copy"><p class="feature-author">弗洛伊德</p>
+          <h3>从阻抗到压抑的推论</h3><p class="feature-book">《精神分析引论》</p>
+        </div>
+      </a>
+      <a class="feature-card" href="#lesson-lacan-mirror" data-open-profile>
+        <span class="feature-portrait"><img src="assets/lacan.webp" alt="" loading="lazy"></span>
+        <div class="feature-copy"><p class="feature-author">拉康</p>
+          <h3>镜中完整形象与自我认同</h3><p class="feature-book">《文集》</p>
+        </div>
+      </a>
+      <a class="feature-card" href="#lesson-sartre-choice" data-open-profile>
+        <span class="feature-portrait"><img src="assets/sartre.webp" alt="" loading="lazy"></span>
+        <div class="feature-copy"><p class="feature-author">萨特</p>
+          <h3>青年该留下还是离开</h3><p class="feature-book">《存在主义是一种人道主义》</p>
+        </div>
+      </a></div>
+    </section>
 
     <section id="people" class="shell chapter people-chapter" aria-labelledby="people-title">
-      <div class="section-heading"><div><p class="kicker"><span aria-hidden="true"></span>思想家</p><h2 id="people-title">人和他们的问题</h2><p class="section-intro">打开人物页，从思想的核心问题读起，再沿着观点找到原著。</p></div>
-        <span class="section-meta">16 位思想家</span></div>
+      <div class="section-heading"><div><h2 id="people-title">思想家</h2><p class="section-intro">从一个人的核心问题出发，找到他的观点与原著。</p></div></div>
       <div class="people-controls enhanced-only">
         <div class="search-wrap"><label for="people-search">搜索人物、观点或书名</label><div class="search-field"><span class="search-icon" aria-hidden="true"></span><input id="people-search" type="search" placeholder="例如：无意识、自由、理想国" autocomplete="off"></div></div>
         <fieldset class="filter-group"><legend>选择时期或领域</legend><div class="filter-buttons" aria-label="人物筛选">
@@ -68,118 +84,118 @@
         <div class="card-eyebrow"><span>儒家</span><span>公元前551–前479年</span></div>
         <div class="card-name"><h3>孔子</h3><span class="person-latin" lang="en">Confucius</span></div>
         <p>一个人怎样学会在具体处境中待人得体？</p>
-        <span class="card-action">阅读人物 <span aria-hidden="true">＋</span></span>
+        <span class="card-meta">4 个观点 · 2 本书</span>
       </a>
       <a class="person-card" href="#person-plato" data-person="plato"
          data-era="古典" data-tradition="古希腊哲学" data-search="柏拉图 plato 约前428—前348 古典 古希腊哲学 从众人认可的意见，怎样走到有根据的知识？ 反诘与省察 理念与知识 洞穴与教育 正义与灵魂秩序 苏格拉底的申辩 理想国 归还武器为何可能不正义" data-open-profile>
         <div class="card-eyebrow"><span>古希腊哲学</span><span>约前428—前348</span></div>
         <div class="card-name"><h3>柏拉图</h3><span class="person-latin" lang="en">Plato</span></div>
         <p>从众人认可的意见，怎样走到有根据的知识？</p>
-        <span class="card-action">阅读人物 <span aria-hidden="true">＋</span></span>
+        <span class="card-meta">4 个观点 · 2 本书</span>
       </a>
       <a class="person-card" href="#person-aristotle" data-person="aristotle"
          data-era="古典" data-tradition="古希腊哲学" data-search="亚里士多德 aristotle 前384—前322 古典 古希腊哲学 说明一件事是什么，和说明它为何如此，有何关联？ 幸福与人的活动 德性与中道 质料与形式 四因说 尼各马可伦理学 物理学 人的功能与幸福" data-open-profile>
         <div class="card-eyebrow"><span>古希腊哲学</span><span>前384—前322</span></div>
         <div class="card-name"><h3>亚里士多德</h3><span class="person-latin" lang="en">Aristotle</span></div>
         <p>说明一件事是什么，和说明它为何如此，有何关联？</p>
-        <span class="card-action">阅读人物 <span aria-hidden="true">＋</span></span>
+        <span class="card-meta">4 个观点 · 2 本书</span>
       </a>
       <a class="person-card" href="#person-zhuangzi" data-person="zhuangzi"
          data-era="古典" data-tradition="道家" data-search="庄子 zhuangzi 约公元前4世纪 古典 道家 当自己的判断也有来处，怎样活得更自在？ 逍遥与所待 齐物与成心 养生与技艺 心斋 庄子 庄子集释 庖丁的刀为什么能持久" data-open-profile>
         <div class="card-eyebrow"><span>道家</span><span>约公元前4世纪</span></div>
         <div class="card-name"><h3>庄子</h3><span class="person-latin" lang="en">Zhuangzi</span></div>
         <p>当自己的判断也有来处，怎样活得更自在？</p>
-        <span class="card-action">阅读人物 <span aria-hidden="true">＋</span></span>
+        <span class="card-meta">4 个观点 · 2 本书</span>
       </a>
       <a class="person-card" href="#person-nagarjuna" data-person="nagarjuna"
          data-era="古典" data-tradition="佛教中观" data-search="龙树 nāgārjuna 约公元150–250年 古典 佛教中观 事物依赖条件而存在，还能有固定自性吗？ 缘起与性空 世俗谛与胜义谛 去者与去法 空与破执 中论 回诤论 空与日常因果怎样相容" data-open-profile>
         <div class="card-eyebrow"><span>佛教中观</span><span>约公元150–250年</span></div>
         <div class="card-name"><h3>龙树</h3><span class="person-latin" lang="en">Nāgārjuna</span></div>
         <p>事物依赖条件而存在，还能有固定自性吗？</p>
-        <span class="card-action">阅读人物 <span aria-hidden="true">＋</span></span>
+        <span class="card-meta">4 个观点 · 2 本书</span>
       </a>
       <a class="person-card" href="#person-descartes" data-person="descartes"
          data-era="近代" data-tradition="理性主义" data-search="笛卡尔 rené descartes 1596—1650 近代 理性主义 如果怀疑一直推下去，有什么在怀疑中仍然成立？ 方法怀疑 我思的确定性 蜡块与判断 心身区分与结合 方法谈 第一哲学沉思集 怀疑中留下了什么" data-open-profile>
         <div class="card-eyebrow"><span>理性主义</span><span>1596—1650</span></div>
         <div class="card-name"><h3>笛卡尔</h3><span class="person-latin" lang="en">René Descartes</span></div>
         <p>如果怀疑一直推下去，有什么在怀疑中仍然成立？</p>
-        <span class="card-action">阅读人物 <span aria-hidden="true">＋</span></span>
+        <span class="card-meta">4 个观点 · 2 本书</span>
       </a>
       <a class="person-card" href="#person-hume" data-person="hume"
          data-era="近代" data-tradition="经验主义" data-search="休谟 david hume 1711—1776 近代 经验主义 从过去的经验走向未来的预期，这一步靠什么？ 印象与观念 归纳与习惯 必然联系 道德情感与效用 人类理解研究 道德原则研究 过去为什么不能证明未来" data-open-profile>
         <div class="card-eyebrow"><span>经验主义</span><span>1711—1776</span></div>
         <div class="card-name"><h3>休谟</h3><span class="person-latin" lang="en">David Hume</span></div>
         <p>从过去的经验走向未来的预期，这一步靠什么？</p>
-        <span class="card-action">阅读人物 <span aria-hidden="true">＋</span></span>
+        <span class="card-meta">4 个观点 · 2 本书</span>
       </a>
       <a class="person-card" href="#person-kant" data-person="kant"
          data-era="近代" data-tradition="批判哲学" data-search="康德 immanuel kant 1724–1804 近代 批判哲学 经验何以成为知识，义务凭什么约束我们？ 先验观念论 因果与经验次序 定言命令 意志自律 道德形而上学奠基 纯粹理性批判 虚假承诺如何经受普遍化检验" data-open-profile>
         <div class="card-eyebrow"><span>批判哲学</span><span>1724–1804</span></div>
         <div class="card-name"><h3>康德</h3><span class="person-latin" lang="en">Immanuel Kant</span></div>
         <p>经验何以成为知识，义务凭什么约束我们？</p>
-        <span class="card-action">阅读人物 <span aria-hidden="true">＋</span></span>
+        <span class="card-meta">4 个观点 · 2 本书</span>
       </a>
       <a class="person-card" href="#person-marx" data-person="marx"
          data-era="现代" data-tradition="历史唯物主义与政治经济学批判" data-search="马克思 karl marx 1818–1883 现代 历史唯物主义与政治经济学批判 人与人的劳动关系为何表现为物的力量？ 异化劳动 历史唯物主义 商品拜物教 剩余价值 1844年经济学哲学手稿 资本论（第一卷） 商品何以显得有自己的力量" data-open-profile>
         <div class="card-eyebrow"><span>历史唯物主义与政治经济学批判</span><span>1818–1883</span></div>
         <div class="card-name"><h3>马克思</h3><span class="person-latin" lang="en">Karl Marx</span></div>
         <p>人与人的劳动关系为何表现为物的力量？</p>
-        <span class="card-action">阅读人物 <span aria-hidden="true">＋</span></span>
+        <span class="card-meta">4 个观点 · 2 本书</span>
       </a>
       <a class="person-card" href="#person-nietzsche" data-person="nietzsche"
          data-era="现代" data-tradition="谱系学与价值批判" data-search="尼采 friedrich nietzsche 1844–1900 现代 谱系学与价值批判 我们珍视的道德价值从何而来，又鼓励怎样的生活？ 上帝之死 道德谱系学 怨恨与价值倒转 永恒轮回 快乐的科学 论道德的谱系 用途能够解释一种做法的起源吗" data-open-profile>
         <div class="card-eyebrow"><span>谱系学与价值批判</span><span>1844–1900</span></div>
         <div class="card-name"><h3>尼采</h3><span class="person-latin" lang="en">Friedrich Nietzsche</span></div>
         <p>我们珍视的道德价值从何而来，又鼓励怎样的生活？</p>
-        <span class="card-action">阅读人物 <span aria-hidden="true">＋</span></span>
+        <span class="card-meta">4 个观点 · 2 本书</span>
       </a>
       <a class="person-card" href="#person-freud" data-person="freud"
          data-era="现代" data-tradition="精神分析" data-search="弗洛伊德 sigmund freud 1856—1939 现代 精神分析 一个人为什么会做自己并不完全理解的事？ 无意识与压抑 梦的工作 症状的折中形成 移情 本我、自我与超我 重复强迫 精神分析引论 梦的解析 自我与本我 从阻抗到压抑的推论 为什么自我也可能是无意识的" data-open-profile>
         <div class="card-eyebrow"><span>精神分析</span><span>1856—1939</span></div>
         <div class="card-name"><h3>弗洛伊德</h3><span class="person-latin" lang="en">Sigmund Freud</span></div>
         <p>一个人为什么会做自己并不完全理解的事？</p>
-        <span class="card-action">阅读人物 <span aria-hidden="true">＋</span></span>
+        <span class="card-meta">6 个观点 · 3 本书</span>
       </a>
       <a class="person-card" href="#person-lacan" data-person="lacan"
          data-era="现代" data-tradition="拉康派精神分析" data-search="拉康 jacques lacan 1901—1981 现代 拉康派精神分析 语言怎样介入我对自己和自己欲望的认识？ 镜像阶段与误认 能指链与无意识 需要、要求与欲望 想象界、象征界、实在界 对象小a与凝视 被假定知道的主体 文集 精神分析的四个基本概念 精神分析的伦理学 镜中完整形象与自我认同 画中的骷髅和观看位置" data-open-profile>
         <div class="card-eyebrow"><span>拉康派精神分析</span><span>1901—1981</span></div>
         <div class="card-name"><h3>拉康</h3><span class="person-latin" lang="en">Jacques Lacan</span></div>
         <p>语言怎样介入我对自己和自己欲望的认识？</p>
-        <span class="card-action">阅读人物 <span aria-hidden="true">＋</span></span>
+        <span class="card-meta">6 个观点 · 3 本书</span>
       </a>
       <a class="person-card" href="#person-sartre" data-person="sartre"
          data-era="现代" data-tradition="存在主义" data-search="萨特 jean-paul sartre 1905—1980 现代 存在主义 身处既定条件的人，怎样还能够选择行动？ 存在先于本质 意识与虚无化 自欺 处境中的自由 他人的目光 系列性与融合群体 存在主义是一种人道主义 存在与虚无 辩证理性批判（第一卷） 青年该留下还是离开 咖啡馆里缺席的人" data-open-profile>
         <div class="card-eyebrow"><span>存在主义</span><span>1905—1980</span></div>
         <div class="card-name"><h3>萨特</h3><span class="person-latin" lang="en">Jean-Paul Sartre</span></div>
         <p>身处既定条件的人，怎样还能够选择行动？</p>
-        <span class="card-action">阅读人物 <span aria-hidden="true">＋</span></span>
+        <span class="card-meta">6 个观点 · 3 本书</span>
       </a>
       <a class="person-card" href="#person-beauvoir" data-person="beauvoir"
          data-era="现代" data-tradition="存在主义与女性主义" data-search="波伏瓦 simone de beauvoir 1908–1986 现代 存在主义与女性主义 在机会并不平等的世界里，自由意味着什么？ 存在的模糊性 女人作为他者 成为女人 自由与他人的自由 第二性 模糊性的道德 谁被当作普遍的人" data-open-profile>
         <div class="card-eyebrow"><span>存在主义与女性主义</span><span>1908–1986</span></div>
         <div class="card-name"><h3>波伏瓦</h3><span class="person-latin" lang="en">Simone de Beauvoir</span></div>
         <p>在机会并不平等的世界里，自由意味着什么？</p>
-        <span class="card-action">阅读人物 <span aria-hidden="true">＋</span></span>
+        <span class="card-meta">4 个观点 · 2 本书</span>
       </a>
       <a class="person-card" href="#person-arendt" data-person="arendt"
          data-era="现代" data-tradition="政治思想" data-search="阿伦特 hannah arendt 1906–1975 现代 政治思想 不同的人怎样通过言说与行动共享一个世界？ 劳动、工作与行动 复数性 承诺与宽恕 恶的平庸性 人的境况 艾希曼在耶路撒冷 承诺与宽恕怎样面对行动的后果" data-open-profile>
         <div class="card-eyebrow"><span>政治思想</span><span>1906–1975</span></div>
         <div class="card-name"><h3>阿伦特</h3><span class="person-latin" lang="en">Hannah Arendt</span></div>
         <p>不同的人怎样通过言说与行动共享一个世界？</p>
-        <span class="card-action">阅读人物 <span aria-hidden="true">＋</span></span>
+        <span class="card-meta">4 个观点 · 2 本书</span>
       </a>
       <a class="person-card" href="#person-wittgenstein" data-person="wittgenstein"
          data-era="现代" data-tradition="分析哲学与语言哲学" data-search="维特根斯坦 ludwig wittgenstein 1889–1951 现代 分析哲学与语言哲学 词句怎样有意义，人又怎样学会照规则继续？ 命题的图像说 语言游戏 家族相似 遵循规则 逻辑哲学论 哲学研究 游戏之间究竟有什么共同点" data-open-profile>
         <div class="card-eyebrow"><span>分析哲学与语言哲学</span><span>1889–1951</span></div>
         <div class="card-name"><h3>维特根斯坦</h3><span class="person-latin" lang="en">Ludwig Wittgenstein</span></div>
         <p>词句怎样有意义，人又怎样学会照规则继续？</p>
-        <span class="card-action">阅读人物 <span aria-hidden="true">＋</span></span>
+        <span class="card-meta">4 个观点 · 2 本书</span>
       </a></div>
       <p class="empty-state enhanced-only" id="people-empty" hidden>没有找到相关人物。试试其他关键词或选择全部时期。</p>
     </section>
 
     <section id="topics" class="topics-chapter" aria-labelledby="topics-title"><div class="shell">
-      <div class="section-heading"><div><p class="kicker"><span aria-hidden="true"></span>哲学问题</p><h2 id="topics-title">同一个问题，多种思路</h2><p class="section-intro">展开一个问题，听不同的思想家如何推理，再顺着链接读完整观点。</p></div><span class="section-meta">7 个问题</span></div>
+      <div class="section-heading"><div><h2 id="topics-title">哲学问题</h2><p class="section-intro">把几位思想家的回答放在一起，看看他们从哪一步开始分歧。</p></div><span class="section-meta">7 个问题</span></div>
       <div class="topic-list">
       <details class="topic-card" id="topic-good-life">
         <summary><span><small>伦理与修养</small><strong>怎样才算过得好？</strong></span><i class="toggle-mark" aria-hidden="true"></i></summary>
@@ -261,46 +277,39 @@
     </div></section>
 
     <section id="reading" class="shell chapter reading-chapter" aria-labelledby="reading-title">
-      <div class="section-heading"><div><p class="kicker"><span aria-hidden="true"></span>原著精读</p>
-        <h2 id="reading-title">从一段论证走进原著</h2>
-        <p class="section-intro">每篇精读跟随一个例子或问题，梳理论证的步骤，并留一个问题供你自己尝试回答。</p></div>
+      <div class="section-heading"><div><h2 id="reading-title">原著精读</h2>
+        <p class="section-intro">从原著里的一段话、一个例子开始，跟着作者一步步推理。</p></div>
         <span class="section-meta">19 篇精读</span></div>
       <div class="reading-grid">
       <a class="reading-card" href="#lesson-freud-resistance" data-open-profile>
         <span>弗洛伊德 · 《精神分析引论》</span>
         <strong>从阻抗到压抑的推论</strong>
         <small>第十九讲“阻抗与压抑”</small>
-        <span class="reading-card-action">阅读论证 <span aria-hidden="true">＋</span></span>
       </a>
       <a class="reading-card" href="#lesson-freud-ego" data-open-profile>
         <span>弗洛伊德 · 《自我与本我》</span>
         <strong>为什么自我也可能是无意识的</strong>
         <small>第一、二章</small>
-        <span class="reading-card-action">阅读论证 <span aria-hidden="true">＋</span></span>
       </a>
       <a class="reading-card" href="#lesson-lacan-mirror" data-open-profile>
         <span>拉康 · 《文集》</span>
         <strong>镜中完整形象与自我认同</strong>
         <small>1949年〈镜像阶段作为自我功能的形成者〉</small>
-        <span class="reading-card-action">阅读论证 <span aria-hidden="true">＋</span></span>
       </a>
       <a class="reading-card" href="#lesson-lacan-gaze" data-open-profile>
         <span>拉康 · 《精神分析的四个基本概念》</span>
         <strong>画中的骷髅和观看位置</strong>
         <small>第六、七讲，凝视与变形透视</small>
-        <span class="reading-card-action">阅读论证 <span aria-hidden="true">＋</span></span>
       </a>
       <a class="reading-card" href="#lesson-sartre-choice" data-open-profile>
         <span>萨特 · 《存在主义是一种人道主义》</span>
         <strong>青年该留下还是离开</strong>
         <small>演讲中学生请教萨特的段落</small>
-        <span class="reading-card-action">阅读论证 <span aria-hidden="true">＋</span></span>
       </a>
       <a class="reading-card" href="#lesson-sartre-cafe" data-open-profile>
         <span>萨特 · 《存在与虚无》</span>
         <strong>咖啡馆里缺席的人</strong>
         <small>第一部分第一章，寻找皮埃尔的场景</small>
-        <span class="reading-card-action">阅读论证 <span aria-hidden="true">＋</span></span>
       </a></div>
       <details class="reading-more"><summary><span>查看其他思想家的精读</span><i class="toggle-mark" aria-hidden="true"></i></summary>
         <div class="reading-grid">
@@ -308,345 +317,295 @@
         <span>孔子 · 《论语》</span>
         <strong>从自己的处境推想到他人</strong>
         <small>《颜渊》12.2、《雍也》6.30</small>
-        <span class="reading-card-action">阅读论证 <span aria-hidden="true">＋</span></span>
       </a>
       <a class="reading-card" href="#lesson-plato-weapon" data-open-profile>
         <span>柏拉图 · 《理想国》</span>
         <strong>归还武器为何可能不正义</strong>
         <small>第一卷 331c–332a</small>
-        <span class="reading-card-action">阅读论证 <span aria-hidden="true">＋</span></span>
       </a>
       <a class="reading-card" href="#lesson-aristotle-function" data-open-profile>
         <span>亚里士多德 · 《尼各马可伦理学》</span>
         <strong>人的功能与幸福</strong>
         <small>第一卷第7章，1097b–1098a</small>
-        <span class="reading-card-action">阅读论证 <span aria-hidden="true">＋</span></span>
       </a>
       <a class="reading-card" href="#lesson-zhuangzi-butcher" data-open-profile>
         <span>庄子 · 《庄子》</span>
         <strong>庖丁的刀为什么能持久</strong>
         <small>《养生主》庖丁解牛段</small>
-        <span class="reading-card-action">阅读论证 <span aria-hidden="true">＋</span></span>
       </a>
       <a class="reading-card" href="#lesson-nagarjuna-two-truths" data-open-profile>
         <span>龙树 · 《中论》</span>
         <strong>空与日常因果怎样相容</strong>
         <small>《观四谛品》第二十四，第8–10、18–20偈</small>
-        <span class="reading-card-action">阅读论证 <span aria-hidden="true">＋</span></span>
       </a>
       <a class="reading-card" href="#lesson-descartes-cogito" data-open-profile>
         <span>笛卡尔 · 《第一哲学沉思集》</span>
         <strong>怀疑中留下了什么</strong>
         <small>第二沉思开头</small>
-        <span class="reading-card-action">阅读论证 <span aria-hidden="true">＋</span></span>
       </a>
       <a class="reading-card" href="#lesson-hume-induction" data-open-profile>
         <span>休谟 · 《人类理解研究》</span>
         <strong>过去为什么不能证明未来</strong>
         <small>第四节第二部分与第五节第一部分</small>
-        <span class="reading-card-action">阅读论证 <span aria-hidden="true">＋</span></span>
       </a>
       <a class="reading-card" href="#lesson-kant-promise" data-open-profile>
         <span>康德 · 《道德形而上学奠基》</span>
         <strong>虚假承诺如何经受普遍化检验</strong>
         <small>第二章，四个例子中的虚假承诺</small>
-        <span class="reading-card-action">阅读论证 <span aria-hidden="true">＋</span></span>
       </a>
       <a class="reading-card" href="#lesson-marx-fetish" data-open-profile>
         <span>马克思 · 《资本论（第一卷）》</span>
         <strong>商品何以显得有自己的力量</strong>
         <small>第一卷第一章第四节</small>
-        <span class="reading-card-action">阅读论证 <span aria-hidden="true">＋</span></span>
       </a>
       <a class="reading-card" href="#lesson-nietzsche-origin" data-open-profile>
         <span>尼采 · 《论道德的谱系》</span>
         <strong>用途能够解释一种做法的起源吗</strong>
         <small>第二论文第12–13节</small>
-        <span class="reading-card-action">阅读论证 <span aria-hidden="true">＋</span></span>
       </a>
       <a class="reading-card" href="#lesson-beauvoir-other" data-open-profile>
         <span>波伏瓦 · 《第二性》</span>
         <strong>谁被当作普遍的人</strong>
         <small>第一卷导言</small>
-        <span class="reading-card-action">阅读论证 <span aria-hidden="true">＋</span></span>
       </a>
       <a class="reading-card" href="#lesson-arendt-promise" data-open-profile>
         <span>阿伦特 · 《人的境况》</span>
         <strong>承诺与宽恕怎样面对行动的后果</strong>
         <small>第五章第33–34节</small>
-        <span class="reading-card-action">阅读论证 <span aria-hidden="true">＋</span></span>
       </a>
       <a class="reading-card" href="#lesson-wittgenstein-games" data-open-profile>
         <span>维特根斯坦 · 《哲学研究》</span>
         <strong>游戏之间究竟有什么共同点</strong>
         <small>第一部分第65–71节</small>
-        <span class="reading-card-action">阅读论证 <span aria-hidden="true">＋</span></span>
       </a></div></details>
     </section>
 
     <section id="library" class="shell chapter library-chapter" aria-labelledby="library-title">
-      <div class="section-heading"><div><p class="kicker"><span aria-hidden="true"></span>书籍</p><h2 id="library-title">找到适合开始的一本书</h2><p class="section-intro">每本书都有起读位置、分步阅读顺序和可以带着走进原著的问题。</p></div><span class="section-meta">35 本书</span></div>
+      <div class="section-heading"><div><h2 id="library-title">书库</h2><p class="section-intro">选一本好奇的书，看看从哪一章开始、读时值得追问什么。</p></div></div>
       <div class="library-controls enhanced-only">
         <div class="search-wrap"><label for="book-search">搜索书名或作者</label><div class="search-field"><span class="search-icon" aria-hidden="true"></span><input id="book-search" type="search" placeholder="例如：庄子、第二性" autocomplete="off"></div></div>
         <fieldset class="filter-group"><legend>按阅读难度筛选</legend><div class="filter-buttons" aria-label="书籍筛选">
           <button type="button" data-book-filter="全部" aria-pressed="true">全部</button><button type="button" data-book-filter="起步" aria-pressed="false">起步</button><button type="button" data-book-filter="进阶" aria-pressed="false">进阶</button><button type="button" data-book-filter="深读" aria-pressed="false">深读</button>
         </div></fieldset>
       </div>
-      <p class="difficulty-note">难度是相对建议。你可以从任何让你好奇的书开始。</p>
       <p class="result-count enhanced-only" id="book-count" role="status" aria-live="polite"></p>
       <div class="book-grid">
-      <article class="library-book" data-level="起步" data-search="孔子 confucius 论语 孔子弟子及后学等记录、编纂 这部语录保留了谈话发生的对象和场合。把不同弟子问同一个问题的几段并读，会发现孔子怎样把为人处世的原则落在不同的行动上。">
+      <a class="library-book" href="#book-analects" data-open-profile data-level="起步" data-search="孔子 confucius 论语 孔子弟子及后学等记录、编纂 这部语录保留了谈话发生的对象和场合。把不同弟子问同一个问题的几段并读，会发现孔子怎样把为人处世的原则落在不同的行动上。">
         <div class="book-meta"><span>起步</span><span>先秦材料，汉代已有多种传本</span></div>
-        <h3><a href="#book-analects" data-open-profile>《论语》</a></h3>
+        <h3>《论语》</h3>
         <p class="book-author">孔子弟子及后学等记录、编纂 · 经典文献</p>
         <p class="book-reason">这部语录保留了谈话发生的对象和场合。把不同弟子问同一个问题的几段并读，会发现孔子怎样把为人处世的原则落在不同的行动上。</p>
-        <a class="book-link" href="#book-analects" data-open-profile>查看阅读方法 <span aria-hidden="true">＋</span></a>
-      </article>
-      <article class="library-book" data-level="进阶" data-search="孔子 confucius 论语集注 朱熹集注 朱熹把前代注说与自己的理解并列在经文之后。它适合练习区分两个问题，先秦语录给了什么线索，宋代儒者又怎样系统地解释这些线索。">
+      </a>
+      <a class="library-book" href="#book-analects-collected-commentary" data-open-profile data-level="进阶" data-search="孔子 confucius 论语集注 朱熹集注 朱熹把前代注说与自己的理解并列在经文之后。它适合练习区分两个问题，先秦语录给了什么线索，宋代儒者又怎样系统地解释这些线索。">
         <div class="book-meta"><span>进阶</span><span>南宋</span></div>
-        <h3><a href="#book-analects-collected-commentary" data-open-profile>《论语集注》</a></h3>
+        <h3>《论语集注》</h3>
         <p class="book-author">朱熹集注 · 注本</p>
         <p class="book-reason">朱熹把前代注说与自己的理解并列在经文之后。它适合练习区分两个问题，先秦语录给了什么线索，宋代儒者又怎样系统地解释这些线索。</p>
-        <a class="book-link" href="#book-analects-collected-commentary" data-open-profile>查看阅读方法 <span aria-hidden="true">＋</span></a>
-      </article>
-      <article class="library-book" data-level="起步" data-search="柏拉图 plato 苏格拉底的申辩 柏拉图 借一场法庭辩护进入苏格拉底式的提问。叙述者依次解释自己为何追问他人，以及为什么受审时还愿意继续这种生活。">
+      </a>
+      <a class="library-book" href="#book-apology" data-open-profile data-level="起步" data-search="柏拉图 plato 苏格拉底的申辩 柏拉图 借一场法庭辩护进入苏格拉底式的提问。叙述者依次解释自己为何追问他人，以及为什么受审时还愿意继续这种生活。">
         <div class="book-meta"><span>起步</span><span>公元前4世纪</span></div>
-        <h3><a href="#book-apology" data-open-profile>《苏格拉底的申辩》</a></h3>
+        <h3>《苏格拉底的申辩》</h3>
         <p class="book-author">柏拉图 · 原著</p>
         <p class="book-reason">借一场法庭辩护进入苏格拉底式的提问。叙述者依次解释自己为何追问他人，以及为什么受审时还愿意继续这种生活。</p>
-        <a class="book-link" href="#book-apology" data-open-profile>查看阅读方法 <span aria-hidden="true">＋</span></a>
-      </article>
-      <article class="library-book" data-level="进阶" data-search="柏拉图 plato 理想国 柏拉图 一群谈话者从什么算正义谈到怎样育人和治理。把每段对话的发问者和反对者记下来，能看出一个定义怎样被反例推着改变。">
+      </a>
+      <a class="library-book" href="#book-republic" data-open-profile data-level="进阶" data-search="柏拉图 plato 理想国 柏拉图 一群谈话者从什么算正义谈到怎样育人和治理。把每段对话的发问者和反对者记下来，能看出一个定义怎样被反例推着改变。">
         <div class="book-meta"><span>进阶</span><span>公元前4世纪</span></div>
-        <h3><a href="#book-republic" data-open-profile>《理想国》</a></h3>
+        <h3>《理想国》</h3>
         <p class="book-author">柏拉图 · 原著</p>
         <p class="book-reason">一群谈话者从什么算正义谈到怎样育人和治理。把每段对话的发问者和反对者记下来，能看出一个定义怎样被反例推着改变。</p>
-        <a class="book-link" href="#book-republic" data-open-profile>查看阅读方法 <span aria-hidden="true">＋</span></a>
-      </article>
-      <article class="library-book" data-level="进阶" data-search="亚里士多德 aristotle 尼各马可伦理学 亚里士多德 全书从一生所追求的善写到品格、选择和友爱。可用同一行动检验几个不同问题，例如一次冒险是否出于判断、习惯或偶然。">
+      </a>
+      <a class="library-book" href="#book-nicomachean-ethics" data-open-profile data-level="进阶" data-search="亚里士多德 aristotle 尼各马可伦理学 亚里士多德 全书从一生所追求的善写到品格、选择和友爱。可用同一行动检验几个不同问题，例如一次冒险是否出于判断、习惯或偶然。">
         <div class="book-meta"><span>进阶</span><span>公元前4世纪</span></div>
-        <h3><a href="#book-nicomachean-ethics" data-open-profile>《尼各马可伦理学》</a></h3>
+        <h3>《尼各马可伦理学》</h3>
         <p class="book-author">亚里士多德 · 原著</p>
         <p class="book-reason">全书从一生所追求的善写到品格、选择和友爱。可用同一行动检验几个不同问题，例如一次冒险是否出于判断、习惯或偶然。</p>
-        <a class="book-link" href="#book-nicomachean-ethics" data-open-profile>查看阅读方法 <span aria-hidden="true">＋</span></a>
-      </article>
-      <article class="library-book" data-level="深读" data-search="亚里士多德 aristotle 物理学 亚里士多德 这部书追问自然物怎样变化，以及怎样的解释可以回答为什么。第二卷把床、树木、铜像和行走放在一起比较，适合练习区分因的不同意义。">
+      </a>
+      <a class="library-book" href="#book-physics" data-open-profile data-level="深读" data-search="亚里士多德 aristotle 物理学 亚里士多德 这部书追问自然物怎样变化，以及怎样的解释可以回答为什么。第二卷把床、树木、铜像和行走放在一起比较，适合练习区分因的不同意义。">
         <div class="book-meta"><span>深读</span><span>公元前4世纪</span></div>
-        <h3><a href="#book-physics" data-open-profile>《物理学》</a></h3>
+        <h3>《物理学》</h3>
         <p class="book-author">亚里士多德 · 原著</p>
         <p class="book-reason">这部书追问自然物怎样变化，以及怎样的解释可以回答为什么。第二卷把床、树木、铜像和行走放在一起比较，适合练习区分因的不同意义。</p>
-        <a class="book-link" href="#book-physics" data-open-profile>查看阅读方法 <span aria-hidden="true">＋</span></a>
-      </article>
-      <article class="library-book" data-level="起步" data-search="庄子 zhuangzi 庄子 庄周及后学等，今本经郭象整理 书中常把抽象争论变成一次飞行、一场对话或一门手艺。先分清谁在说话、谁转变了看法，能更具体地看见一则寓言在质疑什么。">
+      </a>
+      <a class="library-book" href="#book-zhuangzi-text" data-open-profile data-level="起步" data-search="庄子 zhuangzi 庄子 庄周及后学等，今本经郭象整理 书中常把抽象争论变成一次飞行、一场对话或一门手艺。先分清谁在说话、谁转变了看法，能更具体地看见一则寓言在质疑什么。">
         <div class="book-meta"><span>起步</span><span>战国以来渐次形成，今本传自魏晋</span></div>
-        <h3><a href="#book-zhuangzi-text" data-open-profile>《庄子》</a></h3>
+        <h3>《庄子》</h3>
         <p class="book-author">庄周及后学等，今本经郭象整理 · 经典文献</p>
         <p class="book-reason">书中常把抽象争论变成一次飞行、一场对话或一门手艺。先分清谁在说话、谁转变了看法，能更具体地看见一则寓言在质疑什么。</p>
-        <a class="book-link" href="#book-zhuangzi-text" data-open-profile>查看阅读方法 <span aria-hidden="true">＋</span></a>
-      </article>
-      <article class="library-book" data-level="进阶" data-search="庄子 zhuangzi 庄子集释 郭庆藩辑 这部集释汇合郭象注、成玄英疏等材料。一段寓言可以有几层读法，辨认正文、注、疏各自在回答哪个问题，比记下一个结论更有收获。">
+      </a>
+      <a class="library-book" href="#book-zhuangzi-collected-explanations" data-open-profile data-level="进阶" data-search="庄子 zhuangzi 庄子集释 郭庆藩辑 这部集释汇合郭象注、成玄英疏等材料。一段寓言可以有几层读法，辨认正文、注、疏各自在回答哪个问题，比记下一个结论更有收获。">
         <div class="book-meta"><span>进阶</span><span>清末</span></div>
-        <h3><a href="#book-zhuangzi-collected-explanations" data-open-profile>《庄子集释》</a></h3>
+        <h3>《庄子集释》</h3>
         <p class="book-author">郭庆藩辑 · 注本</p>
         <p class="book-reason">这部集释汇合郭象注、成玄英疏等材料。一段寓言可以有几层读法，辨认正文、注、疏各自在回答哪个问题，比记下一个结论更有收获。</p>
-        <a class="book-link" href="#book-zhuangzi-collected-explanations" data-open-profile>查看阅读方法 <span aria-hidden="true">＋</span></a>
-      </article>
-      <article class="library-book" data-level="进阶" data-search="龙树 nāgārjuna 中论 龙树造颂，青目释，鸠摩罗什汉译 龙树的根本颂逐项检验因果、运动与苦等概念。汉译本把偈颂与释文相间排布，读时辨清论敌的提问、龙树的回应和注释者的说明，能跟住论证的转折。">
+      </a>
+      <a class="library-book" href="#book-middle-verses" data-open-profile data-level="进阶" data-search="龙树 nāgārjuna 中论 龙树造颂，青目释，鸠摩罗什汉译 龙树的根本颂逐项检验因果、运动与苦等概念。汉译本把偈颂与释文相间排布，读时辨清论敌的提问、龙树的回应和注释者的说明，能跟住论证的转折。">
         <div class="book-meta"><span>进阶</span><span>约公元2至3世纪成颂，5世纪初汉译</span></div>
-        <h3><a href="#book-middle-verses" data-open-profile>《中论》</a></h3>
+        <h3>《中论》</h3>
         <p class="book-author">龙树造颂，青目释，鸠摩罗什汉译 · 原著</p>
         <p class="book-reason">龙树的根本颂逐项检验因果、运动与苦等概念。汉译本把偈颂与释文相间排布，读时辨清论敌的提问、龙树的回应和注释者的说明，能跟住论证的转折。</p>
-        <a class="book-link" href="#book-middle-verses" data-open-profile>查看阅读方法 <span aria-hidden="true">＋</span></a>
-      </article>
-      <article class="library-book" data-level="深读" data-search="龙树 nāgārjuna 回诤论 传统归于龙树，毗目智仙、瞿昙流支汉译 这部短论把空性放到反身检验之下。读者能看到，一位对手怎样利用龙树对一切法的主张来反驳他，也能检验龙树关于语言何以有效的回答。">
+      </a>
+      <a class="library-book" href="#book-objections-rebutted" data-open-profile data-level="深读" data-search="龙树 nāgārjuna 回诤论 传统归于龙树，毗目智仙、瞿昙流支汉译 这部短论把空性放到反身检验之下。读者能看到，一位对手怎样利用龙树对一切法的主张来反驳他，也能检验龙树关于语言何以有效的回答。">
         <div class="book-meta"><span>深读</span><span>6世纪已有汉译</span></div>
-        <h3><a href="#book-objections-rebutted" data-open-profile>《回诤论》</a></h3>
+        <h3>《回诤论》</h3>
         <p class="book-author">传统归于龙树，毗目智仙、瞿昙流支汉译 · 原著</p>
         <p class="book-reason">这部短论把空性放到反身检验之下。读者能看到，一位对手怎样利用龙树对一切法的主张来反驳他，也能检验龙树关于语言何以有效的回答。</p>
-        <a class="book-link" href="#book-objections-rebutted" data-open-profile>查看阅读方法 <span aria-hidden="true">＋</span></a>
-      </article>
-      <article class="library-book" data-level="起步" data-search="笛卡尔 rené descartes 方法谈 勒内·笛卡尔 这部书以自述方式说明如何整顿求知方法，同时交代人在信念尚待重建时如何行动。它让读者同时看见思想实验和生活的时限。">
+      </a>
+      <a class="library-book" href="#book-discourse-method" data-open-profile data-level="起步" data-search="笛卡尔 rené descartes 方法谈 勒内·笛卡尔 这部书以自述方式说明如何整顿求知方法，同时交代人在信念尚待重建时如何行动。它让读者同时看见思想实验和生活的时限。">
         <div class="book-meta"><span>起步</span><span>1637年</span></div>
-        <h3><a href="#book-discourse-method" data-open-profile>《方法谈》</a></h3>
+        <h3>《方法谈》</h3>
         <p class="book-author">勒内·笛卡尔 · 原著</p>
         <p class="book-reason">这部书以自述方式说明如何整顿求知方法，同时交代人在信念尚待重建时如何行动。它让读者同时看见思想实验和生活的时限。</p>
-        <a class="book-link" href="#book-discourse-method" data-open-profile>查看阅读方法 <span aria-hidden="true">＋</span></a>
-      </article>
-      <article class="library-book" data-level="进阶" data-search="笛卡尔 rené descartes 第一哲学沉思集 勒内·笛卡尔 六篇沉思把读者置于逐日推进的论证中。读每一篇时，可先列出此刻已经允许使用的理由，再尝试自己完成下一步。">
+      </a>
+      <a class="library-book" href="#book-meditations" data-open-profile data-level="进阶" data-search="笛卡尔 rené descartes 第一哲学沉思集 勒内·笛卡尔 六篇沉思把读者置于逐日推进的论证中。读每一篇时，可先列出此刻已经允许使用的理由，再尝试自己完成下一步。">
         <div class="book-meta"><span>进阶</span><span>1641年</span></div>
-        <h3><a href="#book-meditations" data-open-profile>《第一哲学沉思集》</a></h3>
+        <h3>《第一哲学沉思集》</h3>
         <p class="book-author">勒内·笛卡尔 · 原著</p>
         <p class="book-reason">六篇沉思把读者置于逐日推进的论证中。读每一篇时，可先列出此刻已经允许使用的理由，再尝试自己完成下一步。</p>
-        <a class="book-link" href="#book-meditations" data-open-profile>查看阅读方法 <span aria-hidden="true">＋</span></a>
-      </article>
-      <article class="library-book" data-level="进阶" data-search="休谟 david hume 人类理解研究 大卫·休谟 书中以面包、台球等寻常事物检验观念与推理。顺着同一个例子追问，可以看清经验怎样形成预期，以及“必然”凭什么进入语言。">
+      </a>
+      <a class="library-book" href="#book-human-understanding" data-open-profile data-level="进阶" data-search="休谟 david hume 人类理解研究 大卫·休谟 书中以面包、台球等寻常事物检验观念与推理。顺着同一个例子追问，可以看清经验怎样形成预期，以及“必然”凭什么进入语言。">
         <div class="book-meta"><span>进阶</span><span>1748年初版，1758年改用今名</span></div>
-        <h3><a href="#book-human-understanding" data-open-profile>《人类理解研究》</a></h3>
+        <h3>《人类理解研究》</h3>
         <p class="book-author">大卫·休谟 · 原著</p>
         <p class="book-reason">书中以面包、台球等寻常事物检验观念与推理。顺着同一个例子追问，可以看清经验怎样形成预期，以及“必然”凭什么进入语言。</p>
-        <a class="book-link" href="#book-human-understanding" data-open-profile>查看阅读方法 <span aria-hidden="true">＋</span></a>
-      </article>
-      <article class="library-book" data-level="起步" data-search="休谟 david hume 道德原则研究 大卫·休谟 休谟请读者比较哪些品质会获得赞许，再考察有用、令人愉快、对本人或对他人有益这些理由。例子具体，适合先读再归纳。">
+      </a>
+      <a class="library-book" href="#book-moral-principles" data-open-profile data-level="起步" data-search="休谟 david hume 道德原则研究 大卫·休谟 休谟请读者比较哪些品质会获得赞许，再考察有用、令人愉快、对本人或对他人有益这些理由。例子具体，适合先读再归纳。">
         <div class="book-meta"><span>起步</span><span>1751年</span></div>
-        <h3><a href="#book-moral-principles" data-open-profile>《道德原则研究》</a></h3>
+        <h3>《道德原则研究》</h3>
         <p class="book-author">大卫·休谟 · 原著</p>
         <p class="book-reason">休谟请读者比较哪些品质会获得赞许，再考察有用、令人愉快、对本人或对他人有益这些理由。例子具体，适合先读再归纳。</p>
-        <a class="book-link" href="#book-moral-principles" data-open-profile>查看阅读方法 <span aria-hidden="true">＋</span></a>
-      </article>
-      <article class="library-book" data-level="进阶" data-search="康德 immanuel kant 道德形而上学奠基 伊曼努尔·康德 康德从善良意志和义务的日常判断出发，推导普遍法则与人格目的等表述。每个例子都可以用来检查行动原则怎样经受检验。">
+      </a>
+      <a class="library-book" href="#book-groundwork" data-open-profile data-level="进阶" data-search="康德 immanuel kant 道德形而上学奠基 伊曼努尔·康德 康德从善良意志和义务的日常判断出发，推导普遍法则与人格目的等表述。每个例子都可以用来检查行动原则怎样经受检验。">
         <div class="book-meta"><span>进阶</span><span>1785年</span></div>
-        <h3><a href="#book-groundwork" data-open-profile>《道德形而上学奠基》</a></h3>
+        <h3>《道德形而上学奠基》</h3>
         <p class="book-author">伊曼努尔·康德 · 原著</p>
         <p class="book-reason">康德从善良意志和义务的日常判断出发，推导普遍法则与人格目的等表述。每个例子都可以用来检查行动原则怎样经受检验。</p>
-        <a class="book-link" href="#book-groundwork" data-open-profile>查看阅读方法 <span aria-hidden="true">＋</span></a>
-      </article>
-      <article class="library-book" data-level="深读" data-search="康德 immanuel kant 纯粹理性批判 伊曼努尔·康德 本书从数学与自然科学的知识出发，追问经验和判断何以可能，并考察理性越过经验界限时会产生哪些难以解决的争执。">
+      </a>
+      <a class="library-book" href="#book-critique-of-pure-reason" data-open-profile data-level="深读" data-search="康德 immanuel kant 纯粹理性批判 伊曼努尔·康德 本书从数学与自然科学的知识出发，追问经验和判断何以可能，并考察理性越过经验界限时会产生哪些难以解决的争执。">
         <div class="book-meta"><span>深读</span><span>1781年初版，1787年第二版</span></div>
-        <h3><a href="#book-critique-of-pure-reason" data-open-profile>《纯粹理性批判》</a></h3>
+        <h3>《纯粹理性批判》</h3>
         <p class="book-author">伊曼努尔·康德 · 原著</p>
         <p class="book-reason">本书从数学与自然科学的知识出发，追问经验和判断何以可能，并考察理性越过经验界限时会产生哪些难以解决的争执。</p>
-        <a class="book-link" href="#book-critique-of-pure-reason" data-open-profile>查看阅读方法 <span aria-hidden="true">＋</span></a>
-      </article>
-      <article class="library-book" data-level="进阶" data-search="马克思 karl marx 1844年经济学哲学手稿 卡尔·马克思 这组生前未刊的笔记把政治经济学与人的活动联系起来。沿着产品、生产活动与他人关系三条线阅读，可以把握异化概念的层次。">
+      </a>
+      <a class="library-book" href="#book-marx-1844-manuscripts" data-open-profile data-level="进阶" data-search="马克思 karl marx 1844年经济学哲学手稿 卡尔·马克思 这组生前未刊的笔记把政治经济学与人的活动联系起来。沿着产品、生产活动与他人关系三条线阅读，可以把握异化概念的层次。">
         <div class="book-meta"><span>进阶</span><span>1844年写作，1932年全文出版</span></div>
-        <h3><a href="#book-marx-1844-manuscripts" data-open-profile>《1844年经济学哲学手稿》</a></h3>
+        <h3>《1844年经济学哲学手稿》</h3>
         <p class="book-author">卡尔·马克思 · 原著</p>
         <p class="book-reason">这组生前未刊的笔记把政治经济学与人的活动联系起来。沿着产品、生产活动与他人关系三条线阅读，可以把握异化概念的层次。</p>
-        <a class="book-link" href="#book-marx-1844-manuscripts" data-open-profile>查看阅读方法 <span aria-hidden="true">＋</span></a>
-      </article>
-      <article class="library-book" data-level="深读" data-search="马克思 karl marx 资本论（第一卷） 卡尔·马克思 第一卷从商品、货币写到劳动力的使用与资本积累。把商品交换和生产过程连在一起看，才能理解马克思如何说明资本的增殖。">
+      </a>
+      <a class="library-book" href="#book-capital-i" data-open-profile data-level="深读" data-search="马克思 karl marx 资本论（第一卷） 卡尔·马克思 第一卷从商品、货币写到劳动力的使用与资本积累。把商品交换和生产过程连在一起看，才能理解马克思如何说明资本的增殖。">
         <div class="book-meta"><span>深读</span><span>1867年德文初版</span></div>
-        <h3><a href="#book-capital-i" data-open-profile>《资本论（第一卷）》</a></h3>
+        <h3>《资本论（第一卷）》</h3>
         <p class="book-author">卡尔·马克思 · 原著</p>
         <p class="book-reason">第一卷从商品、货币写到劳动力的使用与资本积累。把商品交换和生产过程连在一起看，才能理解马克思如何说明资本的增殖。</p>
-        <a class="book-link" href="#book-capital-i" data-open-profile>查看阅读方法 <span aria-hidden="true">＋</span></a>
-      </article>
-      <article class="library-book" data-level="起步" data-search="尼采 friedrich nietzsche 快乐的科学 弗里德里希·尼采 短篇幅让读者看到同一问题的不同写法。把疯子寓言与永恒轮回的思想实验并读，可以分辨文化诊断和向读者提出的自我检验。">
+      </a>
+      <a class="library-book" href="#book-gay-science" data-open-profile data-level="起步" data-search="尼采 friedrich nietzsche 快乐的科学 弗里德里希·尼采 短篇幅让读者看到同一问题的不同写法。把疯子寓言与永恒轮回的思想实验并读，可以分辨文化诊断和向读者提出的自我检验。">
         <div class="book-meta"><span>起步</span><span>1882年初版，1887年增订</span></div>
-        <h3><a href="#book-gay-science" data-open-profile>《快乐的科学》</a></h3>
+        <h3>《快乐的科学》</h3>
         <p class="book-author">弗里德里希·尼采 · 原著</p>
         <p class="book-reason">短篇幅让读者看到同一问题的不同写法。把疯子寓言与永恒轮回的思想实验并读，可以分辨文化诊断和向读者提出的自我检验。</p>
-        <a class="book-link" href="#book-gay-science" data-open-profile>查看阅读方法 <span aria-hidden="true">＋</span></a>
-      </article>
-      <article class="library-book" data-level="进阶" data-search="尼采 friedrich nietzsche 论道德的谱系 弗里德里希·尼采 三篇论文分别追踪善恶评价、罪责与惩罚、禁欲理想。书中关于惩罚意义如何变换的论证，展示了谱系研究怎样拆开被视作天然相连的事物。">
+      </a>
+      <a class="library-book" href="#book-genealogy-of-morality" data-open-profile data-level="进阶" data-search="尼采 friedrich nietzsche 论道德的谱系 弗里德里希·尼采 三篇论文分别追踪善恶评价、罪责与惩罚、禁欲理想。书中关于惩罚意义如何变换的论证，展示了谱系研究怎样拆开被视作天然相连的事物。">
         <div class="book-meta"><span>进阶</span><span>1887年</span></div>
-        <h3><a href="#book-genealogy-of-morality" data-open-profile>《论道德的谱系》</a></h3>
+        <h3>《论道德的谱系》</h3>
         <p class="book-author">弗里德里希·尼采 · 原著</p>
         <p class="book-reason">三篇论文分别追踪善恶评价、罪责与惩罚、禁欲理想。书中关于惩罚意义如何变换的论证，展示了谱系研究怎样拆开被视作天然相连的事物。</p>
-        <a class="book-link" href="#book-genealogy-of-morality" data-open-profile>查看阅读方法 <span aria-hidden="true">＋</span></a>
-      </article>
-      <article class="library-book" data-level="起步" data-search="弗洛伊德 sigmund freud 精神分析引论 西格蒙德·弗洛伊德 由讲课发展而成。弗洛伊德从说错话、忘记名字等普通经验入手，让读者跟着他检查一个看似偶然的细节能否支持关于动机的推断。">
+      </a>
+      <a class="library-book" href="#book-freud-lectures" data-open-profile data-level="起步" data-search="弗洛伊德 sigmund freud 精神分析引论 西格蒙德·弗洛伊德 由讲课发展而成。弗洛伊德从说错话、忘记名字等普通经验入手，让读者跟着他检查一个看似偶然的细节能否支持关于动机的推断。">
         <div class="book-meta"><span>起步</span><span>1916—1917年分册出版</span></div>
-        <h3><a href="#book-freud-lectures" data-open-profile>《精神分析引论》</a></h3>
+        <h3>《精神分析引论》</h3>
         <p class="book-author">西格蒙德·弗洛伊德 · 原著</p>
         <p class="book-reason">由讲课发展而成。弗洛伊德从说错话、忘记名字等普通经验入手，让读者跟着他检查一个看似偶然的细节能否支持关于动机的推断。</p>
-        <a class="book-link" href="#book-freud-lectures" data-open-profile>查看阅读方法 <span aria-hidden="true">＋</span></a>
-      </article>
-      <article class="library-book" data-level="进阶" data-search="弗洛伊德 sigmund freud 梦的解析 西格蒙德·弗洛伊德 本书把梦的叙述与做梦者为每个细节所作的联想放在一起。适合边读边记录，哪些材料来自梦，哪些意义是解释者随后推出来的。">
+      </a>
+      <a class="library-book" href="#book-freud-dreams" data-open-profile data-level="进阶" data-search="弗洛伊德 sigmund freud 梦的解析 西格蒙德·弗洛伊德 本书把梦的叙述与做梦者为每个细节所作的联想放在一起。适合边读边记录，哪些材料来自梦，哪些意义是解释者随后推出来的。">
         <div class="book-meta"><span>进阶</span><span>1899年发行，首版题年1900</span></div>
-        <h3><a href="#book-freud-dreams" data-open-profile>《梦的解析》</a></h3>
+        <h3>《梦的解析》</h3>
         <p class="book-author">西格蒙德·弗洛伊德 · 原著</p>
         <p class="book-reason">本书把梦的叙述与做梦者为每个细节所作的联想放在一起。适合边读边记录，哪些材料来自梦，哪些意义是解释者随后推出来的。</p>
-        <a class="book-link" href="#book-freud-dreams" data-open-profile>查看阅读方法 <span aria-hidden="true">＋</span></a>
-      </article>
-      <article class="library-book" data-level="进阶" data-search="弗洛伊德 sigmund freud 自我与本我 西格蒙德·弗洛伊德 这本短著修改了用意识与无意识划分心理的旧模型。沿着“自我的一部分也可能是无意识的”读下去，比背诵三个术语更接近问题本身。">
+      </a>
+      <a class="library-book" href="#book-freud-ego-id" data-open-profile data-level="进阶" data-search="弗洛伊德 sigmund freud 自我与本我 西格蒙德·弗洛伊德 这本短著修改了用意识与无意识划分心理的旧模型。沿着“自我的一部分也可能是无意识的”读下去，比背诵三个术语更接近问题本身。">
         <div class="book-meta"><span>进阶</span><span>1923</span></div>
-        <h3><a href="#book-freud-ego-id" data-open-profile>《自我与本我》</a></h3>
+        <h3>《自我与本我》</h3>
         <p class="book-author">西格蒙德·弗洛伊德 · 原著</p>
         <p class="book-reason">这本短著修改了用意识与无意识划分心理的旧模型。沿着“自我的一部分也可能是无意识的”读下去，比背诵三个术语更接近问题本身。</p>
-        <a class="book-link" href="#book-freud-ego-id" data-open-profile>查看阅读方法 <span aria-hidden="true">＋</span></a>
-      </article>
-      <article class="library-book" data-level="进阶" data-search="拉康 jacques lacan 文集 雅克·拉康 拉康亲自编定的论文集，文章写于不同阶段。挑一篇追一个例子，更容易分清他在解释自我认同、语言差异还是分析中的说话位置。">
+      </a>
+      <a class="library-book" href="#book-lacan-ecrits" data-open-profile data-level="进阶" data-search="拉康 jacques lacan 文集 雅克·拉康 拉康亲自编定的论文集，文章写于不同阶段。挑一篇追一个例子，更容易分清他在解释自我认同、语言差异还是分析中的说话位置。">
         <div class="book-meta"><span>进阶</span><span>1966</span></div>
-        <h3><a href="#book-lacan-ecrits" data-open-profile>《文集》</a></h3>
+        <h3>《文集》</h3>
         <p class="book-author">雅克·拉康 · 原著</p>
         <p class="book-reason">拉康亲自编定的论文集，文章写于不同阶段。挑一篇追一个例子，更容易分清他在解释自我认同、语言差异还是分析中的说话位置。</p>
-        <a class="book-link" href="#book-lacan-ecrits" data-open-profile>查看阅读方法 <span aria-hidden="true">＋</span></a>
-      </article>
-      <article class="library-book" data-level="深读" data-search="拉康 jacques lacan 精神分析的四个基本概念 雅克·拉康讲授，雅克-阿兰·米勒编订 第十一研讨班围绕无意识、重复、移情与驱力重新组织讨论。对绘画感兴趣的读者可以从凝视一组讲课进入，再回头看它与重复的关系。">
+      </a>
+      <a class="library-book" href="#book-lacan-seminar-xi" data-open-profile data-level="深读" data-search="拉康 jacques lacan 精神分析的四个基本概念 雅克·拉康讲授，雅克-阿兰·米勒编订 第十一研讨班围绕无意识、重复、移情与驱力重新组织讨论。对绘画感兴趣的读者可以从凝视一组讲课进入，再回头看它与重复的关系。">
         <div class="book-meta"><span>深读</span><span>1964年授课，1973年法文出版</span></div>
-        <h3><a href="#book-lacan-seminar-xi" data-open-profile>《精神分析的四个基本概念》</a></h3>
+        <h3>《精神分析的四个基本概念》</h3>
         <p class="book-author">雅克·拉康讲授，雅克-阿兰·米勒编订 · 原著</p>
         <p class="book-reason">第十一研讨班围绕无意识、重复、移情与驱力重新组织讨论。对绘画感兴趣的读者可以从凝视一组讲课进入，再回头看它与重复的关系。</p>
-        <a class="book-link" href="#book-lacan-seminar-xi" data-open-profile>查看阅读方法 <span aria-hidden="true">＋</span></a>
-      </article>
-      <article class="library-book" data-level="深读" data-search="拉康 jacques lacan 精神分析的伦理学 雅克·拉康讲授，雅克-阿兰·米勒编订 第七研讨班借索福克勒斯的悲剧考察欲望与善的关系。安提戈涅的坚持为何既有吸引力又令人不安，构成检验伦理判断的具体难题。">
+      </a>
+      <a class="library-book" href="#book-lacan-ethics" data-open-profile data-level="深读" data-search="拉康 jacques lacan 精神分析的伦理学 雅克·拉康讲授，雅克-阿兰·米勒编订 第七研讨班借索福克勒斯的悲剧考察欲望与善的关系。安提戈涅的坚持为何既有吸引力又令人不安，构成检验伦理判断的具体难题。">
         <div class="book-meta"><span>深读</span><span>1959—1960年授课，1986年法文出版</span></div>
-        <h3><a href="#book-lacan-ethics" data-open-profile>《精神分析的伦理学》</a></h3>
+        <h3>《精神分析的伦理学》</h3>
         <p class="book-author">雅克·拉康讲授，雅克-阿兰·米勒编订 · 原著</p>
         <p class="book-reason">第七研讨班借索福克勒斯的悲剧考察欲望与善的关系。安提戈涅的坚持为何既有吸引力又令人不安，构成检验伦理判断的具体难题。</p>
-        <a class="book-link" href="#book-lacan-ethics" data-open-profile>查看阅读方法 <span aria-hidden="true">＋</span></a>
-      </article>
-      <article class="library-book" data-level="起步" data-search="萨特 jean-paul sartre 存在主义是一种人道主义 让-保罗·萨特 一场面向公众的辩论让萨特不得不解释，自由为何不会立刻滑向任性。裁纸刀的比喻和青年两难的例子，分别把人的本质与选择的责任说具体。">
+      </a>
+      <a class="library-book" href="#book-sartre-humanism" data-open-profile data-level="起步" data-search="萨特 jean-paul sartre 存在主义是一种人道主义 让-保罗·萨特 一场面向公众的辩论让萨特不得不解释，自由为何不会立刻滑向任性。裁纸刀的比喻和青年两难的例子，分别把人的本质与选择的责任说具体。">
         <div class="book-meta"><span>起步</span><span>1945年演讲，1946年法文出版</span></div>
-        <h3><a href="#book-sartre-humanism" data-open-profile>《存在主义是一种人道主义》</a></h3>
+        <h3>《存在主义是一种人道主义》</h3>
         <p class="book-author">让-保罗·萨特 · 原著</p>
         <p class="book-reason">一场面向公众的辩论让萨特不得不解释，自由为何不会立刻滑向任性。裁纸刀的比喻和青年两难的例子，分别把人的本质与选择的责任说具体。</p>
-        <a class="book-link" href="#book-sartre-humanism" data-open-profile>查看阅读方法 <span aria-hidden="true">＋</span></a>
-      </article>
-      <article class="library-book" data-level="深读" data-search="萨特 jean-paul sartre 存在与虚无 让-保罗·萨特 这部副标题为“现象学本体论纲要”的著作通过细看经验，论证意识怎样否定、选择和与他人相遇。抓住一个完整场景，比逐条背诵术语更有用。">
+      </a>
+      <a class="library-book" href="#book-sartre-being" data-open-profile data-level="深读" data-search="萨特 jean-paul sartre 存在与虚无 让-保罗·萨特 这部副标题为“现象学本体论纲要”的著作通过细看经验，论证意识怎样否定、选择和与他人相遇。抓住一个完整场景，比逐条背诵术语更有用。">
         <div class="book-meta"><span>深读</span><span>1943</span></div>
-        <h3><a href="#book-sartre-being" data-open-profile>《存在与虚无》</a></h3>
+        <h3>《存在与虚无》</h3>
         <p class="book-author">让-保罗·萨特 · 原著</p>
         <p class="book-reason">这部副标题为“现象学本体论纲要”的著作通过细看经验，论证意识怎样否定、选择和与他人相遇。抓住一个完整场景，比逐条背诵术语更有用。</p>
-        <a class="book-link" href="#book-sartre-being" data-open-profile>查看阅读方法 <span aria-hidden="true">＋</span></a>
-      </article>
-      <article class="library-book" data-level="深读" data-search="萨特 jean-paul sartre 辩证理性批判（第一卷） 让-保罗·萨特 晚期萨特尝试把个人实践同物资匮乏、社会分工和集体行动放进同一解释。候车队列给这个大问题提供了一个可以逐句核对的入口。">
+      </a>
+      <a class="library-book" href="#book-sartre-critique" data-open-profile data-level="深读" data-search="萨特 jean-paul sartre 辩证理性批判（第一卷） 让-保罗·萨特 晚期萨特尝试把个人实践同物资匮乏、社会分工和集体行动放进同一解释。候车队列给这个大问题提供了一个可以逐句核对的入口。">
         <div class="book-meta"><span>深读</span><span>1960</span></div>
-        <h3><a href="#book-sartre-critique" data-open-profile>《辩证理性批判（第一卷）》</a></h3>
+        <h3>《辩证理性批判（第一卷）》</h3>
         <p class="book-author">让-保罗·萨特 · 原著</p>
         <p class="book-reason">晚期萨特尝试把个人实践同物资匮乏、社会分工和集体行动放进同一解释。候车队列给这个大问题提供了一个可以逐句核对的入口。</p>
-        <a class="book-link" href="#book-sartre-critique" data-open-profile>查看阅读方法 <span aria-hidden="true">＋</span></a>
-      </article>
-      <article class="library-book" data-level="进阶" data-search="波伏瓦 simone de beauvoir 第二性 西蒙娜·德·波伏瓦 第一卷追问谁有权定义“女人”，第二卷转向女性怎样在生活中体验这些规定。两卷对读，可以练习把看似自然的性格同它形成的条件分开考察。">
+      </a>
+      <a class="library-book" href="#book-second-sex" data-open-profile data-level="进阶" data-search="波伏瓦 simone de beauvoir 第二性 西蒙娜·德·波伏瓦 第一卷追问谁有权定义“女人”，第二卷转向女性怎样在生活中体验这些规定。两卷对读，可以练习把看似自然的性格同它形成的条件分开考察。">
         <div class="book-meta"><span>进阶</span><span>1949年</span></div>
-        <h3><a href="#book-second-sex" data-open-profile>《第二性》</a></h3>
+        <h3>《第二性》</h3>
         <p class="book-author">西蒙娜·德·波伏瓦 · 原著</p>
         <p class="book-reason">第一卷追问谁有权定义“女人”，第二卷转向女性怎样在生活中体验这些规定。两卷对读，可以练习把看似自然的性格同它形成的条件分开考察。</p>
-        <a class="book-link" href="#book-second-sex" data-open-profile>查看阅读方法 <span aria-hidden="true">＋</span></a>
-      </article>
-      <article class="library-book" data-level="进阶" data-search="波伏瓦 simone de beauvoir 模糊性的道德 西蒙娜·德·波伏瓦 这本书借几种生活态度检验自由的含义。读者可以观察，一个人即使有行动的胆量，也可能回避对所选目标和受其影响者的判断。">
+      </a>
+      <a class="library-book" href="#book-ethics-of-ambiguity" data-open-profile data-level="进阶" data-search="波伏瓦 simone de beauvoir 模糊性的道德 西蒙娜·德·波伏瓦 这本书借几种生活态度检验自由的含义。读者可以观察，一个人即使有行动的胆量，也可能回避对所选目标和受其影响者的判断。">
         <div class="book-meta"><span>进阶</span><span>1947年</span></div>
-        <h3><a href="#book-ethics-of-ambiguity" data-open-profile>《模糊性的道德》</a></h3>
+        <h3>《模糊性的道德》</h3>
         <p class="book-author">西蒙娜·德·波伏瓦 · 原著</p>
         <p class="book-reason">这本书借几种生活态度检验自由的含义。读者可以观察，一个人即使有行动的胆量，也可能回避对所选目标和受其影响者的判断。</p>
-        <a class="book-link" href="#book-ethics-of-ambiguity" data-open-profile>查看阅读方法 <span aria-hidden="true">＋</span></a>
-      </article>
-      <article class="library-book" data-level="进阶" data-search="阿伦特 hannah arendt 人的境况 汉娜·阿伦特 本书从人类活动的区别重建政治的含义。沿着劳动、工作和行动三个词读，可以看清为什么有效率地制造东西，与让差异中的人共同决定事情，需要不同的判断标准。">
+      </a>
+      <a class="library-book" href="#book-human-condition" data-open-profile data-level="进阶" data-search="阿伦特 hannah arendt 人的境况 汉娜·阿伦特 本书从人类活动的区别重建政治的含义。沿着劳动、工作和行动三个词读，可以看清为什么有效率地制造东西，与让差异中的人共同决定事情，需要不同的判断标准。">
         <div class="book-meta"><span>进阶</span><span>1958年</span></div>
-        <h3><a href="#book-human-condition" data-open-profile>《人的境况》</a></h3>
+        <h3>《人的境况》</h3>
         <p class="book-author">汉娜·阿伦特 · 原著</p>
         <p class="book-reason">本书从人类活动的区别重建政治的含义。沿着劳动、工作和行动三个词读，可以看清为什么有效率地制造东西，与让差异中的人共同决定事情，需要不同的判断标准。</p>
-        <a class="book-link" href="#book-human-condition" data-open-profile>查看阅读方法 <span aria-hidden="true">＋</span></a>
-      </article>
-      <article class="library-book" data-level="进阶" data-search="阿伦特 hannah arendt 艾希曼在耶路撒冷 汉娜·阿伦特 这部审判报道把官僚语言、法庭证词和个人责任放在一起讨论。阅读时可以区分被告的自我辩解、作者对他的判断，以及读者可以要求的历史证据。">
+      </a>
+      <a class="library-book" href="#book-eichmann-in-jerusalem" data-open-profile data-level="进阶" data-search="阿伦特 hannah arendt 艾希曼在耶路撒冷 汉娜·阿伦特 这部审判报道把官僚语言、法庭证词和个人责任放在一起讨论。阅读时可以区分被告的自我辩解、作者对他的判断，以及读者可以要求的历史证据。">
         <div class="book-meta"><span>进阶</span><span>1963年初版</span></div>
-        <h3><a href="#book-eichmann-in-jerusalem" data-open-profile>《艾希曼在耶路撒冷》</a></h3>
+        <h3>《艾希曼在耶路撒冷》</h3>
         <p class="book-author">汉娜·阿伦特 · 原著</p>
         <p class="book-reason">这部审判报道把官僚语言、法庭证词和个人责任放在一起讨论。阅读时可以区分被告的自我辩解、作者对他的判断，以及读者可以要求的历史证据。</p>
-        <a class="book-link" href="#book-eichmann-in-jerusalem" data-open-profile>查看阅读方法 <span aria-hidden="true">＋</span></a>
-      </article>
-      <article class="library-book" data-level="深读" data-search="维特根斯坦 ludwig wittgenstein 逻辑哲学论 路德维希·维特根斯坦 这部书用层级编号展开世界、事实、命题及可说之物的关系。沿一组命题连续阅读，比孤立背诵末尾的名句更容易看出论证次序。">
+      </a>
+      <a class="library-book" href="#book-tractatus" data-open-profile data-level="深读" data-search="维特根斯坦 ludwig wittgenstein 逻辑哲学论 路德维希·维特根斯坦 这部书用层级编号展开世界、事实、命题及可说之物的关系。沿一组命题连续阅读，比孤立背诵末尾的名句更容易看出论证次序。">
         <div class="book-meta"><span>深读</span><span>1921年德文首刊，1922年德英对照版</span></div>
-        <h3><a href="#book-tractatus" data-open-profile>《逻辑哲学论》</a></h3>
+        <h3>《逻辑哲学论》</h3>
         <p class="book-author">路德维希·维特根斯坦 · 原著</p>
         <p class="book-reason">这部书用层级编号展开世界、事实、命题及可说之物的关系。沿一组命题连续阅读，比孤立背诵末尾的名句更容易看出论证次序。</p>
-        <a class="book-link" href="#book-tractatus" data-open-profile>查看阅读方法 <span aria-hidden="true">＋</span></a>
-      </article>
-      <article class="library-book" data-level="进阶" data-search="维特根斯坦 ludwig wittgenstein 哲学研究 路德维希·维特根斯坦 本书以短段落、设问与回话展开。建筑工人的呼喊、各种游戏和数列练习，可以帮助读者观察一个哲学困难怎样从普通用法中长出来。">
+      </a>
+      <a class="library-book" href="#book-philosophical-investigations" data-open-profile data-level="进阶" data-search="维特根斯坦 ludwig wittgenstein 哲学研究 路德维希·维特根斯坦 本书以短段落、设问与回话展开。建筑工人的呼喊、各种游戏和数列练习，可以帮助读者观察一个哲学困难怎样从普通用法中长出来。">
         <div class="book-meta"><span>进阶</span><span>1953年，身后出版</span></div>
-        <h3><a href="#book-philosophical-investigations" data-open-profile>《哲学研究》</a></h3>
+        <h3>《哲学研究》</h3>
         <p class="book-author">路德维希·维特根斯坦 · 原著</p>
         <p class="book-reason">本书以短段落、设问与回话展开。建筑工人的呼喊、各种游戏和数列练习，可以帮助读者观察一个哲学困难怎样从普通用法中长出来。</p>
-        <a class="book-link" href="#book-philosophical-investigations" data-open-profile>查看阅读方法 <span aria-hidden="true">＋</span></a>
-      </article></div>
+      </a></div>
       <p class="empty-state enhanced-only" id="book-empty" hidden>没有找到相关书籍。试试其他关键词或选择全部难度。</p>
       <div class="load-more-wrap enhanced-only"><button class="outline-action" type="button" id="show-books" hidden>显示全部书籍</button></div>
     </section>
 
     <section id="routes" class="routes-chapter" aria-labelledby="routes-title"><div class="shell routes-grid">
-      <div class="route-intro"><p class="kicker"><span aria-hidden="true"></span>阅读路线</p><h2 id="routes-title">把几本书<br>连起来读</h2><p>跟着一条线索，在人物之间往返。每一步都有一段具体的阅读任务。</p>
-        <p class="route-note">可以按自己的节奏，从任意一步开始。</p></div>
+      <div class="route-intro"><h2 id="routes-title">阅读路线</h2><p>跟着一个问题，把几本书连起来读。每一步都可以作为起点。</p></div>
       <div class="route-list">
       <details class="route-card" id="route-begin">
         <summary><span><small>起步</small><strong>从日常生活学会提问</strong><span>从短句、对话到论证，练习把一个熟悉的美德拆成可以追问的问题。</span></span><i class="toggle-mark" aria-hidden="true"></i></summary>
@@ -710,6 +669,11 @@
           </div>
         </header>
         <p class="profile-overview">《论语》保存的孔子常用反问、举例和比较来教学。不同弟子都问什么是仁，他会依据各人的习惯给出不同回答。从为人着想到主持丧礼，再到治理国家，他关心的是，人怎样把一句懂得的道理做成可以信赖的行为。</p>
+        <nav class="profile-jumps" aria-label="孔子的导读目录">
+          <a href="#concepts-title-confucius" data-open-profile>主要观点</a>
+          <a href="#lessons-title-confucius" data-open-profile>原著精读</a>
+          <a href="#books-title-confucius" data-open-profile>原著与阅读</a>
+        </nav>
         <section class="profile-section" aria-labelledby="concepts-title-confucius">
           <div class="profile-section-heading"><h3 id="concepts-title-confucius">主要观点</h3><p>点开每个观点，继续看理由与争议。</p></div>
           <div class="concept-list">
@@ -810,6 +774,11 @@
           </div><div class="profile-portrait"><img src="assets/plato.webp" alt="" loading="lazy"></div>
         </header>
         <p class="profile-overview">柏拉图用对话来写哲学。读者常常先同意一个合情理的答复，随后才发现自己也接受了与它冲突的说法。沿着争辩读，可以分清谁提出了主张、理由经过了哪些检验，以及苏格拉底为什么有时情愿让问题暂时悬着。</p>
+        <nav class="profile-jumps" aria-label="柏拉图的导读目录">
+          <a href="#concepts-title-plato" data-open-profile>主要观点</a>
+          <a href="#lessons-title-plato" data-open-profile>原著精读</a>
+          <a href="#books-title-plato" data-open-profile>原著与阅读</a>
+        </nav>
         <section class="profile-section" aria-labelledby="concepts-title-plato">
           <div class="profile-section-heading"><h3 id="concepts-title-plato">主要观点</h3><p>点开每个观点，继续看理由与争议。</p></div>
           <div class="concept-list">
@@ -910,6 +879,11 @@
           </div><div class="profile-portrait"><img src="assets/aristotle.webp" alt="" loading="lazy"></div>
         </header>
         <p class="profile-overview">亚里士多德常从人们已有的说法入手，再把混在一起的问题拆开。问一个人是否幸福，要考察他怎样度过一生。问一座铜像何以成形，需要分清材料、形状、制作过程与用途。不同的问题要求不同层次的解释。</p>
+        <nav class="profile-jumps" aria-label="亚里士多德的导读目录">
+          <a href="#concepts-title-aristotle" data-open-profile>主要观点</a>
+          <a href="#lessons-title-aristotle" data-open-profile>原著精读</a>
+          <a href="#books-title-aristotle" data-open-profile>原著与阅读</a>
+        </nav>
         <section class="profile-section" aria-labelledby="concepts-title-aristotle">
           <div class="profile-section-heading"><h3 id="concepts-title-aristotle">主要观点</h3><p>点开每个观点，继续看理由与争议。</p></div>
           <div class="concept-list">
@@ -1010,6 +984,11 @@
           </div>
         </header>
         <p class="profile-overview">《庄子》让大鹏、小鸟、厨师和辩者轮番开口。读者先跟随某个角色思考，接着会遇到另一个足以动摇先前判断的视角。今本收录了庄周及后学等不同时期的文字，从内篇读起，可以追问这种写法怎样改变人对自由、技艺和是非的理解。</p>
+        <nav class="profile-jumps" aria-label="庄子的导读目录">
+          <a href="#concepts-title-zhuangzi" data-open-profile>主要观点</a>
+          <a href="#lessons-title-zhuangzi" data-open-profile>原著精读</a>
+          <a href="#books-title-zhuangzi" data-open-profile>原著与阅读</a>
+        </nav>
         <section class="profile-section" aria-labelledby="concepts-title-zhuangzi">
           <div class="profile-section-heading"><h3 id="concepts-title-zhuangzi">主要观点</h3><p>点开每个观点，继续看理由与争议。</p></div>
           <div class="concept-list">
@@ -1110,6 +1089,11 @@
           </div>
         </header>
         <p class="profile-overview">龙树反复检验一种设想，事物能否凭自身固有的本性成立。他把问题带入因果、运动和语言，追问我们若坚持这种独立性，还能怎样解释变化。空性之所以重要，在于它影响我们怎样理解日常因果，以及造成痛苦的执著。</p>
+        <nav class="profile-jumps" aria-label="龙树的导读目录">
+          <a href="#concepts-title-nagarjuna" data-open-profile>主要观点</a>
+          <a href="#lessons-title-nagarjuna" data-open-profile>原著精读</a>
+          <a href="#books-title-nagarjuna" data-open-profile>原著与阅读</a>
+        </nav>
         <section class="profile-section" aria-labelledby="concepts-title-nagarjuna">
           <div class="profile-section-heading"><h3 id="concepts-title-nagarjuna">主要观点</h3><p>点开每个观点，继续看理由与争议。</p></div>
           <div class="concept-list">
@@ -1210,6 +1194,11 @@
           </div><div class="profile-portrait"><img src="assets/descartes.webp" alt="" loading="lazy"></div>
         </header>
         <p class="profile-overview">笛卡尔把读者放在第一人称的位置。你可以设想正在做梦，也可以暂缓相信一条熟悉的推理。等这些信念都被搁置以后，再看怀疑本身依赖了什么。他随后还得说明，从当下的思考如何回到身体和外部世界。</p>
+        <nav class="profile-jumps" aria-label="笛卡尔的导读目录">
+          <a href="#concepts-title-descartes" data-open-profile>主要观点</a>
+          <a href="#lessons-title-descartes" data-open-profile>原著精读</a>
+          <a href="#books-title-descartes" data-open-profile>原著与阅读</a>
+        </nav>
         <section class="profile-section" aria-labelledby="concepts-title-descartes">
           <div class="profile-section-heading"><h3 id="concepts-title-descartes">主要观点</h3><p>点开每个观点，继续看理由与争议。</p></div>
           <div class="concept-list">
@@ -1310,6 +1299,11 @@
           </div><div class="profile-portrait"><img src="assets/hume.webp" alt="" loading="lazy"></div>
         </header>
         <p class="profile-overview">休谟把哲学问题带回可以检视的经验。若我们说某件事必定发生，就追问这种“必定”的感觉从何而来。若称赞一个品格，就看它怎样引起共同的赞许。他由此解释人为何可以合理地探究世界，同时对理性自身的能力保持节制。</p>
+        <nav class="profile-jumps" aria-label="休谟的导读目录">
+          <a href="#concepts-title-hume" data-open-profile>主要观点</a>
+          <a href="#lessons-title-hume" data-open-profile>原著精读</a>
+          <a href="#books-title-hume" data-open-profile>原著与阅读</a>
+        </nav>
         <section class="profile-section" aria-labelledby="concepts-title-hume">
           <div class="profile-section-heading"><h3 id="concepts-title-hume">主要观点</h3><p>点开每个观点，继续看理由与争议。</p></div>
           <div class="concept-list">
@@ -1410,6 +1404,11 @@
           </div><div class="profile-portrait"><img src="assets/kant.webp" alt="" loading="lazy"></div>
         </header>
         <p class="profile-overview">同一条船随波而下，每个人看到的画面各异，人们却能就发生了什么作出共同判断。康德追问，这种客观性需要哪些认识条件。在伦理学中，他又追问，一条行动原则要具有什么性质，才能对包括自己在内的每个理性行动者都有约束力。</p>
+        <nav class="profile-jumps" aria-label="康德的导读目录">
+          <a href="#concepts-title-kant" data-open-profile>主要观点</a>
+          <a href="#lessons-title-kant" data-open-profile>原著精读</a>
+          <a href="#books-title-kant" data-open-profile>原著与阅读</a>
+        </nav>
         <section class="profile-section" aria-labelledby="concepts-title-kant">
           <div class="profile-section-heading"><h3 id="concepts-title-kant">主要观点</h3><p>点开每个观点，继续看理由与争议。</p></div>
           <div class="concept-list">
@@ -1510,6 +1509,11 @@
           </div><div class="profile-portrait"><img src="assets/marx.webp" alt="" loading="lazy"></div>
         </header>
         <p class="profile-overview">一张桌子可以用来写字，也可以作为商品同别的东西交换。马克思由这一差别追问，劳动者之间怎样建立联系，人们自己的产品又如何获得支配人的力量。他把工资、利润和市场交换放回生产资料的占有方式及其历史变化中考察。</p>
+        <nav class="profile-jumps" aria-label="马克思的导读目录">
+          <a href="#concepts-title-marx" data-open-profile>主要观点</a>
+          <a href="#lessons-title-marx" data-open-profile>原著精读</a>
+          <a href="#books-title-marx" data-open-profile>原著与阅读</a>
+        </nav>
         <section class="profile-section" aria-labelledby="concepts-title-marx">
           <div class="profile-section-heading"><h3 id="concepts-title-marx">主要观点</h3><p>点开每个观点，继续看理由与争议。</p></div>
           <div class="concept-list">
@@ -1610,6 +1614,11 @@
           </div>
         </header>
         <p class="profile-overview">当一种道德已经显得理所当然，尼采追问是谁在何种境况下形成这种评价，它怎样改变人的感受和行动。寓言、格言和谱系研究是他反复使用的写法。读者既要理解一项价值的历史，也要判断延续它会使哪些生活方式成为可能。</p>
+        <nav class="profile-jumps" aria-label="尼采的导读目录">
+          <a href="#concepts-title-nietzsche" data-open-profile>主要观点</a>
+          <a href="#lessons-title-nietzsche" data-open-profile>原著精读</a>
+          <a href="#books-title-nietzsche" data-open-profile>原著与阅读</a>
+        </nav>
         <section class="profile-section" aria-labelledby="concepts-title-nietzsche">
           <div class="profile-section-heading"><h3 id="concepts-title-nietzsche">主要观点</h3><p>点开每个观点，继续看理由与争议。</p></div>
           <div class="concept-list">
@@ -1710,6 +1719,11 @@
           </div><div class="profile-portrait"><img src="assets/freud.webp" alt="" loading="lazy"></div>
         </header>
         <p class="profile-overview">弗洛伊德把梦、口误和反复出现的行为当作线索，追问一个人明白说得出的动机能解释多少。他的答案也随材料而改变。把早期的释梦论文和晚期的重复理论并读，可以看见一种理论怎样在碰到反例时修改自己。</p>
+        <nav class="profile-jumps" aria-label="弗洛伊德的导读目录">
+          <a href="#concepts-title-freud" data-open-profile>主要观点</a>
+          <a href="#lessons-title-freud" data-open-profile>原著精读</a>
+          <a href="#books-title-freud" data-open-profile>原著与阅读</a>
+        </nav>
         <section class="profile-section" aria-labelledby="concepts-title-freud">
           <div class="profile-section-heading"><h3 id="concepts-title-freud">主要观点</h3><p>点开每个观点，继续看理由与争议。</p></div>
           <div class="concept-list">
@@ -1858,6 +1872,11 @@
           </div><div class="profile-portrait"><img src="assets/lacan.webp" alt="" loading="lazy"></div>
         </header>
         <p class="profile-overview">拉康重读弗洛伊德时留意到，一个人说的话常常比本人打算表达的更多。孩子从镜中认出自己、两扇相同的门被不同的词标记、一幅画迫使观看者移动位置，这些场景让他从形象、语言和观看的限度重新追问主体如何形成。</p>
+        <nav class="profile-jumps" aria-label="拉康的导读目录">
+          <a href="#concepts-title-lacan" data-open-profile>主要观点</a>
+          <a href="#lessons-title-lacan" data-open-profile>原著精读</a>
+          <a href="#books-title-lacan" data-open-profile>原著与阅读</a>
+        </nav>
         <section class="profile-section" aria-labelledby="concepts-title-lacan">
           <div class="profile-section-heading"><h3 id="concepts-title-lacan">主要观点</h3><p>点开每个观点，继续看理由与争议。</p></div>
           <div class="concept-list">
@@ -2006,6 +2025,11 @@
           </div><div class="profile-portrait"><img src="assets/sartre.webp" alt="" loading="lazy"></div>
         </header>
         <p class="profile-overview">萨特从熟悉的场景出发。到咖啡馆找人却扑空、听见身后响起脚步、在站牌前等车，这些经历使他分别看见否定、他人的目光和社会结构。早期著作追问个人怎样赋予处境意义，晚期则进一步考察物质条件如何把许多个人组织起来。</p>
+        <nav class="profile-jumps" aria-label="萨特的导读目录">
+          <a href="#concepts-title-sartre" data-open-profile>主要观点</a>
+          <a href="#lessons-title-sartre" data-open-profile>原著精读</a>
+          <a href="#books-title-sartre" data-open-profile>原著与阅读</a>
+        </nav>
         <section class="profile-section" aria-labelledby="concepts-title-sartre">
           <div class="profile-section-heading"><h3 id="concepts-title-sartre">主要观点</h3><p>点开每个观点，继续看理由与争议。</p></div>
           <div class="concept-list">
@@ -2154,6 +2178,11 @@
           </div>
         </header>
         <p class="profile-overview">波伏瓦从一个难题出发。人人都能筹划未来，可供筹划的道路却从出生起就很不相同。她把存在主义伦理带入对童年、教育、劳动和性别的考察，追问谁被当作能决定目的的主体，谁又被要求终生扮演别人为她安排的角色。</p>
+        <nav class="profile-jumps" aria-label="波伏瓦的导读目录">
+          <a href="#concepts-title-beauvoir" data-open-profile>主要观点</a>
+          <a href="#lessons-title-beauvoir" data-open-profile>原著精读</a>
+          <a href="#books-title-beauvoir" data-open-profile>原著与阅读</a>
+        </nav>
         <section class="profile-section" aria-labelledby="concepts-title-beauvoir">
           <div class="profile-section-heading"><h3 id="concepts-title-beauvoir">主要观点</h3><p>点开每个观点，继续看理由与争议。</p></div>
           <div class="concept-list">
@@ -2254,6 +2283,11 @@
           </div>
         </header>
         <p class="profile-overview">阿伦特从人们在世界上一起做什么谈起。维持生活、制造器物、在众人面前发言，各自有不同的时间尺度和判断标准。沿着这些区别，她追问公共生活怎样容纳不同的人，也追问在要求服从的制度里，个人还要为自己的判断负什么责任。</p>
+        <nav class="profile-jumps" aria-label="阿伦特的导读目录">
+          <a href="#concepts-title-arendt" data-open-profile>主要观点</a>
+          <a href="#lessons-title-arendt" data-open-profile>原著精读</a>
+          <a href="#books-title-arendt" data-open-profile>原著与阅读</a>
+        </nav>
         <section class="profile-section" aria-labelledby="concepts-title-arendt">
           <div class="profile-section-heading"><h3 id="concepts-title-arendt">主要观点</h3><p>点开每个观点，继续看理由与争议。</p></div>
           <div class="concept-list">
@@ -2354,6 +2388,11 @@
           </div>
         </header>
         <p class="profile-overview">维特根斯坦早期研究一句话如何呈现可能的事态，晚年则反复考察命令、描述、计算和游戏等活动。把两个时期并读，可以看到他如何从寻找语言与世界共享的逻辑形式，转向逐一比较人在具体场合怎样使用表达式。</p>
+        <nav class="profile-jumps" aria-label="维特根斯坦的导读目录">
+          <a href="#concepts-title-wittgenstein" data-open-profile>主要观点</a>
+          <a href="#lessons-title-wittgenstein" data-open-profile>原著精读</a>
+          <a href="#books-title-wittgenstein" data-open-profile>原著与阅读</a>
+        </nav>
         <section class="profile-section" aria-labelledby="concepts-title-wittgenstein">
           <div class="profile-section-heading"><h3 id="concepts-title-wittgenstein">主要观点</h3><p>点开每个观点，继续看理由与争议。</p></div>
           <div class="concept-list">
@@ -2447,7 +2486,7 @@
       </article></section>
   </main>
 
-  <footer><div class="shell footer-inner"><div><a class="footer-brand" href="#top"><i class="book-icon" aria-hidden="true"></i>思想读本</a><p>把问题带到书里，再把新的问题带出来。</p></div>
+  <footer><div class="shell footer-inner"><a class="footer-brand" href="#top"><i class="book-icon" aria-hidden="true"></i>思想读本</a>
     <div class="footer-side"><details class="credits"><summary>图像与字型出处</summary><div>
       <p>封面为本读本生成的版画风格插画。中文标题使用 Noto Serif CJK，西文斜体使用 Baskervville。<a href="assets/noto-license.txt">Noto 字型许可</a> · <a href="assets/baskervville-license.txt">Baskervville 字型许可</a></p>
       <p>弗洛伊德肖像由 Max Halberstadt 摄于约 1921 年，拉康肖像摄于 1969 年，来自 Foto Moisio / La Stampa。<a href="https://commons.wikimedia.org/wiki/File:Sigmund_Freud,_by_Max_Halberstadt_(cropped).jpg">弗洛伊德肖像出处</a> · <a href="https://commons.wikimedia.org/wiki/File:Jacques_Lacan_during_an_interview_1969.jpg">拉康肖像出处</a></p>
@@ -2455,6 +2494,18 @@
       <p>柏拉图与亚里士多德肖像为后世雕像的照片，分别由 Marie-Lan Nguyen、Jastrow 摄影。笛卡尔、休谟、康德与马克思肖像分别来自弗兰斯·哈尔斯后人、Allan Ramsay、Johann Gottlieb Becker、John Jabez Edwin Mayall 的作品。图像均已缩放、转码及版面裁切。<a href="https://commons.wikimedia.org/wiki/File:Plato_Silanion_Musei_Capitolini_MC1377.png">柏拉图</a> · <a href="https://commons.wikimedia.org/wiki/File:Aristotle_Altemps_Inv8575.jpg">亚里士多德</a> · <a href="https://commons.wikimedia.org/wiki/File:Frans_Hals_-_Portret_van_Ren%C3%A9_Descartes.jpg">笛卡尔</a> · <a href="https://commons.wikimedia.org/wiki/File:David_Hume_Ramsay.jpg">休谟</a> · <a href="https://commons.wikimedia.org/wiki/File:Immanuel_Kant_-_Gemaelde_1.jpg">康德</a> · <a href="https://commons.wikimedia.org/wiki/File:Karl_Marx_by_John_Jabez_Edwin_Mayall_1875_-_Restored.png">马克思</a></p>
     </div></details><a class="back-top" href="#top">返回页首</a></div>
   </div></footer>
-  <dialog id="profile-dialog"><button class="close-profile" type="button" aria-label="关闭人物导读"><i aria-hidden="true"></i></button><div class="dialog-body"></div></dialog>
+  <dialog id="profile-dialog">
+    <div class="dialog-toolbar"><span class="dialog-context"></span><div class="dialog-actions">
+      <details class="type-control enhanced-only">
+        <summary aria-label="调整正文字号" title="调整正文字号"><span aria-hidden="true">A<span>a</span></span></summary>
+        <fieldset class="type-options"><legend>正文字号</legend>
+          <label><input type="radio" name="dialog-text-size" value="normal" checked>标准</label>
+          <label><input type="radio" name="dialog-text-size" value="large">较大</label>
+          <label><input type="radio" name="dialog-text-size" value="largest">大字</label>
+        </fieldset>
+      </details>
+      <button class="close-profile" type="button" aria-label="关闭人物导读" title="关闭人物导读"><i aria-hidden="true"></i></button>
+    </div></div><div class="dialog-body"></div>
+  </dialog>
 </body>
 </html>

@@ -2,7 +2,6 @@
   const dialog = document.querySelector("#profile-dialog");
   if (!dialog || typeof dialog.showModal !== "function") return;
 
-  const profileBank = document.querySelector(".profile-bank");
   const dialogBody = dialog.querySelector(".dialog-body");
   const closeButton = dialog.querySelector(".close-profile");
   const peopleCards = [...document.querySelectorAll(".person-card")];
@@ -12,8 +11,10 @@
   const personFilters = [...document.querySelectorAll("[data-person-filter]")];
   const bookFilters = [...document.querySelectorAll("[data-book-filter]")];
   const showBooksButton = document.querySelector("#show-books");
-  const settings = document.querySelector(".type-control");
-  const sizeChoices = [...settings.querySelectorAll('input[name="text-size"]')];
+  const settings = [...document.querySelectorAll(".type-control")];
+  const sizeChoices = [...document.querySelectorAll(".type-options input")];
+  const dialogContext = dialog.querySelector(".dialog-context");
+  const masthead = document.querySelector(".masthead");
   const navigation = [...document.querySelectorAll(".main-nav a")];
   const sections = navigation.map(link => document.querySelector(link.hash));
 
@@ -90,50 +91,62 @@
     if (wasShowingAll) document.querySelector("#library-title").scrollIntoView({ block: "start" });
   });
 
-  function rememberHash(hash) {
-    try { history.replaceState(null, "", hash || location.pathname + location.search); }
+  function setReaderUrl(method, hash, state) {
+    try { history[method](state, "", hash || location.pathname + location.search); }
     catch (error) {
       if (error.name !== "SecurityError") throw error;
     }
   }
 
+  function parentSection(target) {
+    if (target.closest(".lesson") || target.id.startsWith("lessons-title-")) return "#reading";
+    if (target.closest(".profile-book") || target.id.startsWith("books-title-")) return "#library";
+    return "#people";
+  }
+
   function openProfile(target, trigger, direct = false) {
     const sheet = target?.closest(".person-sheet");
     if (!sheet) return;
-    if (dialog.open) {
-      if (sheet !== activeProfile) return;
-      showProfileTarget(target);
-      if (!direct) rememberHash("#" + target.id);
-      return;
+    const opening = !dialog.open;
+    if (opening) {
+      previousHash = direct ? (history.state?.readerOrigin ?? parentSection(target)) : location.hash;
+      opener = trigger || (document.activeElement?.matches("a[data-open-profile]") ? document.activeElement : null);
     }
-    previousHash = direct ? "#people" : location.hash;
-    opener = trigger;
-    activeProfile = sheet;
-    profilePlaceholder = document.createComment("profile location");
-    sheet.before(profilePlaceholder);
-    dialogBody.append(sheet);
-    dialog.setAttribute("aria-labelledby", sheet.querySelector("h2").id);
-    dialog.showModal();
-    dialog.scrollTop = 0;
+    if (sheet !== activeProfile) {
+      if (activeProfile) profilePlaceholder.replaceWith(activeProfile);
+      activeProfile = sheet;
+      profilePlaceholder = document.createComment("profile location");
+      sheet.before(profilePlaceholder);
+      dialogBody.append(sheet);
+      const title = sheet.querySelector("h2");
+      dialog.setAttribute("aria-labelledby", title.id);
+      dialogContext.textContent = title.textContent + " · 人物导读";
+    }
+    if (opening) dialog.showModal();
     showProfileTarget(target);
-    if (!direct) rememberHash("#" + target.id);
+    if (!direct) {
+      const state = opening ? { ...history.state, readerOrigin: previousHash } : history.state;
+      setReaderUrl(opening ? "pushState" : "replaceState", "#" + target.id, state);
+    }
   }
 
   function showProfileTarget(target) {
-    if (target.matches(".concept, .lesson")) {
-      target.open = true;
-      target.scrollIntoView({ block: "start" });
-      target.querySelector("summary").focus({ preventScroll: true });
-    } else if (target.matches(".profile-book")) {
-      target.scrollIntoView({ block: "start" });
-      target.focus({ preventScroll: true });
-    } else {
-      target.querySelector("h2").focus({ preventScroll: true });
+    if (target.matches(".person-sheet, .profile-heading h2")) {
+      dialog.scrollTop = 0;
+      activeProfile.querySelector("h2").focus({ preventScroll: true });
+      return;
     }
+    if (target.matches("details")) target.open = true;
+    const focusTarget = target.matches("details") ? target.querySelector("summary") : target;
+    if (!focusTarget.matches("summary, [tabindex]")) focusTarget.tabIndex = -1;
+    target.scrollIntoView({ block: "start" });
+    focusTarget.focus({ preventScroll: true });
   }
 
   document.addEventListener("click", event => {
-    if (settings.open && !settings.contains(event.target)) settings.open = false;
+    for (const panel of settings) {
+      if (panel.open && !panel.contains(event.target)) panel.open = false;
+    }
     if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     const profileLink = event.target.closest("a[data-open-profile]");
     if (profileLink) {
@@ -158,38 +171,56 @@
         event.clientY < bounds.top || event.clientY > bounds.bottom) dialog.close();
   });
   dialog.addEventListener("close", () => {
-    if (!activeProfile) return;
+    if (!activeProfile || dialog.open) return;
+    const closingFromReader = activeProfile.contains(document.getElementById(location.hash.slice(1)));
     profilePlaceholder.replaceWith(activeProfile);
     activeProfile = null;
     profilePlaceholder = null;
-    rememberHash(previousHash);
+    for (const panel of settings) panel.open = false;
+    if (closingFromReader) {
+      if (history.state?.readerOrigin !== undefined) history.back();
+      else setReaderUrl("replaceState", previousHash, history.state);
+    }
     if (opener?.isConnected) opener.focus({ preventScroll: true });
-    else document.querySelector("#people-title").focus({ preventScroll: true });
+    else {
+      const section = document.getElementById(previousHash.slice(1));
+      const heading = section?.querySelector("h1, h2") || document.querySelector("#welcome-title");
+      heading.tabIndex = -1;
+      heading.focus({ preventScroll: true });
+      if (closingFromReader) heading.scrollIntoView({ block: "start" });
+    }
     opener = null;
   });
 
-  settings.addEventListener("keydown", event => {
-    if (event.key === "Escape" && settings.open) {
-      settings.open = false;
-      settings.querySelector("summary").focus();
-    }
-  });
   function setSize(value) {
-    const choice = sizeChoices.find(input => input.value === value) || sizeChoices[0];
-    document.documentElement.dataset.size = choice.value;
-    choice.checked = true;
+    const size = sizeChoices.some(input => input.value === value) ? value : "normal";
+    document.documentElement.dataset.size = size;
+    for (const input of sizeChoices) input.checked = input.value === size;
   }
   try { setSize(localStorage.getItem("thought-reader-text-size")); }
   catch { setSize("normal"); }
-  settings.addEventListener("change", event => {
-    setSize(event.target.value);
-    try { localStorage.setItem("thought-reader-text-size", event.target.value); } catch {}
-  });
+  for (const panel of settings) {
+    panel.addEventListener("change", event => {
+      setSize(event.target.value);
+      try { localStorage.setItem("thought-reader-text-size", event.target.value); } catch {}
+    });
+    panel.addEventListener("keydown", event => {
+      if (event.key !== "Escape" || !panel.open) return;
+      event.preventDefault();
+      event.stopPropagation();
+      panel.open = false;
+      panel.querySelector("summary").focus();
+    });
+    panel.addEventListener("focusout", event => {
+      if (event.relatedTarget && !panel.contains(event.relatedTarget)) panel.open = false;
+    });
+  }
 
   function showCurrentSection() {
     let current = -1;
+    const threshold = Math.max(masthead.getBoundingClientRect().height + 24, window.innerHeight * .32);
     sections.forEach((section, index) => {
-      if (section.getBoundingClientRect().top < window.innerHeight * .35) current = index;
+      if (section.getBoundingClientRect().top < threshold) current = index;
     });
     if (window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 4) current = sections.length - 1;
     navigation.forEach((link, index) => {
@@ -208,8 +239,9 @@
     const target = document.getElementById(location.hash.slice(1));
     if (target?.closest(".person-sheet")) {
       openProfile(target, null, true);
-    } else if (target?.matches("details.topic-card, details.route-card")) {
-      target.open = true;
+    } else {
+      if (dialog.open) dialog.close();
+      if (target?.matches("details.topic-card, details.route-card")) target.open = true;
     }
   }
 

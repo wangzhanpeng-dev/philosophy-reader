@@ -20,6 +20,16 @@ def get_image(person_id):
         return f'<img src="assets/{e(person_id)}.webp" alt="" loading="lazy">'
     return ''
 
+def type_control(group):
+    return f'''<details class="type-control enhanced-only">
+        <summary aria-label="调整正文字号" title="调整正文字号"><span aria-hidden="true">A<span>a</span></span></summary>
+        <fieldset class="type-options"><legend>正文字号</legend>
+          <label><input type="radio" name="{group}" value="normal" checked>标准</label>
+          <label><input type="radio" name="{group}" value="large">较大</label>
+          <label><input type="radio" name="{group}" value="largest">大字</label>
+        </fieldset>
+      </details>'''
+
 def person_card(person):
     search = ' '.join([
         person['name'], person['latin'], person['dates'], person['era'], person['tradition'], person['question'],
@@ -33,7 +43,7 @@ def person_card(person):
         <div class="card-eyebrow"><span>{e(person['tradition'])}</span><span>{e(person['dates'])}</span></div>
         <div class="card-name"><h3>{e(person['name'])}</h3><span class="person-latin" lang="en">{e(person['latin'])}</span></div>
         <p>{e(person['question'])}</p>
-        <span class="card-action">阅读人物 <span aria-hidden="true">＋</span></span>
+        <span class="card-meta">{len(person['concepts'])} 个观点 · {len(person['books'])} 本书</span>
       </a>'''
 
 def concept_card(person, concept):
@@ -108,7 +118,17 @@ def lesson_index_card(lesson):
         <span>{e(person['name'])} · 《{e(book['title'])}》</span>
         <strong>{e(lesson['title'])}</strong>
         <small>{e(lesson['locator'])}</small>
-        <span class="reading-card-action">阅读论证 <span aria-hidden="true">＋</span></span>
+      </a>'''
+
+def featured_card(lesson):
+    person = person_by_id[lesson['person']]
+    _, book = book_by_id[lesson['book']]
+    return f'''
+      <a class="feature-card" href="#lesson-{e(lesson['id'])}" data-open-profile>
+        <span class="feature-portrait">{get_image(person['id'])}</span>
+        <div class="feature-copy"><p class="feature-author">{e(person['name'])}</p>
+          <h3>{e(lesson['title'])}</h3><p class="feature-book">《{e(book['title'])}》</p>
+        </div>
       </a>'''
 
 def profile(person):
@@ -130,6 +150,11 @@ def profile(person):
           </div>{f'<div class="profile-portrait">{img}</div>' if img else ''}
         </header>
         <p class="profile-overview">{e(person['overview'])}</p>
+        <nav class="profile-jumps" aria-label="{e(person['name'])}的导读目录">
+          <a href="#concepts-title-{e(person['id'])}" data-open-profile>主要观点</a>
+          <a href="#lessons-title-{e(person['id'])}" data-open-profile>原著精读</a>
+          <a href="#books-title-{e(person['id'])}" data-open-profile>原著与阅读</a>
+        </nav>
         <section class="profile-section" aria-labelledby="concepts-title-{e(person['id'])}">
           <div class="profile-section-heading"><h3 id="concepts-title-{e(person['id'])}">主要观点</h3><p>点开每个观点，继续看理由与争议。</p></div>
           <div class="concept-list">{concepts}</div>
@@ -164,13 +189,12 @@ def topic(topic):
 def library_book(person, book):
     searchable = ' '.join((person['name'], person['latin'], book['title'], book['author'], book['why'])).lower()
     return f'''
-      <article class="library-book" data-level="{e(book['level'])}" data-search="{e(searchable)}">
+      <a class="library-book" href="#book-{e(book['id'])}" data-open-profile data-level="{e(book['level'])}" data-search="{e(searchable)}">
         <div class="book-meta"><span>{e(book['level'])}</span><span>{e(book['date'])}</span></div>
-        <h3><a href="#book-{e(book['id'])}" data-open-profile>《{e(book['title'])}》</a></h3>
+        <h3>《{e(book['title'])}》</h3>
         <p class="book-author">{e(book['author'])} · {e(book['kind'])}</p>
         <p class="book-reason">{e(book['why'])}</p>
-        <a class="book-link" href="#book-{e(book['id'])}" data-open-profile>查看阅读方法 <span aria-hidden="true">＋</span></a>
-      </article>'''
+      </a>'''
 
 def route(route):
     steps = []
@@ -198,6 +222,8 @@ featured_lessons = [lesson for lesson in deep_reading['lessons'] if lesson['pers
 other_lessons = [lesson for lesson in deep_reading['lessons'] if lesson['person'] not in {'freud', 'lacan', 'sartre'}]
 featured_lesson_cards = ''.join(lesson_index_card(lesson) for lesson in featured_lessons)
 other_lesson_cards = ''.join(lesson_index_card(lesson) for lesson in other_lessons)
+lesson_by_id = {lesson['id']: lesson for lesson in deep_reading['lessons']}
+spotlight = ''.join(featured_card(lesson_by_id[key]) for key in ('freud-resistance', 'lacan-mirror', 'sartre-choice'))
 count_concepts = sum(len(person['concepts']) for person in people)
 count_books = sum(len(person['books']) for person in people)
 html = f'''<!doctype html>
@@ -205,7 +231,9 @@ html = f'''<!doctype html>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f8f6f0">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f7f7f5" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#181819" media="(prefers-color-scheme: dark)">
   <meta name="description" content="从人物、哲学问题和原著进入思想读本。阅读哲学家的主要观点、比较不同论证，并找到适合开始的书。">
   <title>思想读本 · 从一个问题开始读哲学</title>
   <link rel="icon" href="assets/reader-icon.png" type="image/png">
@@ -217,42 +245,31 @@ html = f'''<!doctype html>
   <a class="skip-link" href="#main">跳到正文</a>
   <header class="masthead"><div class="shell masthead-inner">
     <a class="brand" href="#top"><span class="brand-mark"><i class="book-icon" aria-hidden="true"></i></span><span>思想读本</span></a>
-    <div class="nav-group"><nav class="main-nav" aria-label="网站导航">
-      <a href="#people">思想家</a><a href="#topics">哲学问题</a><a href="#reading">原著精读</a><a href="#library">书籍</a><a href="#routes">阅读路线</a>
+    <nav class="main-nav" aria-label="网站导航">
+      <a href="#top">导览</a><a href="#people">思想家</a><a href="#topics" aria-label="哲学问题"><span class="nav-long">哲学</span>问题</a><a href="#reading" aria-label="原著精读"><span class="nav-long">原著</span>精读</a><a href="#library">书库</a><a href="#routes" aria-label="阅读路线"><span class="nav-long">阅读</span>路线</a>
     </nav>
-    <details class="type-control">
-      <summary aria-label="调整正文字号" title="调整正文字号"><span aria-hidden="true">A<span>a</span></span></summary>
-      <fieldset class="type-options"><legend>正文字号</legend>
-        <label><input type="radio" name="text-size" value="normal" checked> 标准</label>
-        <label><input type="radio" name="text-size" value="large"> 较大</label>
-        <label><input type="radio" name="text-size" value="largest"> 大字</label>
-      </fieldset>
-    </details></div>
+    {type_control('text-size')}
   </div></header>
 
   <main id="main">
-    <section class="hero"><div class="shell hero-grid">
-      <div class="hero-copy"><p class="kicker"><span aria-hidden="true"></span>一本可以慢慢读的思想读本</p>
-        <h1>从一个问题<br><em>开始读哲学</em></h1>
-        <p class="hero-intro">认识思想家，读懂重要观点，找到值得翻开的书。循着自己关心的问题，和不同时代的思想相遇。</p>
-        <div class="hero-actions"><a class="primary-action" href="#people"><i class="book-icon" aria-hidden="true"></i>开始阅读</a><a class="text-action" href="#routes">看看阅读路线</a></div>
-        <p class="hero-count"><span>{len(people)} 位思想家</span><span>{count_concepts} 个观点</span><span>{count_books} 本书</span></p>
+    <section class="shell hero" aria-labelledby="welcome-title">
+      <figure class="hero-art"><img src="assets/library-cover.webp" width="1300" height="867" fetchpriority="high" alt="摊开的旧书、古典雕像与藏书室组成的版画"></figure>
+      <div class="hero-copy">
+        <p class="hero-count">{len(people)} 位思想家 <span>·</span> {count_concepts} 个观点 <span>·</span> {count_books} 本书</p>
+        <h1 id="welcome-title">从一个问题<br>开始读哲学</h1>
+        <p class="hero-intro">自由意味着什么？欲望从哪里来？<br>带着自己的问题，读思想家的回答。</p>
+        <div class="hero-actions"><a class="primary-action" href="#topics">从问题读起</a><a class="text-action" href="#library">浏览书库</a></div>
       </div>
-      <figure class="hero-art"><img src="assets/library-cover.webp" width="1300" height="867" fetchpriority="high" alt="旧书、藏书室与雕像的版画风格拼贴"></figure>
-    </div></section>
+    </section>
 
-    <section class="entry-chapter"><div class="shell">
-      <div class="entry-title"><p class="kicker"><span aria-hidden="true"></span>选择你的入口</p><h2>从感兴趣的地方读起</h2></div>
-      <div class="entry-grid">
-        <a href="#people"><span class="entry-icon entry-people" aria-hidden="true">人</span><span><strong>认识思想家</strong><small>找到他的核心问题与主要观点</small></span><span class="entry-plus" aria-hidden="true">＋</span></a>
-        <a href="#topics"><span class="entry-icon entry-topics" aria-hidden="true">问</span><span><strong>从问题出发</strong><small>对照不同思想家的回答</small></span><span class="entry-plus" aria-hidden="true">＋</span></a>
-        <a href="#library"><span class="entry-icon entry-books" aria-hidden="true">书</span><span><strong>翻开一本书</strong><small>找到起读章节和阅读问题</small></span><span class="entry-plus" aria-hidden="true">＋</span></a>
-      </div>
-    </div></section>
+    <section class="shell spotlight" aria-labelledby="spotlight-title">
+      <div class="section-heading"><div><p class="kicker">专题选读</p><h2 id="spotlight-title">欲望、他者与选择</h2></div>
+        <a class="section-link" href="#reading">全部精读</a></div>
+      <div class="feature-grid">{spotlight}</div>
+    </section>
 
     <section id="people" class="shell chapter people-chapter" aria-labelledby="people-title">
-      <div class="section-heading"><div><p class="kicker"><span aria-hidden="true"></span>思想家</p><h2 id="people-title">人和他们的问题</h2><p class="section-intro">打开人物页，从思想的核心问题读起，再沿着观点找到原著。</p></div>
-        <span class="section-meta">{len(people)} 位思想家</span></div>
+      <div class="section-heading"><div><h2 id="people-title">思想家</h2><p class="section-intro">从一个人的核心问题出发，找到他的观点与原著。</p></div></div>
       <div class="people-controls enhanced-only">
         <div class="search-wrap"><label for="people-search">搜索人物、观点或书名</label><div class="search-field"><span class="search-icon" aria-hidden="true"></span><input id="people-search" type="search" placeholder="例如：无意识、自由、理想国" autocomplete="off"></div></div>
         <fieldset class="filter-group"><legend>选择时期或领域</legend><div class="filter-buttons" aria-label="人物筛选">
@@ -269,14 +286,13 @@ html = f'''<!doctype html>
     </section>
 
     <section id="topics" class="topics-chapter" aria-labelledby="topics-title"><div class="shell">
-      <div class="section-heading"><div><p class="kicker"><span aria-hidden="true"></span>哲学问题</p><h2 id="topics-title">同一个问题，多种思路</h2><p class="section-intro">展开一个问题，听不同的思想家如何推理，再顺着链接读完整观点。</p></div><span class="section-meta">{len(explore['topics'])} 个问题</span></div>
+      <div class="section-heading"><div><h2 id="topics-title">哲学问题</h2><p class="section-intro">把几位思想家的回答放在一起，看看他们从哪一步开始分歧。</p></div><span class="section-meta">{len(explore['topics'])} 个问题</span></div>
       <div class="topic-list">{topics}</div>
     </div></section>
 
     <section id="reading" class="shell chapter reading-chapter" aria-labelledby="reading-title">
-      <div class="section-heading"><div><p class="kicker"><span aria-hidden="true"></span>原著精读</p>
-        <h2 id="reading-title">从一段论证走进原著</h2>
-        <p class="section-intro">每篇精读跟随一个例子或问题，梳理论证的步骤，并留一个问题供你自己尝试回答。</p></div>
+      <div class="section-heading"><div><h2 id="reading-title">原著精读</h2>
+        <p class="section-intro">从原著里的一段话、一个例子开始，跟着作者一步步推理。</p></div>
         <span class="section-meta">{len(deep_reading['lessons'])} 篇精读</span></div>
       <div class="reading-grid">{featured_lesson_cards}</div>
       <details class="reading-more"><summary><span>查看其他思想家的精读</span><i class="toggle-mark" aria-hidden="true"></i></summary>
@@ -284,14 +300,13 @@ html = f'''<!doctype html>
     </section>
 
     <section id="library" class="shell chapter library-chapter" aria-labelledby="library-title">
-      <div class="section-heading"><div><p class="kicker"><span aria-hidden="true"></span>书籍</p><h2 id="library-title">找到适合开始的一本书</h2><p class="section-intro">每本书都有起读位置、分步阅读顺序和可以带着走进原著的问题。</p></div><span class="section-meta">{count_books} 本书</span></div>
+      <div class="section-heading"><div><h2 id="library-title">书库</h2><p class="section-intro">选一本好奇的书，看看从哪一章开始、读时值得追问什么。</p></div></div>
       <div class="library-controls enhanced-only">
         <div class="search-wrap"><label for="book-search">搜索书名或作者</label><div class="search-field"><span class="search-icon" aria-hidden="true"></span><input id="book-search" type="search" placeholder="例如：庄子、第二性" autocomplete="off"></div></div>
         <fieldset class="filter-group"><legend>按阅读难度筛选</legend><div class="filter-buttons" aria-label="书籍筛选">
           <button type="button" data-book-filter="全部" aria-pressed="true">全部</button><button type="button" data-book-filter="起步" aria-pressed="false">起步</button><button type="button" data-book-filter="进阶" aria-pressed="false">进阶</button><button type="button" data-book-filter="深读" aria-pressed="false">深读</button>
         </div></fieldset>
       </div>
-      <p class="difficulty-note">难度是相对建议。你可以从任何让你好奇的书开始。</p>
       <p class="result-count enhanced-only" id="book-count" role="status" aria-live="polite"></p>
       <div class="book-grid">{books}</div>
       <p class="empty-state enhanced-only" id="book-empty" hidden>没有找到相关书籍。试试其他关键词或选择全部难度。</p>
@@ -299,15 +314,14 @@ html = f'''<!doctype html>
     </section>
 
     <section id="routes" class="routes-chapter" aria-labelledby="routes-title"><div class="shell routes-grid">
-      <div class="route-intro"><p class="kicker"><span aria-hidden="true"></span>阅读路线</p><h2 id="routes-title">把几本书<br>连起来读</h2><p>跟着一条线索，在人物之间往返。每一步都有一段具体的阅读任务。</p>
-        <p class="route-note">可以按自己的节奏，从任意一步开始。</p></div>
+      <div class="route-intro"><h2 id="routes-title">阅读路线</h2><p>跟着一个问题，把几本书连起来读。每一步都可以作为起点。</p></div>
       <div class="route-list">{routes}</div>
     </div></section>
 
     <section id="profiles" class="profile-bank shell" aria-label="思想家详细导读">{profiles}</section>
   </main>
 
-  <footer><div class="shell footer-inner"><div><a class="footer-brand" href="#top"><i class="book-icon" aria-hidden="true"></i>思想读本</a><p>把问题带到书里，再把新的问题带出来。</p></div>
+  <footer><div class="shell footer-inner"><a class="footer-brand" href="#top"><i class="book-icon" aria-hidden="true"></i>思想读本</a>
     <div class="footer-side"><details class="credits"><summary>图像与字型出处</summary><div>
       <p>封面为本读本生成的版画风格插画。中文标题使用 Noto Serif CJK，西文斜体使用 Baskervville。<a href="assets/noto-license.txt">Noto 字型许可</a> · <a href="assets/baskervville-license.txt">Baskervville 字型许可</a></p>
       <p>弗洛伊德肖像由 Max Halberstadt 摄于约 1921 年，拉康肖像摄于 1969 年，来自 Foto Moisio / La Stampa。<a href="https://commons.wikimedia.org/wiki/File:Sigmund_Freud,_by_Max_Halberstadt_(cropped).jpg">弗洛伊德肖像出处</a> · <a href="https://commons.wikimedia.org/wiki/File:Jacques_Lacan_during_an_interview_1969.jpg">拉康肖像出处</a></p>
@@ -315,7 +329,12 @@ html = f'''<!doctype html>
       <p>柏拉图与亚里士多德肖像为后世雕像的照片，分别由 Marie-Lan Nguyen、Jastrow 摄影。笛卡尔、休谟、康德与马克思肖像分别来自弗兰斯·哈尔斯后人、Allan Ramsay、Johann Gottlieb Becker、John Jabez Edwin Mayall 的作品。图像均已缩放、转码及版面裁切。<a href="https://commons.wikimedia.org/wiki/File:Plato_Silanion_Musei_Capitolini_MC1377.png">柏拉图</a> · <a href="https://commons.wikimedia.org/wiki/File:Aristotle_Altemps_Inv8575.jpg">亚里士多德</a> · <a href="https://commons.wikimedia.org/wiki/File:Frans_Hals_-_Portret_van_Ren%C3%A9_Descartes.jpg">笛卡尔</a> · <a href="https://commons.wikimedia.org/wiki/File:David_Hume_Ramsay.jpg">休谟</a> · <a href="https://commons.wikimedia.org/wiki/File:Immanuel_Kant_-_Gemaelde_1.jpg">康德</a> · <a href="https://commons.wikimedia.org/wiki/File:Karl_Marx_by_John_Jabez_Edwin_Mayall_1875_-_Restored.png">马克思</a></p>
     </div></details><a class="back-top" href="#top">返回页首</a></div>
   </div></footer>
-  <dialog id="profile-dialog"><button class="close-profile" type="button" aria-label="关闭人物导读"><i aria-hidden="true"></i></button><div class="dialog-body"></div></dialog>
+  <dialog id="profile-dialog">
+    <div class="dialog-toolbar"><span class="dialog-context"></span><div class="dialog-actions">
+      {type_control('dialog-text-size')}
+      <button class="close-profile" type="button" aria-label="关闭人物导读" title="关闭人物导读"><i aria-hidden="true"></i></button>
+    </div></div><div class="dialog-body"></div>
+  </dialog>
 </body>
 </html>
 '''
