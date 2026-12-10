@@ -7,9 +7,19 @@ OUTPUT = ROOT / 'dist'
 people = json.loads((ROOT / 'content/people.json').read_text())
 explore = json.loads((ROOT / 'content/explore.json').read_text())
 deep_reading = json.loads((ROOT / 'content/deep_reading.json').read_text())
+comparisons = json.loads((ROOT / 'content/comparisons.json').read_text())
 person_by_id = {person['id']: person for person in people}
 book_by_id = {book['id']: (person, book) for person in people for book in person['books']}
 concept_by_id = {(person['id'], concept['id']): concept for person in people for concept in person['concepts']}
+
+for question in comparisons:
+    if len(question['positions']) != 2:
+        raise ValueError(f"Expected two positions for {question['id']}")
+    for position in question['positions']:
+        for ref, *_ in position['supporting'] + position['challenging']:
+            if tuple(ref.split('/')) not in concept_by_id:
+                raise ValueError(f"Unknown concept {ref} in {question['id']}")
+comparison_data = escape(json.dumps(comparisons, ensure_ascii=False, separators=(',', ':')), quote=False)
 
 def e(value):
     return escape(str(value), quote=True)
@@ -240,13 +250,14 @@ html = f'''<!doctype html>
   <link rel="preload" as="font" href="assets/song-bold.woff" type="font/woff" crossorigin>
   <link rel="stylesheet" href="styles.css">
   <script src="reader.js" defer></script>
+  <script src="text-compare.js" defer></script>
 </head>
 <body id="top">
   <a class="skip-link" href="#main">跳到正文</a>
   <header class="masthead"><div class="shell masthead-inner">
     <a class="brand" href="#top"><span class="brand-mark"><i class="book-icon" aria-hidden="true"></i></span><span>思想读本</span></a>
     <nav class="main-nav" aria-label="网站导航">
-      <a href="#top">导览</a><a href="#people">思想家</a><a href="#topics" aria-label="哲学问题"><span class="nav-long">哲学</span>问题</a><a href="#reading" aria-label="原著精读"><span class="nav-long">原著</span>精读</a><a href="#library">书库</a><a href="#routes" aria-label="阅读路线"><span class="nav-long">阅读</span>路线</a>
+      <a href="#top">导览</a><a href="#compare" aria-label="文本对读"><span class="nav-long">文本</span>对读</a><a href="#people">思想家</a><a href="#topics" aria-label="哲学问题"><span class="nav-long">哲学</span>问题</a><a href="#reading" aria-label="原著精读"><span class="nav-long">原著</span>精读</a><a href="#library">书库</a><a href="#routes" aria-label="阅读路线"><span class="nav-long">阅读</span>路线</a>
     </nav>
     {type_control('text-size')}
   </div></header>
@@ -266,6 +277,30 @@ html = f'''<!doctype html>
       <div class="section-heading"><div><p class="kicker">专题选读</p><h2 id="spotlight-title">欲望、他者与选择</h2></div>
         <a class="section-link" href="#reading">全部精读</a></div>
       <div class="feature-grid">{spotlight}</div>
+    </section>
+
+    <section id="compare" class="shell chapter compare-chapter" aria-labelledby="compare-title">
+      <div class="section-heading"><div><h2 id="compare-title">文本对读</h2>
+        <p class="section-intro">输入一段话，看看哪些哲学论证能支持它，哪些会提出异议。</p></div></div>
+      <form id="compare-form" class="compare-form" autocomplete="off" hidden>
+        <label for="compare-input">你的文本</label>
+        <textarea id="compare-input" rows="4" placeholder="粘贴一段文章，或写下自己的判断。" aria-describedby="compare-privacy compare-status"></textarea>
+        <div class="compare-examples"><span>试读一句</span>
+          <button type="button" data-example="知识的内容来自感官经验。">知识与经验</button>
+          <button type="button" data-example="人并不总能看清自己行动的动机。">自我与动机</button>
+          <button type="button" data-example="即使受到环境限制，人仍然可以选择怎样回应。">处境与选择</button>
+        </div>
+        <div class="compare-actions"><button type="submit" class="compare-submit">检索观点</button>
+          <button type="reset" class="compare-clear" hidden>清空</button>
+          <p id="compare-privacy">文字只在当前浏览器中处理。</p></div>
+      </form>
+      <noscript><p>请开启 JavaScript 以使用本地检索，也可直接浏览<a class="inline-link" href="#topics">哲学问题</a>。</p></noscript>
+      <p id="compare-status" class="compare-status" role="status" aria-live="polite"></p>
+      <div id="compare-results" class="compare-results" hidden>
+        <div id="compare-picker" hidden><label for="compare-segment">选择对读片段</label><div class="compare-select-wrap"><select id="compare-segment"></select></div></div>
+        <div id="compare-detail"></div>
+      </div>
+      <template id="compare-data">{comparison_data}</template>
     </section>
 
     <section id="people" class="shell chapter people-chapter" aria-labelledby="people-title">
