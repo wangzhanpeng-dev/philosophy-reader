@@ -43,6 +43,7 @@ def type_control(group):
 def person_card(person):
     search = ' '.join([
         person['name'], person['latin'], person['dates'], person['era'], person['tradition'], person['question'],
+        *person.get('aliases', []),
         *(concept['title'] for concept in person['concepts']),
         *(book['title'] for book in person['books']),
         *(lesson['title'] for lesson in deep_reading['lessons'] if lesson['person'] == person['id'])
@@ -98,7 +99,7 @@ def lesson_detail(lesson):
     )
     concept = concept_by_id[(lesson['person'], lesson['concept'])]
     _, book = book_by_id[lesson['book']]
-    resource = deep_reading['book_resources'][lesson['book']]
+    resource = lesson.get('resource') or deep_reading['book_resources'][lesson['book']]
     return f'''
           <details class="lesson" id="lesson-{e(lesson['id'])}">
             <summary><span>{e(lesson['title'])}</span><i class="toggle-mark" aria-hidden="true"></i></summary>
@@ -197,7 +198,8 @@ def topic(topic):
       </details>'''
 
 def library_book(person, book):
-    searchable = ' '.join((person['name'], person['latin'], book['title'], book['author'], book['why'])).lower()
+    searchable = ' '.join((person['name'], person['latin'], *person.get('aliases', []),
+                           book['title'], book['author'], book['why'])).lower()
     return f'''
       <a class="library-book" href="#book-{e(book['id'])}" data-open-profile data-level="{e(book['level'])}" data-search="{e(searchable)}">
         <div class="book-meta"><span>{e(book['level'])}</span><span>{e(book['date'])}</span></div>
@@ -289,6 +291,7 @@ html = f'''<!doctype html>
           <button type="button" data-example="知识的内容来自感官经验。">知识与经验</button>
           <button type="button" data-example="人并不总能看清自己行动的动机。">自我与动机</button>
           <button type="button" data-example="即使受到环境限制，人仍然可以选择怎样回应。">处境与选择</button>
+          <button type="button" data-example="人天生就有向善的萌芽，需要慢慢培养。">人性与教化</button>
         </div>
         <div class="compare-actions"><button type="submit" class="compare-submit">检索观点</button>
           <button type="reset" class="compare-clear" hidden>清空</button>
