@@ -47,6 +47,8 @@ export function makeIndex(catalog, debates) {
   const postings = new Map();
   const rows = [];
   const relations = new Map();
+  const titles = new Map();
+  const wholeClaims = new Map();
   function add(text, type, item, side = null) {
     const row = { ...signature(text), type, item, side };
     if (row.flat.length < 2) return;
@@ -54,6 +56,17 @@ export function makeIndex(catalog, debates) {
     for (const gram of row.grams) {
       if (!postings.has(gram)) postings.set(gram, []);
       postings.get(gram).push(row);
+    }
+  }
+  function addTitles(item, type, labels) {
+    const found = new Set();
+    for (const label of labels.filter(Boolean)) {
+      const key = titleKey(label);
+      if (!key || found.has(key)) continue;
+      found.add(key);
+      if (!titles.has(key)) titles.set(key, []);
+      titles.get(key).push({ kind: type, item });
+      add(label, type, item);
     }
   }
   for (const topic of debates) {
@@ -71,21 +84,31 @@ export function makeIndex(catalog, debates) {
     }
     for (const word of [...topic.terms, topic.question]) add(word, 'topic', topic);
   }
+  for (const p of catalog.people) {
+    const surnames = [p.name, p.latin].map((name) => name.split(/[·\s]/u).at(-1));
+    addTitles(p, 'person', [
+      p.name,
+      p.latin,
+      ...p.aliases,
+      ...surnames.filter((name) => name.length >= 2),
+    ]);
+  }
+  for (const b of catalog.books) addTitles(b, 'book', [b.title, b.original, ...(b.aliases ?? [])]);
   for (const v of catalog.views) {
     add(v.claim, 'claim', v);
-    add(v.title, 'view', v);
+    wholeClaims.set(claimKey(v.claim), v);
+    addTitles(v, 'view', [v.title, v.original, ...(v.aliases ?? [])]);
   }
-  for (const p of catalog.people) {
-    for (const name of [p.name, p.latin, ...p.aliases]) add(name, 'person', p);
-  }
-  for (const b of catalog.books) add(b.title, 'book', b);
   const weights = new Map(
     [...postings].map(([gram, list]) => [gram, 1 + Math.log((rows.length + 1) / (list.length + 1))]),
   );
   const weight = (g) => weights.get(g) ?? 6;
   for (const row of rows) row.weight = [...row.grams].reduce((n, gram) => n + weight(gram), 0);
-  return { postings, weight, relations };
+  return { postings, weight, relations, titles, wholeClaims };
 }
+
+const titleKey = (value) => fold(value).replace(/[^\p{L}\p{N}]/gu, '');
+const claimKey = (value) => fold(value.trim()).replace(/[。.]$/u, '');
 
 const rejectPrefix =
   /^(?:对此[，, ]*)?(?:(?:我|我们)(?:不赞成|不同意|不赞同|不认同|不认为|不相信|反对|否认)|(?:我|我们)?(?:并不|并非|绝不)(?:认同|同意|赞同|认为|相信)|不能说)\s*[：:“「『"]*/u;
@@ -165,7 +188,17 @@ function lexicalHit(query, row, overlap, qWeight) {
 
 export function rankFragment(segment, index) {
   const query = signature(segment.value);
-  if (query.flat.length < 2) return null;
+  const exact = index.wholeClaims.get(claimKey(segment.value));
+  if (exact) return { kind: 'view', item: exact, reverse: segment.reverse, score: 2, segment };
+  const named = index.titles.get(titleKey(segment.value));
+  const resources = named && {
+    kind: 'resources',
+    items: segment.value.includes('《')
+      ? [...named].sort((a, b) => Number(b.kind === 'book') - Number(a.kind === 'book'))
+      : named,
+    segment,
+  };
+  if (query.flat.length < 2) return resources ?? null;
   const overlaps = new Map();
   let qWeight = 0;
   for (const gram of query.grams) {
@@ -210,6 +243,15 @@ export function rankFragment(segment, index) {
           };
       }
       if (!hit.literal && (row.type !== 'claim' || hit.score < 0.59)) continue;
+      if (
+        row.type !== 'claim' &&
+        row.flat.length <= 2 &&
+        query.flat.length > 2 &&
+        !segment.question &&
+        !segment.value.includes('《') &&
+        row.type !== 'person'
+      )
+        continue;
       const kind = row.type === 'claim' ? 'view' : row.type;
       const key = kind + '/' + row.item.id;
       const score = hit.score + (query.flat === row.flat ? 0.24 : 0);
@@ -246,6 +288,7 @@ export function rankFragment(segment, index) {
   candidates.sort((a, b) => b.score - a.score);
   const top = candidates[0];
   const readingList = [...related.values()].sort((a, b) => b.score - a.score).slice(0, 5);
+  if (resources && (!top || top.score < 1.25)) return resources;
   if (direct && (!top || direct.score > top.score + 0.06)) return { ...direct, segment };
   // A bare author or title is a catalog lookup, not a proposed thesis.
   if (readingList[0]?.score >= 1.6 && (!top || top.score < 1.25))
@@ -254,6 +297,7 @@ export function rankFragment(segment, index) {
     if (candidates[1] && top.score < 1 && top.score - candidates[1].score < 0.065) top.side = null;
     return {
       ...top,
+      resources,
       alternatives: candidates.slice(1, 3).filter((c) => c.score >= Math.max(0.6, top.score - 0.2)),
       segment,
     };
@@ -266,7 +310,13 @@ export async function findReadings(passage, index, isCurrent = () => true) {
   const hits = [],
     cache = new Map(),
     seen = new Set();
-  const parts = splitPassage(passage);
+  // A title or a complete catalog claim may contain internal punctuation.
+  const parts = passage.split(/[\r\n]+/u).flatMap((line) => {
+    const text = line.trim();
+    if (index.titles.has(titleKey(text)) || index.wholeClaims.has(claimKey(text)))
+      return [describe(text)];
+    return splitPassage(line);
+  });
   for (const [i, part] of parts.entries()) {
     if (i && i % 25 === 0) await new Promise((resolve) => setTimeout(resolve, 0));
     if (!isCurrent()) return null;
@@ -294,6 +344,8 @@ export function exportArgdown(thesis, support, oppose, lookup) {
       const view = lookup.views.get(edge.view);
       const author = lookup.people.get(view.author);
       const book = lookup.books.get(view.book);
+      const source =
+        (book ? '《' + book.title + '》' : '') + (view.passage || (!book ? author.start : ''));
       const label = [author.name, view.title, edge.part, sign === '+' ? '赞同' : '质疑'].join(' · ');
       lines.push(
         '  ' +
@@ -301,7 +353,7 @@ export function exportArgdown(thesis, support, oppose, lookup) {
           ' <' +
           argText(label) +
           '>: ' +
-          argText(edge.why + ' 参读《' + book.title + '》 ' + view.passage + '。'),
+          argText(edge.why + ' 参读' + source.replace(/。$/u, '') + '。'),
       );
     }
   }

@@ -108,7 +108,7 @@ test('people and books share canonical authors and aliases; topic and detail lin
     assert.match(q('.detail-layout').textContent, /论自由/);
     await navigate('#/books');
     fill('#catalog-search', '穆勒');
-    assert.equal(d.querySelectorAll('.book-card').length, 2);
+    assert.equal(d.querySelectorAll('.book-card').length, 4);
     q('[data-filter="进阶"]').click();
     assert.equal(d.querySelectorAll('.book-card').length, 1);
     assert.match(q('.book-card').textContent, /功利主义/);
@@ -120,6 +120,87 @@ test('people and books share canonical authors and aliases; topic and detail lin
     assert.match(q('h1').textContent, /无意识/);
     await navigate('#/book/does-not-exist');
     assert.match(q('h1').textContent, /找不到/);
+    assert.deepEqual(errors, []);
+  } finally {
+    w.close();
+  }
+});
+test('the expanded directory keeps filters and pages, and connects a view to both sides of a dispute', async () => {
+  const { q, w, d, navigate, fill, errors, submit } = open('#/ideas');
+  try {
+    assert.equal(q('nav [aria-current=page]').dataset.tab, 'ideas');
+    assert.match(q('#list-count').textContent, /876 条观点/);
+    assert.equal(d.querySelectorAll('.idea-card').length, 24);
+    assert.equal(q('#catalog-group').options.length, 15);
+    assert.match(q('#philosophy-web-license').textContent, /Copyright \(c\) 2026 Jakub/);
+    q('.pager button:last-child').click();
+    assert.match(q('#list-count').textContent, /25–48/);
+    const secondPage = q('.idea-card h3 a').hash;
+    await navigate(secondPage);
+    assert(q('.detail-block'));
+    await navigate('#/ideas');
+    assert.equal(q('.idea-card h3 a').hash, secondPage);
+    q('#catalog-group').value = '亚洲思想';
+    q('#catalog-group').dispatchEvent(new w.Event('change', { bubbles: true }));
+    fill('#catalog-search', '知行合一');
+    assert.equal(q('.idea-card h3 a').hash, '#/view/wang-v1');
+    q('[data-filter="有同题对读"]').click();
+    assert.match(q('.idea-card').textContent, /王阳明/);
+    fill('#catalog-search', '无知之幕');
+    assert(q('.empty'));
+    q('[data-act="reset-list"]').click();
+    assert.equal(q('#catalog-group').value, '');
+    fill('#catalog-search', '无知之幕');
+    await navigate(q('.idea-card h3 a').hash);
+    assert.match(q('h1').textContent, /无知之幕/);
+    assert.equal(q('.aside-panel .person-link').hash, '#/book/rawls-b1');
+    await navigate(q('.topic-list a').hash);
+    assert.match(q('.lane.support').textContent, /罗尔斯/);
+    assert.match(q('.lane.oppose').textContent, /诺齐克/);
+    q('[data-side="1"]').click();
+    assert.match(q('.lane.support').textContent, /诺齐克/);
+    await navigate('#/compare');
+    assert.match(q('.hero-meta').textContent, /234 位思想家.*876 条观点.*422 条书目/);
+    await submit('服从不等于忠诚。');
+    assert.match(q('.lane.support').textContent, /黑格尔/);
+    assert.match(q('.lane.oppose').textContent, /韩非/);
+    await submit('Existence precedes essence');
+    assert.equal(q('.resource-list a').hash, '#/view/sartre-v1');
+    assert.deepEqual(errors, []);
+  } finally {
+    w.close();
+  }
+});
+
+test('oral traditions, works with coauthors and supplementary book readings have usable links', async () => {
+  const { w, q, d, errors, navigate, fill, submit, downloads } = open('#/thinker/socrates');
+  try {
+    assert.equal(d.querySelectorAll('.view-summary').length, 4);
+    assert.match(q('.start-reading').textContent, /柏拉图/);
+    assert.equal(q('.book-card'), null);
+    assert(q('.network a'));
+    await navigate('#/view/socrates-v2');
+    assert.match(q('.aside-panel').textContent, /普罗泰戈拉篇/);
+    assert(!q('.aside-panel .person-link'));
+    await navigate('#/thinker/engels');
+    assert(q('a[href="#/book/marx-b3"]'));
+    await navigate('#/book/marx-b3');
+    assert.equal(d.querySelectorAll('.byline a').length, 2);
+    assert.match(q('.byline').textContent, /恩格斯/);
+    await navigate('#/books');
+    fill('#catalog-search', '局外人');
+    assert(q('a[href="#/book/camus-b1"]'));
+    await navigate('#/book/camus-b1');
+    await navigate(q('.view-summary a').hash);
+    assert.match(q('.detail-title').textContent, /局外人/);
+    await navigate('#/compare');
+    await submit('美德就是知识。');
+    assert.match(q('.lane.support').textContent, /苏格拉底/);
+    assert.match(q('.lane.support .edge-source').textContent, /普罗泰戈拉篇/);
+    q('[data-act=export]').click();
+    assert.equal(downloads.length, 1);
+    await submit('《谁之正义？何种合理性？》');
+    assert.equal(q('.resource-list a').hash, '#/book/macintyre-b2');
     assert.deepEqual(errors, []);
   } finally {
     w.close();

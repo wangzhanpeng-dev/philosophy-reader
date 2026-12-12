@@ -235,12 +235,22 @@ button {
 .hero-meta {
   font-size: 0.88rem;
   font-weight: 600;
-  letter-spacing: 0.09em;
+  letter-spacing: 0.025em;
   color: #d2ddc4;
+  display: flex;
+  align-items: center;
+  gap: 0.42rem;
 }
 .hero-meta span {
-  padding-inline: 0.38rem;
   color: #9eac91;
+}
+.hero-stat {
+  white-space: nowrap;
+}
+.hero-stat:hover,
+.hero-stat:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 .hero h1 {
   font-size: clamp(2.4rem, 3.95vw, 3.65rem);
@@ -491,6 +501,10 @@ input::placeholder {
 .credits {
   margin-top: 0.55rem;
 }
+.credits pre {
+  font-size: 0.8rem;
+  white-space: pre-wrap;
+}
 .credits p + p {
   margin-top: 0.6rem;
 }
@@ -533,6 +547,7 @@ input::placeholder {
 }
 .search-label {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.32rem;
   flex: 1;
   max-width: 32rem;
@@ -540,11 +555,15 @@ input::placeholder {
   font-size: 0.88rem;
   color: var(--sub);
 }
-.search-label input {
+.search-label input,
+#catalog-group {
   padding: 0.6rem 0.8rem;
   width: 100%;
   min-height: 44px;
   font-size: 1rem;
+}
+.group-label {
+  flex: 0 1 16rem;
 }
 .chips {
   display: flex;
@@ -563,8 +582,63 @@ input::placeholder {
   font-weight: 650;
 }
 .counts {
+  scroll-margin-top: 1.2rem;
   color: var(--sub);
   margin: 0 0 0.75rem;
+}
+.catalog-card,
+.detail-page,
+.edge,
+.credits {
+  overflow-wrap: anywhere;
+}
+.pager {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  justify-content: center;
+  margin-top: 2rem;
+}
+.pager button {
+  min-width: 42px;
+  min-height: 44px;
+  padding: 0.4rem 0.7rem;
+  font-variant-numeric: tabular-nums;
+  border-radius: 7px;
+  color: var(--green);
+}
+.pager button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.pager button:enabled:hover,
+.chips button:hover {
+  background: var(--mint);
+}
+.pager button[aria-current='page'],
+.pager button[aria-current='page']:hover {
+  background: var(--green);
+  color: white;
+}
+.pager span,
+.network h3,
+.small-note,
+.detail-layout h2 small {
+  font: 500 0.9rem/1.6 var(--sans);
+  color: var(--sub);
+}
+.network + .network,
+.aside-panel .small-note {
+  margin-top: 0.95rem;
+}
+.network p {
+  line-height: 1.9;
+}
+.start-reading {
+  color: var(--sub);
+  line-height: 1.85;
+  margin-bottom: 1rem;
 }
 .catalog-grid {
   display: grid;
@@ -766,7 +840,8 @@ input::placeholder {
   color: var(--sub);
   margin: 0.75rem 0;
 }
-.fragment-picker select {
+.fragment-picker select,
+#catalog-group {
   min-width: 0;
   max-width: 100%;
   min-height: 44px;
@@ -945,7 +1020,21 @@ input::placeholder {
 .no-matches p {
   margin: 0.5rem 0;
 }
+@media (max-width: 940px) {
+  .catalog-tools {
+    flex-wrap: wrap;
+    gap: 0.85rem 1rem;
+  }
+  .chips {
+    flex-basis: 100%;
+  }
+}
 @media (max-width: 860px) {
+  .hero-meta {
+    gap: 0.2rem;
+    font-size: clamp(0.71rem, 1.62vw, 0.86rem);
+    letter-spacing: 0;
+  }
   .shell {
     width: calc(100% - 3rem);
   }
@@ -960,7 +1049,7 @@ input::placeholder {
     padding: 2rem 1.7rem;
   }
   .hero h1 {
-    font-size: clamp(2.15rem, 4.7vw, 2.8rem);
+    font-size: 4.25vw;
   }
   .detail-layout {
     grid-template-columns: minmax(0, 1.55fr) minmax(200px, 1fr);
@@ -999,11 +1088,11 @@ input::placeholder {
     border: 0;
   }
   .hero h1 {
-    font-size: clamp(2.1rem, 7.8vw, 2.9rem);
+    font-size: clamp(1.5rem, 8.7vw, 2.9rem);
     margin: 0.5rem 0 0.55rem;
   }
   .hero-meta {
-    font-size: 0.83rem;
+    font-size: clamp(0.65rem, 3.5vw, 0.88rem);
   }
   .hero-desc {
     font-size: 0.96rem;
@@ -1052,8 +1141,21 @@ input::placeholder {
   .topic-list {
     grid-template-columns: 1fr;
   }
+  .catalog-tools .search-label,
+  .catalog-tools .chips {
+    max-width: 100%;
+    flex: auto;
+  }
+  .pager {
+    gap: 0.1rem;
+  }
+  .pager button {
+    min-width: 33px;
+    padding: 0.3rem 0.45rem;
+  }
   .chips button {
-    padding: 0.3rem 0.75rem;
+    min-height: 42px;
+    padding: 0.3rem 0.6rem;
   }
   .site-footer {
     flex-wrap: wrap;
@@ -1069,6 +1171,34 @@ input::placeholder {
   }
   .position-select {
     display: grid;
+  }
+}
+@media (max-width: 390px) {
+  .header-bar nav {
+    gap: 0.62rem;
+  }
+  .header-bar nav a {
+    font-size: 0.86rem;
+  }
+  .pager button {
+    min-width: 28px;
+    padding-inline: 0.28rem;
+    font-size: 0.875rem;
+  }
+  .chips button {
+    padding-inline: 0.43rem;
+  }
+}
+@media (max-width: 355px) {
+  .header-bar {
+    flex-wrap: wrap;
+    gap: 0;
+    padding-top: 0.6rem;
+  }
+  .header-bar nav {
+    flex-basis: 100%;
+    justify-content: space-between;
+    min-height: 44px;
   }
 }
 @media (max-width: 340px) {

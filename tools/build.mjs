@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const read = (file, encoding) => readFile(new URL('../' + file, import.meta.url), encoding);
-const [result, template, style, font, license] = await Promise.all([
+const [result, template, style, font, license, webLicense] = await Promise.all([
   build({
     absWorkingDir: root,
     entryPoints: ['src/app.js'],
@@ -21,6 +21,7 @@ const [result, template, style, font, license] = await Promise.all([
   read('src/styles.css', 'utf8'),
   read('assets/display.woff'),
   read('assets/font-license.txt', 'utf8'),
+  read('data/philosophy-web-LICENSE.txt', 'utf8'),
 ]);
 const css = style.replace(
   'ATLAS_DISPLAY_FONT',
@@ -29,6 +30,9 @@ const css = style.replace(
 const js = result.outputFiles[0].text.replace(/<\/script/gi, '<\\/script');
 const rendered = template
   .replace('/* ATLAS_CSS */', () => css)
+  .replace('<!-- PHILOSOPHY_WEB_LICENSE -->', () =>
+    webLicense.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'),
+  )
   .replace('/* ATLAS_SCRIPT */', () => js)
   .replace(
     '<!-- FONT_LICENSE -->',

@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { createHash } from 'node:crypto';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { ArgdownApplication, ParserPlugin, DataPlugin, ModelPlugin } from '@argdown/core';
@@ -15,19 +16,29 @@ const first = (text) => rankFragment(splitPassage(text)[0], index);
 
 test('each author, work, primary locator and comparative reference resolves', () => {
   for (const [type, items] of Object.entries(catalog)) assert.equal(lookup[type].size, items.length);
+  assert.equal(catalog.people.filter((p) => !catalog.books.some((b) => b.author === p.id)).length, 12);
   for (const author of catalog.people) {
-    assert(catalog.books.some((b) => b.author === author.id));
-    assert(catalog.views.some((v) => v.author === author.id));
+    assert(
+      author.question && author.name && author.intro && author.start && author.group && author.school,
+    );
+    assert(catalog.views.filter((v) => v.author === author.id).length >= 3, author.id);
     assert.match(author.reference, /^https:\/\//);
   }
   for (const book of catalog.books) {
     assert(lookup.people.has(book.author));
     assert(catalog.views.some((v) => v.book === book.id));
-    assert(book.first && book.ask && book.source && /^https:\/\//.test(book.url));
+    if (book.coauthor) assert(lookup.people.has(book.coauthor));
+    if (book.first || book.ask) assert(book.first && book.ask);
+    assert(book.title && book.intro && book.source && /^https:\/\//.test(book.url));
   }
   for (const view of catalog.views) {
-    assert.equal(lookup.books.get(view.book)?.author, view.author);
-    assert(view.reason && view.limit && view.passage);
+    assert(lookup.people.has(view.author));
+    if (view.book) {
+      const book = lookup.books.get(view.book);
+      assert(book && [book.author, book.coauthor].includes(view.author), view.id);
+    } else assert(view.passage, view.id);
+    assert(view.title && view.claim && view.reason && view.claim !== view.reason, view.id);
+    if (view.limit) assert(view.passage && view.book);
   }
   assert.equal(new Set(debates.map((d) => d.id)).size, debates.length);
   for (const topic of debates) {
@@ -35,6 +46,7 @@ test('each author, work, primary locator and comparative reference resolves', ()
     for (const position of topic.positions) {
       const edges = [...position.support, ...position.oppose];
       assert(edges.length > 0);
+      assert.equal(new Set(edges.map((e) => e.view)).size, edges.length);
       for (const edge of edges) assert(lookup.views.has(edge.view) && edge.why && edge.part);
     }
   }
@@ -60,6 +72,12 @@ test('new wording, denial, attribution, uncertainty, and unrelated input are dis
     ['人性', 'nature', null],
     ['哲学家如何看待自由？', 'freedom', null],
     ['目的正当就能不择手段。', 'ends', 0],
+    ['我不认为机器能思考。', 'machines', 1],
+    ['智能机器能够真正理解语言吗？', 'machines', null],
+    ['服从不等于忠诚。', 'recognition', 1],
+    ['不能说一切都是最好的安排。', 'evil', 1],
+    ['美德就是知识。', 'virtue', 0],
+    ['贫富差距应该有利于最穷的人。', 'justice', 0],
   ]) {
     const hit = first(s);
     assert.deepEqual([hit?.item.id, hit?.side], [id, side], s);
@@ -67,6 +85,7 @@ test('new wording, denial, attribution, uncertainty, and unrelated input are dis
   assert(first('有人说人性本善。').segment.reported);
   assert.equal(first('穆勒').items[0].item.id, 'mill');
   assert.equal(first('梦的解析').items[0].item.id, 'dreams');
+  assert.equal(first('我今天有点恶心。'), null);
   assert.equal(first('茶水已经凉了，我今天带了一把蓝伞。'), null);
 });
 test('multiple sentences, a long passage and an interrupted search preserve their intended scope', async () => {
@@ -100,4 +119,82 @@ test('official Argdown parser preserves every exported support and attack edge',
       assert.equal(model.relations.filter((r) => r.relationType === 'attack').length, p.oppose.length);
       assert(model.relations.every((r) => r.to.title === '待议主张'));
     }
+});
+
+test('the pinned Philosophy Web names, titles, ideas and relationships are represented in full', () => {
+  const upstream = (items, id) =>
+    items
+      .filter((item) => item.author === id && Number.isInteger(item.sourceIndex))
+      .sort((a, b) => a.sourceIndex - b.sourceIndex)
+      .map((item, i) => {
+        assert.equal(item.sourceIndex, i, item.id);
+        return item.original;
+      });
+  const entries = catalog.people.map((p) => [
+    p.id,
+    upstream(catalog.books, p.id),
+    upstream(catalog.views, p.id),
+  ]);
+  const digest = (rows) => createHash('sha256').update(JSON.stringify(rows)).digest('hex');
+  // JSON.stringify(P.map(p=>[p.id,p.books.map(b=>b[0]),p.ideas])) and JSON.stringify(E)
+  // in MichaelMillerman/philosophyweb data.js, commit 0ac88a2d3d4e27857c56c7545f6648a5930ab794.
+  assert.equal(digest(entries), 'd392a8128d6596073a3e63cb92011d6f6422e794736b01393b518d3dbc64b642');
+  assert.equal(entries.length, 234);
+  assert.equal(
+    entries.reduce((n, p) => n + p[1].length, 0),
+    420,
+  );
+  assert.equal(
+    entries.reduce((n, p) => n + p[2].length, 0),
+    757,
+  );
+  assert.equal(catalog.books.length, 422);
+  assert.equal(catalog.views.length, 876);
+  assert.equal(catalog.books.filter((b) => b.first && b.ask).length, 35);
+  assert.equal(catalog.views.filter((v) => v.limit).length, 50);
+  const connections = read('connections');
+  assert.equal(digest(connections), '745c51fe41e0dba1dd1c5a68cf289072e7527c3340a0edf960889e08ea543d8e');
+  assert.equal(connections.length, 478);
+  for (const [a, b, type] of connections) {
+    assert(lookup.people.has(a) && lookup.people.has(b) && a !== b);
+    assert(['i', 'c', 'r'].includes(type));
+  }
+  assert.equal(new Set(connections.flatMap(([a, b]) => [a, b])).size, 234);
+});
+
+test('all Chinese titles, names and full claims survive punctuation when pasted into the reader', async () => {
+  for (const [kind, items] of [
+    ['person', catalog.people],
+    ['book', catalog.books],
+    ['view', catalog.views],
+  ]) {
+    for (const row of items) {
+      const name = row.name || row.title;
+      const { hits } = await findReadings(name, index);
+      assert.equal(hits.length, 1, name);
+      const matches = hits[0].items ?? hits[0].resources?.items ?? [];
+      assert(
+        matches.some((m) => m.kind === kind && m.item.id === row.id),
+        name,
+      );
+    }
+  }
+  for (const v of catalog.views) {
+    const { hits } = await findReadings(v.claim, index);
+    assert.deepEqual(
+      hits.map((h) => [h.kind, h.item?.id, h.reverse]),
+      [['view', v.id, false]],
+      v.claim,
+    );
+  }
+  for (const [input, id] of [
+    ['Hegel', 'hegel'],
+    ['罗尔斯', 'rawls'],
+    ['道', 'laozi-v1'],
+    ['Existence precedes essence', 'sartre-v1'],
+    ['The Second Sex', 'second-sex'],
+    ['《孟子》', 'mencius-book'],
+  ]) {
+    assert.equal(first(input).items[0].item.id, id);
+  }
 });

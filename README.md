@@ -1,19 +1,39 @@
 # 哲思图谱
 
-输入一段话，查看哲学家可以怎样支持或质疑其中的判断，再沿着理由查到观点、著作和篇章。这个独立版本位于 `rebuild/philosophy-atlas` 分支。
+从一句判断出发，读懂不同哲学家的理由，再查到相关作品或见证材料。此版本位于 `rebuild/philosophy-atlas` 分支，保留最初的中文精读内容。
 
-## 使用
+## 阅读与检索
 
-用浏览器打开 [dist/index.html](dist/index.html) 即可。字型、图片、中文目录和检索代码均嵌入页面，离线可用。输入的内容只在当前页面内存中处理。点击原典或学术资料链接时，浏览器才会前往对应网站。
+在浏览器打开 [dist/index.html](dist/index.html)。字型、画作、中文导读和检索代码均嵌入单个文件，可离线使用。输入内容仅在本页内存中处理，点击外部资料链接时才会前往相应网站。
 
-- **文本对读**支持多句粘贴、逐段切换和手动选择主张。输入「人性本善」可对读孟子的恻隐与荀子的性伪之分。输入「人性本善吗？」则先选择想检验的立场。
-- **哲学家**收录 24 位作者和 50 个观点。可以用姓名、译名、术语或书名检索。人物页的“同题对读”连接在同一问题上给出不同理由的作者。
-- **书架**收录 35 部著作，每本有内容介绍、起读位置、阅读问题和资料来源。链接注明是原典、译本、出版书目或学术导读。
-- **论证导出**将当前主张和它的支持、反对关系保存为 `.argdown` 文件。每条论证保留著作和篇章，方便带到其他工具继续整理。
+- **文本对读**支持多句粘贴、切换片段和选择立场。输入「服从不等于忠诚」，比较黑格尔的承认、福柯的观察与韩非的职位之势。输入「机器能思考吗？」时可自行选择要检验的主张。
+- **哲学家**收录 234 位思想家，按时代或 14 组思想脉络浏览。每人至少有 3 条观点，另有问题、人物导读、起读建议与相关人物。姓名、译名、术语和书名都能用来查找人物。
+- **观点**收录 876 条中文主张与解释。可以查「无知之幕」「知行合一」或英文概念。选择「有同题对读」，即可找到参与已编写争论的 109 条观点。
+- **书架**有 422 条书目，包括专著、论文、讲稿、文集与残篇。每条都有内容说明、阅读难度和至少一条直接关联的观点。其中 35 条精读指南另有起读位置和阅读问题。点击合著的任一作者可返回人物页。
+- **论证导出**把当前主张、支持理由、质疑和阅读线索保存为 `.argdown` 文件。
 
-## 本地开发
+### 检索的范围
 
-使用 Node.js 20 或更新版本。在项目目录运行以下命令。
+对读库覆盖 45 个问题、90 项主张和 255 条支持、反对或限定理由。它使用人工编排的对读关系，区分作者原有的观点与将该观点用于今天的问题。个人之间的历史关联不直接决定赞同或反对关系。
+
+检索会先辨认完整条目，再将长文分段，通过相邻字组、近义表达与主题词召回候选。判断方向时还会考虑否定、引述和疑问句。无法确定立场时可手动选择。欠缺直接反方时页面保留空位。超出争点的文本仍可查找观点、人物与书目。反讽、多重否定和未收录的说法可能误判或漏检。
+
+## 资料范围与出处
+
+本版使用 [The Philosophy Web 的固定数据版本](https://github.com/MichaelMillerman/philosophyweb/blob/0ac88a2d3d4e27857c56c7545f6648a5930ab794/data.js)，保留来源索引，另行编写中文导读。来源数据按 [MIT 许可](data/philosophy-web-LICENSE.txt) 使用，版权声明随离线文件分发。
+
+| 内容 | 来源数据 | 本版整理 |
+| --- | --- | --- |
+| 人物 | 234 位 | 逐一补全中文问题、介绍与阅读建议。原书目未列作品的 12 位人物使用见证和研究材料。 |
+| 书目 | 420 条 | 合并原有 35 条中的 33 条重合书目，另保留休谟《道德原则研究》和弗洛伊德《精神分析引论》。 |
+| 观点 | 757 项 | 原有 50 条精读中有 27 条合并到对应概念，另 23 条保留。再为 65 部作品补写相关观点，为 30 位作者增写 31 条。 |
+| 人物关联 | 478 条 | 按影响、批评、回应分组。人物页用作双向阅读线索，原始方向与类别保存在数据文件中。 |
+
+中文内容是学习导读。作品中的人物发言、后人转述、历史解释和思想实验须结合上下文阅读。书目年份可能指写作、讲授、首卷或编订时间。英文书目链接指向来源记录，原典、译本、学术导读等其他资料另标来源。书架之外的篇目在观点页列出。对于没有可靠章号的条目，保留作品层级的阅读线索。
+
+## 开发与核验
+
+使用 Node.js 20 或更新版本。在项目目录执行以下命令。
 
 ```sh
 npm ci
@@ -21,25 +41,21 @@ npm test
 npm run build
 ```
 
-构建产物为 `dist/index.html`。测试会重新构建页面、检验搜索方向与交互，并用官方的 `@argdown/core` 解析每个主张的导出文件。
+构建产物为 `dist/index.html`。测试根据固定上游版本的摘要值比对人物标识、各自的原文书名、观点序列和人物关联，逐项检查中文名、标题与完整主张的检索结果，验证书目关联、筛选、翻页和论证方向，并用官方 `@argdown/core` 解析每个主张的导出文件。自动检查覆盖数据结构与交互，原文释义仍有待读者结合版本辨析。
 
 | 文件 | 用途 |
 | --- | --- |
-| [data/catalog.json](data/catalog.json) | 人物、著作、观点，以及稳定的标识和原著位置 |
-| [data/debates.json](data/debates.json) | 21 个争点、各自主张与近义表达，以及 107 条经编写的支持、反对和限定理由 |
-| [src/search.js](src/search.js) | 段落切分、候选召回、方向判断与 Argdown 序列化 |
-| [src/app.js](src/app.js) | 对读、人物、著作与观点的浏览和导航 |
-| [src/styles.css](src/styles.css) | 桌面与窄屏排版 |
+| [data/catalog.json](data/catalog.json) | 人物、观点与作品。对应上游的书目和概念保存英文标签 original 与作者名下从零起计的 sourceIndex。人物的 webLine 指向固定文件中该条目的位置。 |
+| [data/connections.json](data/connections.json) | 人物关系三元组，按起点、终点和关系类型存储。 |
+| [data/debates.json](data/debates.json) | 争点、主张、近义表达、支持及质疑。 |
+| [src/search.js](src/search.js) | 片段切分、候选召回、方向判断与 Argdown 导出。 |
+| [src/app.js](src/app.js) | 浏览、导航、筛选和对读。 |
+| [src/styles.css](src/styles.css) | 桌面与窄屏排版。 |
 
-检索先以中文相邻字组、同义表达和主题词寻找候选，再用已收录的主张、带方向的短语、否定位置和提问形式判断立场。无法判定方向时会显示可选主张，库中缺乏直接反方时会保留空位。导读中的“限定范围”指某段论证会限制一个主张的适用条件。遇到题库以外的文本，页面也会尝试找相关原著观点、人物或书名。
+## 其他参考与素材
 
-## 参考与素材
+- [简明西方哲学史大纲](https://github.com/xxsang/western-philosophy/tree/main/pages) 的时代、流派与人物索引。
+- [Argdown](https://github.com/argdown/argdown/blob/main/examples/argdown-primer.argdown) 的论证标记格式与解析库。
+- [Webis 立场感知重排](https://github.com/webis-de/argmining23-stance-aware-re-ranking/blob/main/stare/modules/stance_reranker.py) 的相关性与立场分开处理的思路。中文匹配规则在本地运行。
 
-| 来源 | 本版的应用 |
-| --- | --- |
-| [The Philosophy Web](https://github.com/MichaelMillerman/philosophyweb/blob/main/data.js) | 借鉴人物、著作、起读点和有类型关联的组织方法。本版以共同争点连接作者。 |
-| [简明西方哲学史大纲](https://github.com/xxsang/western-philosophy/tree/main/pages) | 参考时代、流派和人物索引的安排；本版的中文导读独立撰写。 |
-| [Argdown](https://github.com/argdown/argdown/blob/main/examples/argdown-primer.argdown) | 使用官方论证标记格式，以及 MIT 许可的解析库验证导出。 |
-| [Webis 立场感知重排](https://github.com/webis-de/argmining23-stance-aware-re-ranking/blob/main/stare/modules/stance_reranker.py) | 参考候选相关性与立场分开处理的思路。本版使用自己的中文资料与本地匹配规则。 |
-
-横幅为拉斐尔《雅典学院》公有领域复制图的裁切。显示用字型取自 Noto Serif CJK SC Bold，依 SIL Open Font License 1.1 分发。项目沿用本仓库的 Apache 2.0 许可证。[画作来源](https://commons.wikimedia.org/wiki/File:%22The_School_of_Athens%22_by_Raffaello_Sanzio_da_Urbino.jpg) · [字型许可](assets/font-license.txt) · [项目许可](LICENSE)
+横幅为拉斐尔[《雅典学院》](https://commons.wikimedia.org/wiki/File:%22The_School_of_Athens%22_by_Raffaello_Sanzio_da_Urbino.jpg)公有领域复制图的局部。字型取自 Noto Serif CJK SC Bold，依 [SIL Open Font License 1.1](assets/font-license.txt) 分发。本项目代码沿用仓库的 [Apache 2.0 许可证](LICENSE)。
