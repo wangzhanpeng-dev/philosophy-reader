@@ -1,0 +1,798 @@
+import catalog from '../data/catalog.json';
+import debates from '../data/debates.json';
+import cover from '../assets/academy.webp';
+import { makeIndex, findReadings, fold, exportArgdown } from './search.js';
+
+const { people, books, views } = catalog;
+const byId = (rows) => new Map(rows.map((x) => [x.id, x]));
+const lookup = { people: byId(people), books: byId(books), views: byId(views), topics: byId(debates) };
+const searchIndex = makeIndex(catalog, debates);
+const main = document.querySelector('main');
+const announce = document.getElementById('announcement');
+const state = {
+  input: '',
+  report: null,
+  selection: 0,
+  searchError: '',
+  ticket: 0,
+  lists: { thinkers: { term: '', filter: '全部' }, books: { term: '', filter: '全部' } },
+  topicChoices: new Map(),
+  matchChoices: new Map(),
+};
+const h = (value) =>
+  String(value).replace(
+    /[&<>"']/g,
+    (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char],
+  );
+const url = (kind, id) => '#/' + kind + (id ? '/' + encodeURIComponent(id) : '');
+const link = (kind, id, text, cls = 'text-link') =>
+  '<a class="' + cls + '" href="' + url(kind, id) + '">' + h(text) + '</a>';
+const ext = (href, label) =>
+  '<a class="text-link ext" href="' +
+  h(href) +
+  '" target="_blank" rel="noopener noreferrer">' +
+  h(label) +
+  '</a>';
+const action = (id, text, cls = 'button') =>
+  '<button class="' + cls + '" type="button" data-act="' + id + '">' + h(text) + '</button>';
+const personViews = (id) => views.filter((v) => v.author === id);
+const personBooks = (id) => books.filter((b) => b.author === id);
+const hasView = (topic, id) =>
+  topic.positions.some((p) => [...p.support, ...p.oppose].some((e) => e.view === id));
+const topicsFor = (v) => debates.filter((t) => hasView(t, v.id));
+const parts = () => location.hash.replace(/^#\/?/, '').split('/').filter(Boolean);
+const page = () => parts()[0] || 'compare';
+
+function hero() {
+  return (
+    '<section class="hero" aria-labelledby="hero-title"><div class="hero-copy"><p class="hero-meta">' +
+    people.length +
+    ' 位思想家 <span>／</span> ' +
+    books.length +
+    ' 部著作</p>' +
+    '<h1 id="hero-title">同一个问题，<br>不同的哲学回答。</h1><p class="hero-desc">从你自己的一段话出发，比较哲学家的理由，再回到书中读他们如何论证。</p>' +
+    '<div class="hero-actions">' +
+    action('focus-input', '开始文本对读', 'button ivory') +
+    link('thinkers', null, '浏览哲学家', 'hero-link') +
+    '</div></div>' +
+    '<figure><img src="' +
+    cover +
+    '" alt="拉斐尔《雅典学院》局部，中央的柏拉图与亚里士多德边走边讨论" width="1277" height="920" fetchpriority="high"><figcaption>拉斐尔《雅典学院》局部，1511 年</figcaption></figure></section>'
+  );
+}
+const featured = ['nature', 'ethics', 'freedom'];
+const examples = {
+  nature: '人天生就有向善的萌芽。',
+  ethics: '判断行为对错，应优先考察它给所有人带来的后果。',
+  freedom: '即使处境已定，人仍能选择怎样回应。',
+};
+function desk() {
+  return (
+    hero() +
+    '<section id="desk" class="desk" aria-labelledby="desk-title"><div class="desk-grid"><div class="editor">' +
+    '<h2 id="desk-title">文本对读</h2><form id="read-form"><label for="passage">输入一个判断，或粘贴一段想读懂的文字。</label>' +
+    '<textarea id="passage" rows="4" aria-describedby="input-note" placeholder="例如：人天生就有向善的萌芽。">' +
+    h(state.input) +
+    '</textarea>' +
+    '<div class="form-actions"><button class="button primary" type="submit">检索观点</button>' +
+    action('clear', '清空', 'quiet') +
+    '<span id="input-note">文字仅在本机处理</span></div></form></div>' +
+    '<aside class="examples" aria-labelledby="examples-title"><p class="minor-title" id="examples-title">选一个问题试读</p>' +
+    featured
+      .map((id) => {
+        const t = lookup.topics.get(id);
+        return (
+          '<button type="button" class="example-row" data-example="' +
+          id +
+          '"><span class="category">' +
+          h(t.field) +
+          '</span><strong>' +
+          h(t.question) +
+          '</strong></button>'
+        );
+      })
+      .join('') +
+    link('topics', null, '浏览全部 ' + debates.length + ' 个问题') +
+    '</aside></div>' +
+    '<div id="search-feedback" role="status">' +
+    h(state.searchError) +
+    '</div><div id="matches"></div></section>'
+  );
+}
+
+function authorCard(p) {
+  const vs = personViews(p.id);
+  return (
+    '<article class="catalog-card"><p class="catalog-meta">' +
+    h(p.school) +
+    '<span>' +
+    h(p.dates) +
+    '</span></p><h3>' +
+    link('thinker', p.id, p.name, 'cover-link') +
+    '</h3><p class="foreign" lang="en">' +
+    h(p.latin) +
+    '</p><p class="card-description">' +
+    h(p.question) +
+    '</p><p class="card-foot">' +
+    vs
+      .slice(0, 2)
+      .map((v) => h(v.title))
+      .join(' · ') +
+    '</p></article>'
+  );
+}
+function bookCard(b) {
+  const p = lookup.people.get(b.author);
+  return (
+    '<article class="catalog-card book-card"><p class="catalog-meta">' +
+    h(p.name) +
+    '<span>' +
+    h(b.level) +
+    '</span></p><h3>' +
+    link('book', b.id, '《' + b.title + '》', 'cover-link') +
+    '</h3><p class="card-description">' +
+    h(b.intro) +
+    '</p><p class="card-foot">' +
+    h(b.date) +
+    '</p></article>'
+  );
+}
+function filteredSection(kind) {
+  const cfg = state.lists[kind],
+    query = fold(cfg.term.trim());
+  const isBooks = kind === 'books';
+  const filtered = (isBooks ? books : people).filter((item) => {
+    if (cfg.filter !== '全部' && (isBooks ? item.level : item.era) !== cfg.filter) return false;
+    const person = isBooks ? lookup.people.get(item.author) : item;
+    const labels = [person.name, person.latin, ...person.aliases, person.school];
+    if (isBooks) labels.push(item.title, item.intro, item.date);
+    else
+      labels.push(
+        person.era,
+        person.question,
+        ...personViews(person.id).map((v) => v.title),
+        ...personBooks(person.id).map((b) => b.title),
+      );
+    return fold(labels.join(' ')).includes(query);
+  });
+  return {
+    count: filtered.length,
+    html: filtered.length
+      ? filtered.map(isBooks ? bookCard : authorCard).join('')
+      : '<p class="empty">没有找到匹配条目。可以改用作者、术语或常见译名。</p>',
+  };
+}
+function catalogPage(kind) {
+  const isBooks = kind === 'books',
+    cfg = state.lists[kind];
+  const label = isBooks ? '书架' : '哲学家';
+  const filters = isBooks ? ['全部', '起步', '进阶', '深读'] : ['全部', '古典', '近代', '现代'];
+  const filtered = filteredSection(kind);
+  return (
+    '<section class="list-page"><div class="page-heading"><p class="overline">' +
+    (isBooks ? books.length + ' 部著作' : people.length + ' 位思想家') +
+    '</p><h1>' +
+    label +
+    '</h1><p class="intro">' +
+    (isBooks
+      ? '先看一本书在问什么，再选适合自己的起读段落。'
+      : '从一个人的核心问题出发，沿着观点找到原著和持不同立场的人。') +
+    '</p></div>' +
+    '<div class="catalog-tools"><label class="search-label"><span>' +
+    (isBooks ? '搜索书名或作者' : '搜索人物、书名或观点') +
+    '</span><input id="catalog-search" type="search" value="' +
+    h(cfg.term) +
+    '" placeholder="' +
+    (isBooks ? '例如：功利主义、穆勒' : '例如：拉康、恻隐') +
+    '"></label>' +
+    '<div class="chips" role="group" aria-label="' +
+    (isBooks ? '阅读难度' : '时代') +
+    '">' +
+    filters
+      .map(
+        (f) =>
+          '<button type="button" data-filter="' +
+          h(f) +
+          '" aria-pressed="' +
+          (f === cfg.filter) +
+          '">' +
+          h(f) +
+          '</button>',
+      )
+      .join('') +
+    '</div></div>' +
+    '<p class="counts" id="list-count" role="status">' +
+    filtered.count +
+    (isBooks ? ' 部著作' : ' 位思想家') +
+    '</p><div id="catalog-cards" class="catalog-grid">' +
+    filtered.html +
+    '</div></section>'
+  );
+}
+function topicItems(rows) {
+  return (
+    '<div class="topic-list">' +
+    rows
+      .map(
+        (t) =>
+          '<a href="' +
+          url('topic', t.id) +
+          '"><span class="category">' +
+          h(t.field) +
+          '</span><strong>' +
+          h(t.question) +
+          '</strong></a>',
+      )
+      .join('') +
+    '</div>'
+  );
+}
+function topicIndex() {
+  return (
+    '<section class="list-page"><div class="page-heading"><p class="overline">' +
+    debates.length +
+    ' 个问题</p><h1>哲学问题</h1><p class="intro">选择一个争论，再比较同一问题下两种主张各自的理由。</p></div>' +
+    topicItems(debates) +
+    '</section>'
+  );
+}
+function crumb(kind, label) {
+  return '<nav class="crumb" aria-label="当前位置">' + link(kind, null, label) + '</nav>';
+}
+function detailBlock(label, text) {
+  return '<div class="detail-block"><h2>' + h(label) + '</h2><p>' + h(text) + '</p></div>';
+}
+function viewSummary(v) {
+  return (
+    '<article class="view-summary"><h3>' +
+    link('view', v.id, v.title, 'cover-link') +
+    '</h3><p>' +
+    h(v.claim) +
+    '</p><small>《' +
+    h(lookup.books.get(v.book).title) +
+    '》 · ' +
+    h(v.passage) +
+    '</small></article>'
+  );
+}
+function relatedThinkers(p) {
+  const ownIds = new Set(personViews(p.id).map((v) => v.id)),
+    pairings = new Map();
+  for (const t of debates)
+    for (const position of t.positions) {
+      for (const [myLane, otherLane] of [
+        [position.support, position.oppose],
+        [position.oppose, position.support],
+      ]) {
+        if (!myLane.some((e) => ownIds.has(e.view))) continue;
+        for (const e of otherLane) {
+          const author = lookup.people.get(lookup.views.get(e.view).author);
+          if (author.id !== p.id && !pairings.has(author.id)) pairings.set(author.id, { author, t });
+        }
+      }
+    }
+  return [...pairings.values()].slice(0, 4);
+}
+function authorPage(p) {
+  const nearby = relatedThinkers(p);
+  return (
+    '<section class="detail-page">' +
+    crumb('thinkers', '哲学家索引') +
+    '<header class="detail-title"><p class="overline">' +
+    h(p.school) +
+    ' · ' +
+    h(p.dates) +
+    '</p><h1>' +
+    h(p.name) +
+    '</h1><p class="foreign large" lang="en">' +
+    h(p.latin) +
+    '</p><p class="lead-question">' +
+    h(p.question) +
+    '</p><p>' +
+    h(p.intro) +
+    '</p></header>' +
+    '<div class="detail-layout"><div><h2>主要观点</h2><div class="stack">' +
+    personViews(p.id).map(viewSummary).join('') +
+    '</div>' +
+    '<h2>从哪本书开始</h2><div class="stack">' +
+    personBooks(p.id).map(bookCard).join('') +
+    '</div></div><aside class="aside-panel">' +
+    (nearby.length
+      ? '<h2>同题对读</h2><p class="small-note">这些作者在下列问题上给出了可以对照的理由。</p>' +
+        nearby
+          .map(
+            ({ author, t }) =>
+              '<div class="pairing">' +
+              link('thinker', author.id, author.name, 'person-link') +
+              link('topic', t.id, t.question) +
+              '</div>',
+          )
+          .join('')
+      : '') +
+    '<h2>延伸资料</h2>' +
+    ext(p.reference, '阅读学术百科条目') +
+    '</aside></div></section>'
+  );
+}
+function bookPage(b) {
+  const p = lookup.people.get(b.author);
+  return (
+    '<section class="detail-page">' +
+    crumb('books', '全部书架') +
+    '<header class="detail-title"><p class="overline">' +
+    h(b.level) +
+    ' · ' +
+    h(b.date) +
+    '</p><h1>《' +
+    h(b.title) +
+    '》</h1><p class="byline">' +
+    link('thinker', p.id, p.name) +
+    '</p><p>' +
+    h(b.intro) +
+    '</p></header>' +
+    '<div class="detail-layout"><div>' +
+    detailBlock('从这里读起', b.first) +
+    detailBlock('带着问题读', b.ask) +
+    '<h2>书中的观点</h2><div class="stack">' +
+    views
+      .filter((v) => v.book === b.id)
+      .map(viewSummary)
+      .join('') +
+    '</div></div>' +
+    '<aside class="aside-panel"><h2>版本与资料</h2>' +
+    ext(b.url, b.source) +
+    '<h2>作者</h2>' +
+    link('thinker', p.id, p.name + '的观点与书目') +
+    '</aside></div></section>'
+  );
+}
+function viewPage(v) {
+  const p = lookup.people.get(v.author),
+    b = lookup.books.get(v.book),
+    related = topicsFor(v);
+  return (
+    '<section class="detail-page"><nav class="crumb" aria-label="当前位置">' +
+    link('thinkers', null, '哲学家') +
+    ' / ' +
+    link('thinker', p.id, p.name) +
+    '</nav><header class="detail-title"><p class="overline">' +
+    h(p.school) +
+    '</p><h1>' +
+    h(v.title) +
+    '</h1><p class="lead-question">' +
+    h(v.claim) +
+    '</p></header>' +
+    '<div class="detail-layout"><div>' +
+    detailBlock('论证如何展开', v.reason) +
+    detailBlock('适用范围', v.limit) +
+    (related.length ? '<h2>参与对读</h2>' + topicItems(related) : '') +
+    '</div>' +
+    '<aside class="aside-panel"><h2>原著线索</h2>' +
+    link('book', b.id, '《' + b.title + '》', 'person-link') +
+    '<p>' +
+    h(v.passage) +
+    '</p>' +
+    ext(b.url, b.source) +
+    '</aside></div></section>'
+  );
+}
+function edgeCard(edge, stance) {
+  const v = lookup.views.get(edge.view),
+    p = lookup.people.get(v.author),
+    b = lookup.books.get(v.book);
+  const role =
+    edge.part === '适用范围'
+      ? stance === 'support'
+        ? '部分呼应'
+        : '限定范围'
+      : (stance === 'support' ? '支持' : '质疑') + edge.part;
+  return (
+    '<article class="edge"><div class="edge-top">' +
+    link('thinker', p.id, p.name, 'author-name') +
+    '<span class="role">' +
+    h(role) +
+    '</span></div><h4>' +
+    link('view', v.id, v.title, 'cover-link') +
+    '</h4><p>' +
+    h(edge.why) +
+    '</p>' +
+    '<div class="edge-source">' +
+    link('book', b.id, '《' + b.title + '》') +
+    '<span>' +
+    h(v.passage) +
+    '</span></div></article>'
+  );
+}
+function lanes(support, oppose) {
+  return (
+    '<div class="lanes">' +
+    [
+      [support, '赞同的理由', 'support'],
+      [oppose, '反对或限定的理由', 'oppose'],
+    ]
+      .map(
+        ([rows, title, cls]) =>
+          '<section class="lane ' +
+          cls +
+          '"><h3><i aria-hidden="true">' +
+          (cls === 'support' ? '+' : '−') +
+          '</i>' +
+          title +
+          '</h3>' +
+          (rows.length
+            ? rows.map((row) => edgeCard(row, cls)).join('')
+            : '<p class="lane-empty">当前条目中还没有足够直接的' +
+              (cls === 'support' ? '支持' : '反对') +
+              '理由。</p>') +
+          '</section>',
+      )
+      .join('') +
+    '</div>'
+  );
+}
+function topicAnalysis(t, side, context) {
+  const entry = side === null ? null : t.positions[side];
+  const heading = context === 'topic' ? 'h1' : 'h2';
+  return (
+    '<section class="analysis"><p class="category">' +
+    h(t.field) +
+    '</p><' +
+    heading +
+    '>' +
+    h(t.question) +
+    '</' +
+    heading +
+    '><p class="focus">' +
+    h(t.focus) +
+    '</p>' +
+    '<fieldset class="position-select"><legend>' +
+    (side === null ? '你想检验哪项主张？' : '当前对读的主张') +
+    '</legend>' +
+    t.positions
+      .map(
+        (p, i) =>
+          '<button type="button" data-side="' +
+          i +
+          '" data-context="' +
+          context +
+          '" aria-pressed="' +
+          (i === side) +
+          '">' +
+          h(p.claim) +
+          '</button>',
+      )
+      .join('') +
+    '</fieldset>' +
+    (entry
+      ? lanes(entry.support, entry.oppose) +
+        '<div class="analysis-foot">' +
+        action('export', '下载 Argdown 论证文件', 'outline') +
+        '</div>'
+      : '<p class="choose-note">选定主张后，会显示支持、异议及可回查的原著。</p>') +
+    '</section>'
+  );
+}
+function topicPage(t) {
+  return (
+    '<section class="detail-page">' +
+    crumb('topics', '全部哲学问题') +
+    '<div id="topic-panel">' +
+    topicAnalysis(t, state.topicChoices.get(t.id) ?? 0, 'topic') +
+    '</div></section>'
+  );
+}
+function viewLanes(hit) {
+  const v = hit.item;
+  const row = { view: v.id, part: '结论', why: v.reason };
+  const related = topicsFor(v);
+  return (
+    '<section class="analysis"><p class="category">匹配到原著观点</p><h2>' +
+    h(v.title) +
+    '</h2><p class="focus">' +
+    h(v.claim) +
+    '</p>' +
+    lanes(hit.reverse ? [] : [row], hit.reverse ? [row] : []) +
+    (related.length ? '<h3>同题的其他论证</h3>' + topicItems(related.slice(0, 3)) : '') +
+    '</section>'
+  );
+}
+function resourceLinks(hit) {
+  return (
+    '<section class="analysis"><h2>相关人物与原著</h2><p class="focus">这个片段能定位到条目。选一项阅读它的论证，或把想检验的判断写成一句话。</p><ul class="resource-list">' +
+    hit.items
+      .map((r) => {
+        if (r.kind === 'person') return '<li>' + link('thinker', r.item.id, r.item.name) + '</li>';
+        if (r.kind === 'book')
+          return '<li>' + link('book', r.item.id, '《' + r.item.title + '》') + '</li>';
+        return (
+          '<li>' +
+          link('view', r.item.id, lookup.people.get(r.item.author).name + ' · ' + r.item.title) +
+          '</li>'
+        );
+      })
+      .join('') +
+    '</ul></section>'
+  );
+}
+function selectedResult() {
+  const hit = state.report?.hits[state.selection];
+  if (!hit || hit.kind !== 'topic') return { hit };
+  const manual = state.matchChoices.get(state.selection);
+  return { hit, topic: manual?.topic ?? hit.item, side: manual ? manual.side : hit.side };
+}
+function renderMatches() {
+  const box = document.getElementById('matches');
+  if (!box) return;
+  const report = state.report;
+  if (!report) {
+    box.innerHTML = '';
+    return;
+  }
+  if (!report.hits.length) {
+    box.innerHTML =
+      '<div class="no-matches" tabindex="-1"><h2>暂未找到相近的哲学判断</h2><p>可以提取一句有明确立场的话，或从已收录的问题开始。</p>' +
+      link('topics', null, '浏览哲学问题') +
+      '</div>';
+    return;
+  }
+  const { hit, topic, side } = selectedResult();
+  const options = report.hits
+    .map(
+      (m, i) =>
+        '<option value="' +
+        i +
+        '"' +
+        (i === state.selection ? ' selected' : '') +
+        '>' +
+        h(m.segment.text.slice(0, 38)) +
+        (m.segment.text.length > 38 ? '…' : '') +
+        '</option>',
+    )
+    .join('');
+  const claimNote = hit.segment.question ? '提问片段' : hit.segment.reported ? '引述的片段' : '原文片段';
+  const alt =
+    hit.kind === 'topic'
+      ? [hit.item, ...hit.alternatives.map((a) => a.item)].filter((t) => t.id !== topic.id)
+      : [];
+  box.innerHTML =
+    '<div id="result-head" class="results-head" tabindex="-1"><h2>对读结果</h2><span>匹配 ' +
+    report.hits.length +
+    ' / ' +
+    report.distinct +
+    ' 个不同片段</span></div>' +
+    (report.hits.length > 1
+      ? '<label class="fragment-picker">切换原文片段<select id="piece">' + options + '</select></label>'
+      : '') +
+    '<div class="excerpt"><span>' +
+    claimNote +
+    '</span><blockquote>' +
+    h(hit.segment.text) +
+    '</blockquote></div>' +
+    (hit.kind === 'topic'
+      ? topicAnalysis(topic, side, 'result')
+      : hit.kind === 'view'
+        ? viewLanes(hit)
+        : resourceLinks(hit)) +
+    (alt.length
+      ? '<div class="alternatives"><span>也可以换个问题读</span>' +
+        alt
+          .map(
+            (t) =>
+              '<button type="button" data-alternative="' + t.id + '">' + h(t.question) + '</button>',
+          )
+          .join('') +
+        '</div>'
+      : '');
+}
+function setActiveTab(type) {
+  const tab =
+    { thinker: 'thinkers', view: 'thinkers', book: 'books', topic: 'compare', topics: 'compare' }[
+      type
+    ] ?? type;
+  for (const a of document.querySelectorAll('[data-tab]')) {
+    if (a.dataset.tab === tab) a.setAttribute('aria-current', 'page');
+    else a.removeAttribute('aria-current');
+  }
+}
+function render(move = false) {
+  const [type = 'compare', id] = parts();
+  const options = {
+    thinker: [lookup.people, authorPage],
+    book: [lookup.books, bookPage],
+    view: [lookup.views, viewPage],
+    topic: [lookup.topics, topicPage],
+  };
+  let html, title;
+  if (type === 'compare') {
+    html = desk();
+    title = '文本对读';
+  } else if (type === 'thinkers' || type === 'books') {
+    html = catalogPage(type);
+    title = type === 'books' ? '书架' : '哲学家';
+  } else if (type === 'topics') {
+    html = topicIndex();
+    title = '哲学问题';
+  } else if (options[type]?.[0].has(id)) {
+    const [map, renderer] = options[type],
+      item = map.get(id);
+    html = renderer(item);
+    title = item.title ?? item.name ?? item.question;
+  } else {
+    title = '找不到这个条目';
+    html =
+      '<div class="list-page"><h1>' + title + '</h1>' + link('compare', null, '回到文本对读') + '</div>';
+  }
+  main.innerHTML = html;
+  document.title = title + ' · 哲思图谱';
+  setActiveTab(type);
+  if (type === 'compare') renderMatches();
+  if (move) {
+    main.focus({ preventScroll: true });
+    window.scrollTo(0, 0);
+  }
+}
+function setChoices(side, context) {
+  if (context === 'topic') {
+    const t = lookup.topics.get(parts()[1]);
+    if (!t) return;
+    state.topicChoices.set(t.id, side);
+    document.getElementById('topic-panel').innerHTML = topicAnalysis(t, side, 'topic');
+  } else {
+    const { topic } = selectedResult();
+    if (!topic) return;
+    state.matchChoices.set(state.selection, { topic, side });
+    renderMatches();
+  }
+  document
+    .querySelector('[data-context="' + context + '"][data-side="' + side + '"]')
+    ?.focus({ preventScroll: true });
+}
+function download() {
+  const choice =
+    page() === 'topic'
+      ? { topic: lookup.topics.get(parts()[1]), side: state.topicChoices.get(parts()[1]) ?? 0 }
+      : selectedResult();
+  if (!choice.topic || choice.side === null) return;
+  const p = choice.topic.positions[choice.side];
+  const blob = new Blob([exportArgdown(p.claim, p.support, p.oppose, lookup)], {
+    type: 'text/plain;charset=utf-8',
+  });
+  const objectURL = URL.createObjectURL(blob),
+    a = document.createElement('a');
+  a.href = objectURL;
+  a.download = choice.topic.id + '-' + (choice.side + 1) + '.argdown';
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(objectURL), 1200);
+}
+async function submitPassage() {
+  const input = document.getElementById('passage'),
+    form = document.getElementById('read-form'),
+    feedback = document.getElementById('search-feedback');
+  if (!input || !form) return;
+  const ticket = ++state.ticket;
+  state.input = input.value;
+  state.selection = 0;
+  state.report = null;
+  state.matchChoices.clear();
+  renderMatches();
+  if (!state.input.trim()) {
+    state.searchError = '请先输入一段文字，或选一个问题试读。';
+    feedback.textContent = state.searchError;
+    input.setAttribute('aria-invalid', 'true');
+    input.focus();
+    return;
+  }
+  input.removeAttribute('aria-invalid');
+  state.searchError = '';
+  form.setAttribute('aria-busy', 'true');
+  feedback.textContent = '正在检索…';
+  const report = await findReadings(state.input, searchIndex, () => ticket === state.ticket);
+  if (ticket !== state.ticket || !report) return;
+  state.report = report;
+  if (page() !== 'compare') return;
+  document.getElementById('read-form')?.removeAttribute('aria-busy');
+  document.getElementById('search-feedback').textContent = '';
+  renderMatches();
+  announce.textContent = report.hits.length ? '已生成对读结果。' : '没有找到相近的观点。';
+  const target = document.querySelector('#result-head, .no-matches');
+  target?.focus({ preventScroll: true });
+  target?.scrollIntoView({ block: 'start' });
+}
+function refreshList() {
+  const kind = page();
+  if (!state.lists[kind]) return;
+  const result = filteredSection(kind);
+  document.getElementById('catalog-cards').innerHTML = result.html;
+  document.getElementById('list-count').textContent =
+    result.count + (kind === 'books' ? ' 部著作' : ' 位思想家');
+}
+main.addEventListener('input', (event) => {
+  if (event.target.id === 'catalog-search') {
+    state.lists[page()].term = event.target.value;
+    refreshList();
+  }
+  if (event.target.id === 'passage') {
+    state.input = event.target.value;
+    state.ticket++;
+    state.report = null;
+    state.searchError = '';
+    state.matchChoices.clear();
+    event.target.removeAttribute('aria-invalid');
+    document.getElementById('read-form').removeAttribute('aria-busy');
+    document.getElementById('search-feedback').textContent = '';
+    renderMatches();
+  }
+});
+main.addEventListener('submit', (event) => {
+  if (event.target.id === 'read-form') {
+    event.preventDefault();
+    submitPassage();
+  }
+});
+main.addEventListener('keydown', (event) => {
+  if (
+    event.target.id === 'passage' &&
+    event.key === 'Enter' &&
+    (event.ctrlKey || event.metaKey) &&
+    !event.isComposing
+  ) {
+    event.preventDefault();
+    document.getElementById('read-form').requestSubmit();
+  }
+});
+main.addEventListener('change', (event) => {
+  if (event.target.id === 'piece') {
+    state.selection = Number(event.target.value);
+    renderMatches();
+    document.getElementById('piece')?.focus({ preventScroll: true });
+  }
+});
+main.addEventListener('click', (event) => {
+  const b = event.target.closest('button');
+  if (!b) return;
+  if (b.dataset.example) {
+    document.getElementById('passage').value = examples[b.dataset.example];
+    submitPassage();
+    return;
+  }
+  if (b.dataset.side !== undefined) {
+    setChoices(Number(b.dataset.side), b.dataset.context);
+    return;
+  }
+  if (b.dataset.alternative) {
+    const t = lookup.topics.get(b.dataset.alternative);
+    if (t) {
+      state.matchChoices.set(state.selection, { topic: t, side: null });
+      renderMatches();
+      document.querySelector('.position-select button')?.focus();
+    }
+    return;
+  }
+  if (b.dataset.filter) {
+    state.lists[page()].filter = b.dataset.filter;
+    for (const x of main.querySelectorAll('[data-filter]'))
+      x.setAttribute('aria-pressed', String(x === b));
+    refreshList();
+    return;
+  }
+  const input = document.getElementById('passage');
+  if (b.dataset.act === 'focus-input') {
+    input?.focus();
+    return;
+  }
+  if (b.dataset.act === 'clear' && input) {
+    input.value = '';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    input.focus();
+    return;
+  }
+  if (b.dataset.act === 'export') download();
+});
+document.querySelector('.skip').addEventListener('click', (event) => {
+  event.preventDefault();
+  main.focus();
+});
+window.addEventListener('hashchange', () => render(true));
+render();

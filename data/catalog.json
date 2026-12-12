@@ -1,0 +1,1260 @@
+{
+  "people": [
+    {
+      "id": "confucius",
+      "name": "孔子",
+      "latin": "Confucius",
+      "dates": "前551—前479",
+      "era": "古典",
+      "school": "儒家",
+      "question": "礼貌做到了，仁也就做到了吗？",
+      "intro": "孔子的回答往往随着提问者而改变。读这些短对话，可以留意他怎样从一个具体的人、一种可练习的行动，走到关于仁与礼的判断。",
+      "reference": "https://plato.stanford.edu/entries/confucius/",
+      "aliases": [
+        "孔丘"
+      ]
+    },
+    {
+      "id": "mozi",
+      "name": "墨子",
+      "latin": "Mozi",
+      "dates": "约前5—前4世纪",
+      "era": "古典",
+      "school": "墨家",
+      "question": "换成别人的家，衡量利害的标准会变吗？",
+      "intro": "墨家常把评判移到另一个尺度上检验。邻里间公认的不义放大到国与国之间，原先给出的理由还能不能用，是墨子喜欢追问的事。",
+      "reference": "https://plato.stanford.edu/entries/mohism/",
+      "aliases": [
+        "墨翟"
+      ]
+    },
+    {
+      "id": "plato",
+      "name": "柏拉图",
+      "latin": "Plato",
+      "dates": "约前428—前348",
+      "era": "古典",
+      "school": "古希腊哲学",
+      "question": "大家都同意一个说法，它就经得起追问吗？",
+      "intro": "柏拉图的读者经常处在旁听对话的位置。把提问者和发言者分开，能看见一项信念为何打动人，也看见它怎样被自己的承诺难住。",
+      "reference": "https://plato.stanford.edu/entries/plato/",
+      "aliases": []
+    },
+    {
+      "id": "aristotle",
+      "name": "亚里士多德",
+      "latin": "Aristotle",
+      "dates": "前384—前322",
+      "era": "古典",
+      "school": "古希腊哲学",
+      "question": "评价生活过得好，该选取多长的一段生活？",
+      "intro": "亚里士多德把伦理学带回长期活动与习惯。讨论善时，他关心人做了什么、为什么这样做、能否在具体局面中做得恰到好处。",
+      "reference": "https://plato.stanford.edu/entries/aristotle/",
+      "aliases": []
+    },
+    {
+      "id": "mencius",
+      "name": "孟子",
+      "latin": "Mencius",
+      "dates": "约前4—前3世纪",
+      "era": "古典",
+      "school": "儒家",
+      "question": "不假思索的不忍，能成为一种品格的开端吗？",
+      "intro": "孟子从人来不及修饰的反应中寻找向善的起点。他也追问为何关怀到了一个对象面前会中断，以及怎样才能把它继续推开。",
+      "reference": "https://plato.stanford.edu/entries/mencius/",
+      "aliases": [
+        "孟轲",
+        "Mengzi"
+      ]
+    },
+    {
+      "id": "zhuangzi",
+      "name": "庄子",
+      "latin": "Zhuangzi",
+      "dates": "约前4世纪",
+      "era": "古典",
+      "school": "道家",
+      "question": "当自己的尺度不再适用，还能怎样看事情？",
+      "intro": "《庄子》常用突然改变观察位置的故事，使习以为常的分界失去稳固感。读者可以先辨清是谁在说话，再看尺度变化以后看见了什么。",
+      "reference": "https://plato.stanford.edu/entries/zhuangzi/",
+      "aliases": [
+        "庄周"
+      ]
+    },
+    {
+      "id": "xunzi",
+      "name": "荀子",
+      "latin": "Xunzi",
+      "dates": "约前4世纪末—前3世纪",
+      "era": "古典",
+      "school": "儒家",
+      "question": "能学会礼让，与生来就知道该礼让，有多大距离？",
+      "intro": "荀子把修养理解为人可以积累的工夫。考察欲望怎样发生、礼怎样习得，可以明白他为何一面谈性恶，一面相信普通人能够成德。",
+      "reference": "https://plato.stanford.edu/entries/xunzi/",
+      "aliases": [
+        "荀况"
+      ]
+    },
+    {
+      "id": "epicurus",
+      "name": "伊壁鸠鲁",
+      "latin": "Epicurus",
+      "dates": "前341—前270",
+      "era": "古典",
+      "school": "伊壁鸠鲁学派",
+      "question": "以快乐为目的，何以有理由放下眼前的快乐？",
+      "intro": "伊壁鸠鲁让读者比较欲望的种类、满足它们的代价和所获安宁。身体不受痛苦与心灵较少扰动，是他衡量取舍的重要尺度。",
+      "reference": "https://plato.stanford.edu/entries/epicurus/",
+      "aliases": []
+    },
+    {
+      "id": "nagarjuna",
+      "name": "龙树",
+      "latin": "Nāgārjuna",
+      "dates": "约公元2—3世纪",
+      "era": "古典",
+      "school": "中观",
+      "question": "事物依条件而有，为什么还能够起作用？",
+      "intro": "龙树把论敌的主张带回它必须满足的条件之中。若一个事物彻底凭自身成立，变化和相互作用反而难以说明。",
+      "reference": "https://plato.stanford.edu/entries/nagarjuna/",
+      "aliases": [
+        "Nagarjuna"
+      ]
+    },
+    {
+      "id": "descartes",
+      "name": "笛卡尔",
+      "latin": "René Descartes",
+      "dates": "1596—1650",
+      "era": "近代",
+      "school": "理性主义",
+      "question": "感觉变化时，是什么让人仍认定它是同一件东西？",
+      "intro": "笛卡尔把可以暂时怀疑的信念逐项搁置，再观察怀疑本身要依赖什么。读他时可以把寻求确定性的步骤和对日常经验的描述分开。",
+      "reference": "https://plato.stanford.edu/entries/descartes/",
+      "aliases": [
+        "Descartes",
+        "笛卡儿"
+      ]
+    },
+    {
+      "id": "spinoza",
+      "name": "斯宾诺莎",
+      "latin": "Baruch Spinoza",
+      "dates": "1632—1677",
+      "era": "近代",
+      "school": "理性主义",
+      "question": "如果意愿有原因，人怎样才会更加自由？",
+      "intro": "几何式论证使斯宾诺莎逐步把情感与意志放回自然。他提出的自由要从一个行动的原因来理解，这也使学习和改变环境有了位置。",
+      "reference": "https://plato.stanford.edu/entries/spinoza/",
+      "aliases": [
+        "斯宾诺沙",
+        "Benedict de Spinoza"
+      ]
+    },
+    {
+      "id": "hume",
+      "name": "休谟",
+      "latin": "David Hume",
+      "dates": "1711—1776",
+      "era": "近代",
+      "school": "经验主义",
+      "question": "从见过许多次，怎么走到相信下一次也一样？",
+      "intro": "休谟细察习惯如何使经验成为可生活的世界。读他的因果论，可以区分实际倚赖一种推断和能够用逻辑证明它必然正确。",
+      "reference": "https://plato.stanford.edu/entries/hume/",
+      "aliases": []
+    },
+    {
+      "id": "kant",
+      "name": "康德",
+      "latin": "Immanuel Kant",
+      "dates": "1724—1804",
+      "era": "近代",
+      "school": "批判哲学",
+      "question": "我的行动理由，也能成为人人都可依循的准则吗？",
+      "intro": "康德分别考察经验如何成为有秩序的知识，以及行动者怎样给自己的原则立法。两条问题都关心判断的根据来自哪里。",
+      "reference": "https://plato.stanford.edu/entries/kant/",
+      "aliases": []
+    },
+    {
+      "id": "mill",
+      "name": "密尔",
+      "latin": "John Stuart Mill",
+      "dates": "1806—1873",
+      "era": "现代",
+      "school": "功利主义与自由主义",
+      "question": "一条对我有益的建议，何时可以变成强制？",
+      "intro": "密尔一方面要求考虑所有受影响者的幸福，一方面为讨论和尝试不同生活方式保留空间。放在一起读，就能追问社会为什么应容许人自行判断。",
+      "reference": "https://plato.stanford.edu/entries/mill/",
+      "aliases": [
+        "穆勒",
+        "弥尔",
+        "约翰·斯图亚特·密尔",
+        "约翰·斯图亚特·穆勒"
+      ]
+    },
+    {
+      "id": "marx",
+      "name": "马克思",
+      "latin": "Karl Marx",
+      "dates": "1818—1883",
+      "era": "现代",
+      "school": "历史唯物主义",
+      "question": "自己生产的东西，为什么会反过来支配自己？",
+      "intro": "马克思从劳动与交换的社会形式入手，追踪看似天然的约束如何产生。要读懂他的批判，可以先画出在什么关系中、谁能决定谁的活动。",
+      "reference": "https://plato.stanford.edu/entries/marx/",
+      "aliases": []
+    },
+    {
+      "id": "nietzsche",
+      "name": "尼采",
+      "latin": "Friedrich Nietzsche",
+      "dates": "1844—1900",
+      "era": "现代",
+      "school": "谱系学",
+      "question": "把一种价值叫作善，它从什么时候开始显得理所当然？",
+      "intro": "尼采把道德评价连同作出评价的人一起考察。一个词何时受到赞许、谁能用它命名自己、谁被迫接受它，都可能改变对它的理解。",
+      "reference": "https://plato.stanford.edu/entries/nietzsche/",
+      "aliases": []
+    },
+    {
+      "id": "freud",
+      "name": "弗洛伊德",
+      "latin": "Sigmund Freud",
+      "dates": "1856—1939",
+      "era": "现代",
+      "school": "精神分析",
+      "question": "说得出口的理由，能解释自己的每一次行动吗？",
+      "intro": "弗洛伊德从口误、梦和阻抗提出关于心理冲突的解释。在读论证时，先分清实际观察到的细节与用来解释它的假设，能防止把解释用得过满。",
+      "reference": "https://iep.utm.edu/freud/",
+      "aliases": [
+        "佛洛伊德"
+      ]
+    },
+    {
+      "id": "lacan",
+      "name": "拉康",
+      "latin": "Jacques Lacan",
+      "dates": "1901—1981",
+      "era": "现代",
+      "school": "精神分析",
+      "question": "开口说“我想要”时，我的话已经在对谁说？",
+      "intro": "拉康把语言、认同与欲望连在一起。读他所说的他者时，可以考察某段话要借哪些共同的符号才能被听懂，又期待从哪里得到回应。",
+      "reference": "https://plato.stanford.edu/entries/lacan/",
+      "aliases": []
+    },
+    {
+      "id": "sartre",
+      "name": "萨特",
+      "latin": "Jean-Paul Sartre",
+      "dates": "1905—1980",
+      "era": "现代",
+      "school": "存在主义",
+      "question": "承认处境的限制以后，仍要为哪一步承担责任？",
+      "intro": "萨特区分已经发生的事实与一个人如何在事实中投向可行的计划。理解这种自由，需要同时看见障碍确实存在和行动者如何面对它。",
+      "reference": "https://plato.stanford.edu/entries/sartre/",
+      "aliases": [
+        "沙特",
+        "让-保罗·萨特"
+      ]
+    },
+    {
+      "id": "beauvoir",
+      "name": "波伏瓦",
+      "latin": "Simone de Beauvoir",
+      "dates": "1908—1986",
+      "era": "现代",
+      "school": "存在主义与女性主义",
+      "question": "抽象地说人人自由，能说清他们手里各有多少选择吗？",
+      "intro": "波伏瓦从身体、教育与社会位置考察人如何在具体处境中成为自己。她也追问追求自由时，行动者怎样与其他同样有计划的人共同生活。",
+      "reference": "https://plato.stanford.edu/entries/beauvoir/",
+      "aliases": [
+        "波娃",
+        "德·波伏瓦"
+      ]
+    },
+    {
+      "id": "arendt",
+      "name": "阿伦特",
+      "latin": "Hannah Arendt",
+      "dates": "1906—1975",
+      "era": "现代",
+      "school": "政治思想",
+      "question": "一个共同世界，为什么需要许多互不相同的声音？",
+      "intro": "阿伦特从人们在公共场合怎样言说、行动和发起新事物出发，也追问通常的办事语言怎样可能遮蔽对后果的判断。",
+      "reference": "https://plato.stanford.edu/entries/arendt/",
+      "aliases": [
+        "鄂兰",
+        "汉娜·阿伦特"
+      ]
+    },
+    {
+      "id": "wittgenstein",
+      "name": "维特根斯坦",
+      "latin": "Ludwig Wittgenstein",
+      "dates": "1889—1951",
+      "era": "现代",
+      "school": "语言哲学",
+      "question": "认识一个词，是找到它指的东西，还是学会用它？",
+      "intro": "后期维特根斯坦邀请读者看语言在一局游戏、一个指令或一次纠正中如何运作。相似的字面形式，可能承担很不一样的任务。",
+      "reference": "https://plato.stanford.edu/entries/wittgenstein/",
+      "aliases": [
+        "维根斯坦"
+      ]
+    },
+    {
+      "id": "camus",
+      "name": "加缪",
+      "latin": "Albert Camus",
+      "dates": "1913—1960",
+      "era": "现代",
+      "school": "荒诞与反抗",
+      "question": "世界没有给出终极答复，为什么还要继续行动？",
+      "intro": "加缪把人对明晰意义的要求和世界的沉默放在一起思考。他也考察个人拒绝忍受屈辱的时刻，怎样揭示一种能向他人提出的要求。",
+      "reference": "https://plato.stanford.edu/entries/camus/",
+      "aliases": [
+        "卡缪",
+        "卡谬",
+        "阿尔贝·加缪"
+      ]
+    },
+    {
+      "id": "foucault",
+      "name": "福柯",
+      "latin": "Michel Foucault",
+      "dates": "1926—1984",
+      "era": "现代",
+      "school": "谱系学与权力研究",
+      "question": "一张成绩单在记录表现的同时，还做了什么？",
+      "intro": "福柯沿着考试、观察和记录看权力怎样工作。通过这些具体技术，同一个人既可成为知识的对象，也会学习用某种尺度管理自己的举止。",
+      "reference": "https://plato.stanford.edu/entries/foucault/",
+      "aliases": [
+        "傅柯",
+        "米歇尔·福柯"
+      ]
+    }
+  ],
+  "books": [
+    {
+      "id": "analects",
+      "author": "confucius",
+      "title": "论语",
+      "date": "先秦编纂",
+      "level": "起步",
+      "intro": "弟子及后学记录的谈话集。相似的问题几次出现，回答却换了着眼点，适合逐则比较。",
+      "first": "对读《雍也》6.30与《颜渊》12.2，再读《八佾》3.3。",
+      "ask": "你怎样判断一次守礼的行动确实照顾到了对方？",
+      "url": "https://zh.wikisource.org/wiki/論語",
+      "source": "中文原典 · 维基文库"
+    },
+    {
+      "id": "mozi-book",
+      "author": "mozi",
+      "title": "墨子",
+      "date": "战国时期编成",
+      "level": "起步",
+      "intro": "墨家论说的合集。同一论题常以长短不同的方式展开，适合找出不同版本共同依靠的理由。",
+      "first": "先读《非攻上》的果园例子，再读《兼爱中》关于各家各国的推演。",
+      "ask": "旁观者在什么时候把同一种损害换了一个名字？",
+      "url": "https://zh.wikisource.org/wiki/墨子",
+      "source": "中文原典 · 维基文库"
+    },
+    {
+      "id": "apology",
+      "author": "plato",
+      "title": "苏格拉底的申辩",
+      "date": "公元前4世纪",
+      "level": "起步",
+      "intro": "苏格拉底向雅典陪审者讲述自己为何盘问自称明白的人。辩辞把自知的边界变成公共问题。",
+      "first": "从20c到23b，跟随他先后会见政治人物、诗人与匠人。",
+      "ask": "一个人确有某门手艺，怎样才能判断他是否也熟悉公正？",
+      "url": "https://classics.mit.edu/Plato/apology.html",
+      "source": "英文全译 · MIT 古典文库"
+    },
+    {
+      "id": "republic",
+      "author": "plato",
+      "title": "理想国",
+      "date": "公元前4世纪",
+      "level": "进阶",
+      "intro": "从争论什么算正义出发，谈话者逐步把问题引到教育、知识与城邦。比喻之间的推理值得拆开看。",
+      "first": "读第七卷514a至521b，留意囚徒每一次转身和重返洞穴。",
+      "ask": "看见一种新事物，为什么有时反而先觉得看不清？",
+      "url": "https://classics.mit.edu/Plato/republic.html",
+      "source": "英文全译 · MIT 古典文库"
+    },
+    {
+      "id": "nicomachean",
+      "author": "aristotle",
+      "title": "尼各马可伦理学",
+      "date": "公元前4世纪",
+      "level": "起步",
+      "intro": "从人们所追求的目的谈到德性、选择与友谊。先把幸福当作待检验的概念，再看作者为它找到了哪些条件。",
+      "first": "第一卷第7章讨论人的活动，第二卷第1章转向习惯。",
+      "ask": "一次勇敢的举动足以让人称得上勇敢吗？",
+      "url": "https://classics.mit.edu/Aristotle/nicomachaen.html",
+      "source": "英文全译 · MIT 古典文库"
+    },
+    {
+      "id": "mencius-book",
+      "author": "mencius",
+      "title": "孟子",
+      "date": "战国时期",
+      "level": "起步",
+      "intro": "和君主、学者的论辩保留了不少能单独阅读的小场景。把井边的孩子、殿前的牛和荒秃的山并读，会看到善端的几种命运。",
+      "first": "读《公孙丑上》2A6，再到《梁惠王上》1A7看齐宣王为何舍牛。",
+      "ask": "一念恻隐若没有带来行动，它说明了什么，又留下了什么问题？",
+      "url": "https://zh.wikisource.org/wiki/孟子",
+      "source": "中文原典 · 维基文库"
+    },
+    {
+      "id": "zhuangzi-book",
+      "author": "zhuangzi",
+      "title": "庄子",
+      "date": "战国及其后编成",
+      "level": "起步",
+      "intro": "寓言和对话把对大小、是非、技艺的争议变成可以想象的处境。内篇是许多人进入本书的起点。",
+      "first": "先读《养生主》庖丁解牛，再读《齐物论》中关于彼与此的段落。",
+      "ask": "熟练以后，行动者看见的东西和初学时有什么不同？",
+      "url": "https://zh.wikisource.org/wiki/莊子",
+      "source": "中文原典 · 维基文库"
+    },
+    {
+      "id": "xunzi-book",
+      "author": "xunzi",
+      "title": "荀子",
+      "date": "战国末期",
+      "level": "起步",
+      "intro": "围绕学习、人性、礼与天的专题论说。几篇文章互相参照，能看见“性”“伪”等字在这里的特别用法。",
+      "first": "从《性恶》有关辞让和普通人可为禹的两段开始，再读《劝学》。",
+      "ask": "天生能够学，是否已经等于知道该学什么？",
+      "url": "https://zh.wikisource.org/wiki/荀子",
+      "source": "中文原典 · 维基文库"
+    },
+    {
+      "id": "letter",
+      "author": "epicurus",
+      "title": "致美诺伊克斯书",
+      "date": "约前4—前3世纪",
+      "level": "起步",
+      "intro": "一封讨论幸福的短信。作者接连考察死亡、欲望与审慎，让抽象的好生活问题落到可以辨认的选择上。",
+      "first": "读127至132节，分别找一个值得接受的辛劳和可以谢绝的享受。",
+      "ask": "愿意忍受短暂不适的人，还可能把快乐当目的么？",
+      "url": "https://classics.mit.edu/Epicurus/menoec.html",
+      "source": "英文全译 · MIT 古典文库"
+    },
+    {
+      "id": "middle",
+      "author": "nagarjuna",
+      "title": "中论",
+      "date": "约公元2—3世纪",
+      "level": "深读",
+      "intro": "偈颂围绕因果、运动等问题逐步检视自性的设想。汉译本附注释，适合将对方的质疑与作者回应分开阅读。",
+      "first": "先读第二十四品，尤其第18至19颂，再回看这一品开头的异议。",
+      "ask": "空为何还能容许人谈疾病、诊疗或日常行动？",
+      "url": "https://cbetaonline.dila.edu.tw/zh/T1564",
+      "source": "中文译本 · CBETA"
+    },
+    {
+      "id": "meditations",
+      "author": "descartes",
+      "title": "第一哲学沉思集",
+      "date": "1641年",
+      "level": "进阶",
+      "intro": "六个沉思以第一人称展开，每一天的疑问承接前一天的结论。怀疑特别深的时候，读者恰可看出还有哪些活动正在发生。",
+      "first": "从第二沉思的“我在”和蜂蜡段落入手，再回读第一沉思的梦。",
+      "ask": "蜂蜡的颜色、气味和形状都变了，凭什么说还是同一块？",
+      "url": "https://www.earlymoderntexts.com/assets/pdfs/descartes1641.pdf",
+      "source": "英文改写译本 · Early Modern Texts"
+    },
+    {
+      "id": "ethics",
+      "author": "spinoza",
+      "title": "伦理学",
+      "date": "1677年遗著",
+      "level": "深读",
+      "intro": "定义、公理和命题逐层连接。从第一部的必然性读到第三部的情感，便能看到形而上学如何通向实践。",
+      "first": "先读第一部定义7及附录，再看第二部命题48。",
+      "ask": "知道自己在选择，和知道选择的原因，相隔了哪些信息？",
+      "url": "https://www.gutenberg.org/ebooks/3800",
+      "source": "英文全译 · 古登堡计划"
+    },
+    {
+      "id": "treatise",
+      "author": "spinoza",
+      "title": "神学政治论",
+      "date": "1670年",
+      "level": "进阶",
+      "intro": "作者讨论信仰、解经与国家权力。在最后几章，他给思想自由和共同法律之间划出可以讨论的界线。",
+      "first": "从第20章主张改变法律的公民读起，比较判断与行动的界线。",
+      "ask": "即使公民服从现行法，何以仍需容许他公开指出其中的问题？",
+      "url": "https://www.gutenberg.org/ebooks/992",
+      "source": "英译第16至20章 · 古登堡计划"
+    },
+    {
+      "id": "enquiry",
+      "author": "hume",
+      "title": "人类理解研究",
+      "date": "1748年初版",
+      "level": "起步",
+      "intro": "从印象与观念谈到因果、归纳和信念。每一步都可以用一个普通的观察例子检验。",
+      "first": "先读第2节，再对比第4节的难题与第5节关于习惯的回答。",
+      "ask": "我期待明天日出，是得到了一个证明，还是已经形成一种可靠的习惯？",
+      "url": "https://davidhume.org/texts/e/",
+      "source": "英文原著 · Hume Texts Online"
+    },
+    {
+      "id": "morals",
+      "author": "hume",
+      "title": "道德原则研究",
+      "date": "1751年",
+      "level": "进阶",
+      "intro": "休谟从人们实际赞许的品格入手，考察有用、可亲以及人类同情如何参与道德评价。",
+      "first": "从第5节关于效用为何使人快乐的讨论读起。",
+      "ask": "如果一项安排只对远方的陌生人有益，我为何也可能赞许它？",
+      "url": "https://davidhume.org/texts/m/",
+      "source": "英文原著 · Hume Texts Online"
+    },
+    {
+      "id": "groundwork",
+      "author": "kant",
+      "title": "道德形而上学奠基",
+      "date": "1785年",
+      "level": "起步",
+      "intro": "从人们熟悉的义务出发，推向可普遍化的准则与对人格的尊重。可以借其中的虚假承诺检验自己的理由。",
+      "first": "读第二章虚假承诺和人性公式两段，给自己的准则写一个完整句子。",
+      "ask": "如果人人在相同条件下都照做，原来这项行动还可能成功吗？",
+      "url": "https://plato.stanford.edu/entries/kant-moral/",
+      "source": "专题导读 · 斯坦福哲学百科"
+    },
+    {
+      "id": "critique",
+      "author": "kant",
+      "title": "纯粹理性批判",
+      "date": "1781年，1787年第二版",
+      "level": "深读",
+      "intro": "康德追问客观经验和先天知识何以可能。关于事件先后的论证很适合与休谟一同阅读。",
+      "first": "读第二版导言开头，再读“经验的第二类比”的船顺流而下例。",
+      "ask": "看房子和看船顺流而下，两种观看的先后次序有何不同？",
+      "url": "https://plato.stanford.edu/entries/kant/",
+      "source": "作者导读 · 斯坦福哲学百科"
+    },
+    {
+      "id": "liberty",
+      "author": "mill",
+      "title": "论自由",
+      "date": "1859年",
+      "level": "起步",
+      "intro": "讨论舆论与国家能够在何种理由下干预个人。表达、个性和公共责任都在这个界限上接受检验。",
+      "first": "先读第1章的原则和第5章的危桥，再读第2章关于错误意见的讨论。",
+      "ask": "如果来得及向走上危桥的人说明风险，我还可以替他决定吗？",
+      "url": "https://www.gutenberg.org/ebooks/34901",
+      "source": "英文原著 · 古登堡计划"
+    },
+    {
+      "id": "utilitarianism",
+      "author": "mill",
+      "title": "功利主义",
+      "date": "1861年连载，1863年成书",
+      "level": "进阶",
+      "intro": "密尔借对快乐品质、动机和正义的争论，说明“最大幸福”如何成为评价行动的标准。",
+      "first": "读第2章关于所有相关者的幸福，再到第5章看安全和权利。",
+      "ask": "短期得益的多数人与长期失去保障的少数人，应该怎样进入一次判断？",
+      "url": "https://www.gutenberg.org/ebooks/11224",
+      "source": "英文原著 · 古登堡计划"
+    },
+    {
+      "id": "manuscripts",
+      "author": "marx",
+      "title": "1844年经济学哲学手稿",
+      "date": "1844年写成",
+      "level": "进阶",
+      "intro": "早期手稿把劳动、所有权和自我实现连在一起，讨论劳动成果及生产活动怎样可能与劳动者疏离。",
+      "first": "从“异化劳动”中产品与劳动活动两个相连的段落读起。",
+      "ask": "工作很辛苦与自己的活动被别人支配，区别在哪里？",
+      "url": "https://www.marxists.org/archive/marx/works/1844/manuscripts/labour.htm",
+      "source": "英文译文 · Marxists Internet Archive"
+    },
+    {
+      "id": "capital",
+      "author": "marx",
+      "title": "资本论（第一卷）",
+      "date": "1867年",
+      "level": "深读",
+      "intro": "从商品的双重性质进入资本主义生产。交易是可见的，人与人的社会联系则可能以物的关系呈现。",
+      "first": "取第一章第四节“商品的拜物教性质及其秘密”，追踪人的劳动怎样进入交换。",
+      "ask": "一件物品何以看起来天生就带着交换价值？",
+      "url": "https://www.marxists.org/archive/marx/works/1867-c1/ch01.htm",
+      "source": "英文第一章 · Marxists Internet Archive"
+    },
+    {
+      "id": "genealogy",
+      "author": "nietzsche",
+      "title": "论道德的谱系",
+      "date": "1887年",
+      "level": "进阶",
+      "intro": "三篇论文研究价值判断、负罪感和苦行理想。先问作者在追溯哪个评价的形成，再判断历史解释能走多远。",
+      "first": "先读序言第6节与第一篇第10节，再回到第一篇开头的两种命名。",
+      "ask": "解释一种价值出现的过程，能不能直接决定它今天值不值得维护？",
+      "url": "https://plato.stanford.edu/entries/nietzsche-moral-political/",
+      "source": "专题导读 · 斯坦福哲学百科"
+    },
+    {
+      "id": "lectures",
+      "author": "freud",
+      "title": "精神分析引论",
+      "date": "1916—1917年",
+      "level": "起步",
+      "intro": "以系列讲座介绍失误行为、梦与症状。逐讲阅读时可以记录作者在哪一步由现象推到机制。",
+      "first": "从第2讲的失误行为和第19讲的阻抗与压抑入手。",
+      "ask": "一句口误要配合哪些证据，才足以支持某种动机解释？",
+      "url": "https://iep.utm.edu/freud/",
+      "source": "作者导读 · 互联网哲学百科"
+    },
+    {
+      "id": "dreams",
+      "author": "freud",
+      "title": "梦的解析",
+      "date": "标年1900年，1899年问世",
+      "level": "深读",
+      "intro": "梦的叙述和形成梦的过程在书中被区分开来。可以把凝缩和移置当成两种具体操作来理解。",
+      "first": "第六章先读凝缩与移置两节，比较一个梦的要素和它连起的多条联想。",
+      "ask": "如果同一意象可以牵连数种想法，该如何区分有证据和牵强的联想？",
+      "url": "https://www.freud.org.uk/schools/resources/the-interpretation-of-dreams/",
+      "source": "作品导读 · 伦敦弗洛伊德博物馆"
+    },
+    {
+      "id": "ecrits",
+      "author": "lacan",
+      "title": "文集",
+      "date": "1966年结集",
+      "level": "深读",
+      "intro": "收录不同时期的论文。先从镜像阶段中身体体验与完整形象的落差读起，再进入关于表达和欲望的篇章。",
+      "first": "选读1949年镜像阶段论文，继而读《阳具的意义》关于需要、要求与欲望的段落。",
+      "ask": "一个人在镜中认出的完整形象，为何既可帮他认识自己，也可能造成误认？",
+      "url": "https://plato.stanford.edu/entries/lacan/",
+      "source": "作者与术语导读 · 斯坦福哲学百科"
+    },
+    {
+      "id": "being",
+      "author": "sartre",
+      "title": "存在与虚无",
+      "date": "1943年",
+      "level": "深读",
+      "intro": "从意识、自欺和他人的目光出发，走到行动与自由。萨特不断请读者在日常场景里辨认复杂的概念。",
+      "first": "可从第一部第二章的自欺或第四部第一章关于处境的段落进入。",
+      "ask": "怎样分辨一个真实障碍和我赋予这个障碍的意义？",
+      "url": "https://plato.stanford.edu/entries/sartre/",
+      "source": "作者导读 · 斯坦福哲学百科"
+    },
+    {
+      "id": "humanism",
+      "author": "sartre",
+      "title": "存在主义是一种人道主义",
+      "date": "1946年出版",
+      "level": "起步",
+      "intro": "由公开演讲整理而成，借学生抉择的故事解释人的行动怎样赋予价值具体的分量。",
+      "first": "找出学生在留下和离开之间的选择，比较两种原则究竟能替他决定什么。",
+      "ask": "诉诸一条普遍原则时，是谁决定它在眼前情境中适用？",
+      "url": "https://yalebooks.yale.edu/book/9780300115468/existentialism-is-a-humanism/",
+      "source": "英文版书目 · 耶鲁大学出版社"
+    },
+    {
+      "id": "second-sex",
+      "author": "beauvoir",
+      "title": "第二性",
+      "date": "1949年",
+      "level": "进阶",
+      "intro": "从把一方立作普遍主体、把另一方归作他者的不对称入手，考察成长、工作与生活中女性处境的形成。",
+      "first": "先读导言，再读第二卷开头关于成长的讨论。",
+      "ask": "被允许尝试的事不同，会怎样改变看似自然的能力差异？",
+      "url": "https://plato.stanford.edu/entries/beauvoir/",
+      "source": "作者导读 · 斯坦福哲学百科"
+    },
+    {
+      "id": "ambiguity",
+      "author": "beauvoir",
+      "title": "模糊性的道德",
+      "date": "1947年",
+      "level": "进阶",
+      "intro": "以人的处境既受限制又向未来开放为出发点，讨论压迫和相互自由。",
+      "first": "读第二部分“个人自由与他人”，追问我的计划如何依赖他人的行动空间。",
+      "ask": "一个人能一面宣布珍视自由，一面系统地消除他人的选择吗？",
+      "url": "https://www.marxists.org/reference/subject/ethics/de-beauvoir/ambiguity/",
+      "source": "英文译本 · Marxists Internet Archive"
+    },
+    {
+      "id": "condition",
+      "author": "arendt",
+      "title": "人的境况",
+      "date": "1958年",
+      "level": "进阶",
+      "intro": "区分劳动、工作与行动，特别关注行动只能在人与人之间展开这一点。",
+      "first": "第五章先读第24节有关言说与行动的段落，再读关于承诺的第34节。",
+      "ask": "如果所有人都可以互相替换，公共行动会失去哪一层意义？",
+      "url": "https://press.uchicago.edu/ucp/books/book/chicago/H/bo29137972.html",
+      "source": "原版书目 · 芝加哥大学出版社"
+    },
+    {
+      "id": "eichmann",
+      "author": "arendt",
+      "title": "艾希曼在耶路撒冷",
+      "date": "1963年",
+      "level": "进阶",
+      "intro": "以审判报道追踪一位具体被告怎样说明自己的工作与责任。套语、服从以及判断的匮乏构成阅读线索。",
+      "first": "读第8章对服从与义务的讨论，留意被告怎样借用了道德语言。",
+      "ask": "引用职责能说明事情如何发生，能否同时证明行为正当？",
+      "url": "https://www.penguinrandomhouse.com/books/320983/eichmann-in-jerusalem-by-hannah-arendt/",
+      "source": "英文版书目 · Penguin"
+    },
+    {
+      "id": "investigations",
+      "author": "wittgenstein",
+      "title": "哲学研究",
+      "date": "1953年遗著",
+      "level": "进阶",
+      "intro": "短编号段落不断提出读者可能作出的回答，再以反例或新场景推动讨论。按段落群阅读尤其合适。",
+      "first": "先读第43、65至71节的用法与游戏，再读第198至202节的遵守规则。",
+      "ask": "如果一种解释总需要下一条解释，是什么使我们真正会遵守一个规则？",
+      "url": "https://plato.stanford.edu/entries/wittgenstein/",
+      "source": "作者与作品导读 · 斯坦福哲学百科"
+    },
+    {
+      "id": "sisyphus",
+      "author": "camus",
+      "title": "西西弗神话",
+      "date": "1942年",
+      "level": "起步",
+      "intro": "哲学随笔从日常突然变得陌生的瞬间落笔，以重复推石的神话收束。西西弗下山的片刻尤其重要。",
+      "first": "先读末篇西西弗从山顶返回的场景，再读“荒诞之墙”。",
+      "ask": "任务还会重来时，清醒的意识为什么仍然有所作为？",
+      "url": "https://plato.stanford.edu/entries/camus/#SuiAbsHapMytSis",
+      "source": "作品导读 · 斯坦福哲学百科"
+    },
+    {
+      "id": "rebel",
+      "author": "camus",
+      "title": "反抗者",
+      "date": "1951年",
+      "level": "进阶",
+      "intro": "从个人说出拒绝的时刻，走到反抗中的共同价值和限度。把开头与末尾对读，可见同一条界限怎样约束双方。",
+      "first": "第一部分注意拒绝包含的肯定，再看第五部分关于尺度的段落。",
+      "ask": "起初为人的尊严而反抗的人，可以用未来目标准许任意手段吗？",
+      "url": "https://www.gallimard.fr/catalogue/l-homme-revolte/9782070323029",
+      "source": "法文原版书目 · 伽利玛"
+    },
+    {
+      "id": "discipline",
+      "author": "foucault",
+      "title": "规训与惩罚",
+      "date": "1975年",
+      "level": "起步",
+      "intro": "从公开刑罚走到规训制度的历史，不同行业里的时间表、空间分区和档案提供了可以对照的材料。",
+      "first": "读第三部分第2章关于检查的段落，接读第3章关于全景敞视。",
+      "ask": "当一个人无从知道有没有人看，为什么还会改变自己的行为？",
+      "url": "https://www.gallimard.fr/catalogue/surveiller-et-punir/9782070729685",
+      "source": "法文原版书目 · 伽利玛"
+    }
+  ],
+  "views": [
+    {
+      "id": "shu",
+      "author": "confucius",
+      "title": "推己及人",
+      "claim": "知道自己想要怎样被对待，可以给关心别人提供一个起点。",
+      "reason": "孔子把“己欲立”与使别人也能立住相连。体察自身的需要，继而寻找对方能实现目标的条件，构成了由近及远的推想。",
+      "limit": "自己的感受只能提供线索，还要察看对方的具体需要。",
+      "book": "analects",
+      "passage": "《雍也》6.30、《颜渊》12.2"
+    },
+    {
+      "id": "li",
+      "author": "confucius",
+      "title": "仁与礼的实践",
+      "claim": "一种礼节的意义，要从履行它的人怎样对待别人来理解。",
+      "reason": "孔子设问，如果一个人缺乏仁，他能拿礼和乐怎么办？这使行礼的姿态与交往中的敬意成为可以分别检查的两件事。",
+      "limit": "礼的形式也有塑造习惯的作用，内在诚意不能自动给出一切得体的做法。",
+      "book": "analects",
+      "passage": "《八佾》3.3、《颜渊》12.1"
+    },
+    {
+      "id": "inclusive",
+      "author": "mozi",
+      "title": "兼爱与相互得利",
+      "claim": "评判一项安排时，不应把别人的损失排除在考虑之外。",
+      "reason": "墨子将只顾自己一家的原则推广到每一家。人人都可以靠损害邻家获益时，原本想维护的各家也都会变得不安全。",
+      "limit": "把所有人算进去之后，仍须决定在资源有限时优先照顾哪项需要。",
+      "book": "mozi-book",
+      "passage": "《兼爱中》"
+    },
+    {
+      "id": "consistent",
+      "author": "mozi",
+      "title": "非攻的一致标准",
+      "claim": "相同性质的伤害扩大规模，需要更充分的辩护。",
+      "reason": "盗人桃李被视为非义。若侵夺一国会造成更多同类损失，赞美侵夺的人便欠一个解释，说明什么相关差别改变了评价。",
+      "limit": "守卫受侵害者会引入新的理由，须单独判断类比是否成立。",
+      "book": "mozi-book",
+      "passage": "《非攻上》"
+    },
+    {
+      "id": "scrutiny",
+      "author": "plato",
+      "title": "反诘与自知",
+      "claim": "多数人的认可还不能说明一项主张已经通过理性的检验。",
+      "reason": "苏格拉底请人给出理由，再看这些理由能否和对方承认的其他判断并立。声望本身不能解决两项信念间的矛盾。",
+      "limit": "发现矛盾可以指出要修改信念，却未必告诉人具体应改哪一条。",
+      "book": "apology",
+      "passage": "20c–23b"
+    },
+    {
+      "id": "cave",
+      "author": "plato",
+      "title": "洞穴与教育",
+      "claim": "教育还涉及改变人判断事物的方向。",
+      "reason": "走出洞穴的人最初难以适应光线。熟练辨认影像和看清影像从何而来，依赖不同的观察与练习。",
+      "limit": "洞穴是一个比喻，现实中的教育者仍要说明其判断根据。",
+      "book": "republic",
+      "passage": "第七卷，514a–521b"
+    },
+    {
+      "id": "flourishing",
+      "author": "aristotle",
+      "title": "幸福作为活动",
+      "claim": "评价人生的幸福，要看人在相当长时间中怎样发挥能力、怎样行动。",
+      "reason": "一次胜利或一阵愉快都不足以代表一生。亚里士多德以合乎德性的活动为线索，也承认外在境遇能影响行动的机会。",
+      "limit": "他说的幸福还包含对生活方式的实质判断，不只是时间更长的满足感。",
+      "book": "nicomachean",
+      "passage": "第一卷第7–10章"
+    },
+    {
+      "id": "habituation",
+      "author": "aristotle",
+      "title": "习惯与德性",
+      "claim": "反复做出某类行动，能够逐渐形成一种稳定品格。",
+      "reason": "像演奏乐器一样，人通过做而学习。恰当的行动要有选择和判断，这使得重复一个动作和习得德性之间还有距离。",
+      "limit": "恶习也能在重复中形成，需要检查练习指向的目的。",
+      "book": "nicomachean",
+      "passage": "第二卷第1、4章"
+    },
+    {
+      "id": "sprouts",
+      "author": "mencius",
+      "title": "恻隐与四端",
+      "claim": "人在学习一整套规范之前，已经会对他人的危难有所不忍。",
+      "reason": "忽见孩子将落井，旁观者来不及先筹划名声与利益。孟子以这份恻隐为仁之端，再谈人怎样扩充它。",
+      "limit": "有萌芽并不保证做出善行，判断、环境和长期培养均会影响结果。",
+      "book": "mencius-book",
+      "passage": "《公孙丑上》2A6"
+    },
+    {
+      "id": "extension",
+      "author": "mencius",
+      "title": "由近及远的推恩",
+      "claim": "人可以从已经关切的亲近者出发，把照顾推及原先容易忽略的人。",
+      "reason": "齐宣王不忍眼前的牛受苦，却没有把同样的注意移到百姓身上。孟子使他回看自己已有的反应，寻找施政可以推进的一步。",
+      "limit": "理解关怀从哪里发生，还不能自动解决制度怎样分配资源的问题。",
+      "book": "mencius-book",
+      "passage": "《梁惠王上》1A7、《尽心上》7A45"
+    },
+    {
+      "id": "standpoint",
+      "author": "zhuangzi",
+      "title": "是非与观察位置",
+      "claim": "一个判断显得理所当然，可能和作判断的人站在什么位置有关。",
+      "reason": "《齐物论》让彼与此的名称随位置转换，引人注意双方各执一端时共享却未察觉的前提。",
+      "limit": "辨认视角有别，不等于已经证明任意两个判断同样可靠。",
+      "book": "zhuangzi-book",
+      "passage": "内篇《齐物论》"
+    },
+    {
+      "id": "skill",
+      "author": "zhuangzi",
+      "title": "技艺中的因应",
+      "claim": "成熟的技艺包含对局部差异的感知，背熟规则只能完成其中一部分。",
+      "reason": "庖丁在关节处留心结构，在困难处放慢动作。故事把长期练习同遇到陌生情形时的审慎结合起来。",
+      "limit": "这是一则关于养生的寓言，将它移用于其他专业需要说明相似之处。",
+      "book": "zhuangzi-book",
+      "passage": "内篇《养生主》"
+    },
+    {
+      "id": "artifice",
+      "author": "xunzi",
+      "title": "性与人为的工夫",
+      "claim": "合乎礼义的品格要经学习、思虑和积习来形成。",
+      "reason": "饥而求食和把食物让给别人，在荀子那里需要不同的解释。人有能力了解和实践礼义，这份资质还要经过培养才成为辞让的习惯。",
+      "limit": "“伪”指人为的作为。荀子承认普通人都有成德的可能。",
+      "book": "xunzi-book",
+      "passage": "《性恶》开篇及“涂之人可以为禹”段"
+    },
+    {
+      "id": "practice",
+      "author": "xunzi",
+      "title": "积累与借助条件",
+      "claim": "反复实践和善用外在条件，能把人的能力带到原来达不到的地方。",
+      "reason": "《劝学》把登高、顺风、借舟与积跬步的例子放在一起。成效既和练习有关，也和使用的工具、师友与条件有关。",
+      "limit": "仅把练习次数加多，还需交代学习的方向和判断好坏的标准。",
+      "book": "xunzi-book",
+      "passage": "《劝学》"
+    },
+    {
+      "id": "pleasure",
+      "author": "epicurus",
+      "title": "快乐的取舍",
+      "claim": "一种快乐值得珍惜，也可能因之后的代价而不值得选择。",
+      "reason": "解除饥渴可以带来充足的满足。额外的丰盛若让人从此畏惧匮乏，眼前的快感和整项选择就会得到不同评价。",
+      "limit": "安宁也取决于处境与友谊，不能单靠比较一瞬的感受来衡量。",
+      "book": "letter",
+      "passage": "127–132节"
+    },
+    {
+      "id": "death",
+      "author": "epicurus",
+      "title": "死亡与感受者",
+      "claim": "若一种事物令我痛苦，须先说明在何时有一个我能够感受这份痛苦。",
+      "reason": "伊壁鸠鲁把生者与死亡相互错开的时刻并列，以此质疑对死后承受痛苦的想象。",
+      "limit": "失去原可拥有的未来是否算损失，是另外一个有待回答的问题。",
+      "book": "letter",
+      "passage": "124–126节"
+    },
+    {
+      "id": "dependent",
+      "author": "nagarjuna",
+      "title": "缘起与空",
+      "claim": "事物依赖条件而成立，正说明它没有脱离条件的自性。",
+      "reason": "若事物本性完全固定，生起、变化和消失就难以理解。龙树以缘起解释日常作用何以可能，也提醒人不要把空再实体化。",
+      "limit": "这里讨论自性的成立条件，把空理解成什么都不存在会错过整段回应。",
+      "book": "middle",
+      "passage": "第二十四品第18–19颂"
+    },
+    {
+      "id": "two-truths",
+      "author": "nagarjuna",
+      "title": "二谛与言说",
+      "claim": "阐明究竟义需要借助日常语言和约定，这些约定仍能指导实践。",
+      "reason": "龙树指出，说法依赖世俗谛，不依世俗便难以表达究竟。不同层次怎样相连，成了读者不能略过的问题。",
+      "limit": "用两个层次区分言说，并不意味着每一句日常意见都同样成立。",
+      "book": "middle",
+      "passage": "第二十四品第8–10颂"
+    },
+    {
+      "id": "wax",
+      "author": "descartes",
+      "title": "蜡块与知性判断",
+      "claim": "仅凭当下的一组感觉性质，还不能交代为什么判断某物在改变中保持同一。",
+      "reason": "蜂蜡受热会失去旧有的颜色、硬度和气味，人却仍认定它是那块蜡。笛卡尔把辨认的关键放在心灵对可变化物的把握。",
+      "limit": "这段论证说明经验对象的辨认需要判断，并未逐一否定感觉在生活中的用处。",
+      "book": "meditations",
+      "passage": "第二沉思，蜂蜡段"
+    },
+    {
+      "id": "cogito",
+      "author": "descartes",
+      "title": "怀疑中的确定性",
+      "claim": "即使我在怀疑绝大多数信念，正在思考这一点仍给我存在的确定性。",
+      "reason": "设想一个欺骗者能使所有表象失实。要被欺骗，仍须有正在经历这一活动的我，于是怀疑自身成为重新起步的根据。",
+      "limit": "确立当下思者的存在，还没有证明它的全部性质或外部世界的存在。",
+      "book": "meditations",
+      "passage": "第一、第二沉思"
+    },
+    {
+      "id": "necessity",
+      "author": "spinoza",
+      "title": "自由与必然",
+      "claim": "一次意愿有原因，了解这些原因仍能增加人主动行动的能力。",
+      "reason": "人意识到自己想要什么，却未必知道愿望怎样形成。改变理解、习惯或处境也在参与下一次行动的成因。",
+      "limit": "自然的必然性包含人的行动，不能简化成仅凭外部环境就能预言个人的每个决定。",
+      "book": "ethics",
+      "passage": "第一部定义7、命题29及附录，第二部命题48"
+    },
+    {
+      "id": "judgment",
+      "author": "spinoza",
+      "title": "判断的自由",
+      "claim": "遵守共同法律和保有批评法律的判断能力，可以在同一人身上并存。",
+      "reason": "斯宾诺莎区别讲明修法理由与自行废弃法律。允许前者能使治理者有机会听到真实的异议。",
+      "limit": "他仍承认某些言语具有行动效力，发言的场合和后果需要判断。",
+      "book": "treatise",
+      "passage": "第20章"
+    },
+    {
+      "id": "impressions",
+      "author": "hume",
+      "title": "印象与观念",
+      "claim": "要弄清一个观念的内容，可以追问它来自什么经验印象。",
+      "reason": "休谟比较鲜明的直接经验和对它的回忆。把所谓观念还原到印象，是他检验某些哲学争论是否真正有内容的办法。",
+      "limit": "休谟自己提到缺失色阶的例外，此原则也未独自说明逻辑或数学判断的地位。",
+      "book": "enquiry",
+      "passage": "第2节"
+    },
+    {
+      "id": "induction",
+      "author": "hume",
+      "title": "归纳与习惯",
+      "claim": "过去反复相随的事件，可以形成预期，却不能演绎地保证下一次也会如此。",
+      "reason": "用以往归纳成功为归纳辩护，又一次借用了未来类似过去的前提。休谟转向习惯来解释人为什么仍然相信。",
+      "limit": "指出论证有循环，并不要求在日常行动中放弃一切预期。",
+      "book": "enquiry",
+      "passage": "第4–5节"
+    },
+    {
+      "id": "sympathy",
+      "author": "hume",
+      "title": "效用与赞许",
+      "claim": "判断一种品质时，旁人也会关心它是否有益于共同生活。",
+      "reason": "休谟考察我们对正义或仁慈的赞许。即便得益者不是自己，人类的共同情感也使这些益处成为评价的理由。",
+      "limit": "这里解释赞许的来历，把它进一步变成唯一的道德决策公式，还需另一重论证。",
+      "book": "morals",
+      "passage": "第5节"
+    },
+    {
+      "id": "duty",
+      "author": "kant",
+      "title": "义务与可普遍化",
+      "claim": "好结果无法单独使行为正当，还要考察行动的准则能否被普遍地承认。",
+      "reason": "以还款承诺骗取借款，有赖别人仍相信承诺。若破坏承诺的准则成为普遍规则，行动用于达到目的的制度便失去效力。",
+      "limit": "要先准确写出在何种情况下、为了什么而行动，普遍化检验才有明确对象。",
+      "book": "groundwork",
+      "passage": "第二章，学院版4:421–423"
+    },
+    {
+      "id": "conditions",
+      "author": "kant",
+      "title": "经验的条件",
+      "claim": "经验给出材料，但把知觉理解为一个依规则发生的客观事件还需要别的条件。",
+      "reason": "人可以任意变更观察房屋的顺序，却无法把顺流而下的船在同一事件中的先后倒置。康德用它说明客观次序何以需要规则。",
+      "limit": "先验论证说明经验能被理解的条件，具体是什么使某条船移动仍要查证。",
+      "book": "critique",
+      "passage": "导言B1，“经验的第二类比”A189/B232起"
+    },
+    {
+      "id": "utility",
+      "author": "mill",
+      "title": "所有相关者的幸福",
+      "claim": "判断行为应认真权衡它对所有受影响者幸福的后果。",
+      "reason": "自己的得失需要与别人的得失一同考虑。安全、信赖、感受的品质和影响的持续时间也会改变比较结果。",
+      "limit": "短暂让多数人高兴，离证明任意手段都正当仍很远。",
+      "book": "utilitarianism",
+      "passage": "第2章、第5章"
+    },
+    {
+      "id": "harm",
+      "author": "mill",
+      "title": "伤害原则",
+      "claim": "对能自主判断的成年人实施强制，要提出防止伤害他人的理由。",
+      "reason": "危桥的行人若不知道风险，临时拦下可恢复其知情选择的条件；若已知情且只关乎自身，劝说与强制便要区别对待。",
+      "limit": "共同义务、信息缺失或危及旁人都会改变判断，原文对适用人群也有时代局限。",
+      "book": "liberty",
+      "passage": "第1、4、5章"
+    },
+    {
+      "id": "dissent",
+      "author": "mill",
+      "title": "异议与可错性",
+      "claim": "多数人赞同一个意见，仍应当允许人用理由去质疑它。",
+      "reason": "错的意见可能抓住部分真理，真的意见也可能因无人追问而沦为背诵。开放讨论能使持见者理解信念的根据。",
+      "limit": "发言的具体场合和引起的行动有时也要纳入考虑。",
+      "book": "liberty",
+      "passage": "第2章及第3章开头"
+    },
+    {
+      "id": "alienation",
+      "author": "marx",
+      "title": "劳动的异化",
+      "claim": "劳动者失去对自己活动与成果的支配时，劳动可以成为外在的束缚。",
+      "reason": "马克思把制成品的去向同工作过程的安排并看。仅问个人是否喜欢某项任务，还会漏掉谁控制劳动条件与成果的问题。",
+      "limit": "辛苦和疏离并非总同时发生，判断时需要说明具体的社会关系。",
+      "book": "manuscripts",
+      "passage": "第一手稿，“异化劳动”"
+    },
+    {
+      "id": "commodity",
+      "author": "marx",
+      "title": "商品拜物教",
+      "claim": "一种由人形成的社会关系，可能呈现为物与物之间理所当然的关系。",
+      "reason": "市场把不同劳动的产品当作可交换的商品。生产者之间的联系便以价格与物品的样子出现，使人容易忽略形成价值的社会实践。",
+      "limit": "普通人喜欢一件物品本身，并不足以说明这里讨论的拜物教。",
+      "book": "capital",
+      "passage": "第一章第四节"
+    },
+    {
+      "id": "genealogy",
+      "author": "nietzsche",
+      "title": "对价值的历史追问",
+      "claim": "评价善恶的尺度也有形成过程，能够成为需要追问的对象。",
+      "reason": "尼采让读者比较以自身生活命名为好与从敌对对象开始定义恶的不同道路。这些道路影响词语后来能承担的意义。",
+      "limit": "指出来历不会自动证明一项价值正确或错误，还要检查今天支持它的理由。",
+      "book": "genealogy",
+      "passage": "序言第6节，第一篇第2、7、10节"
+    },
+    {
+      "id": "ressentiment",
+      "author": "nietzsche",
+      "title": "怨恨与价值反转",
+      "claim": "难以用行动回应的敌对感，有时会通过重新评价对手的品质获得表达。",
+      "reason": "在尼采的叙述里，一个群体可以先把对立者命名为恶，再用相反的品质理解自己的善。感情在这里参与形成了尺度。",
+      "limit": "这属于特定的谱系假说，不能据此把一切批评或弱势者的诉求概括为怨恨。",
+      "book": "genealogy",
+      "passage": "第一篇第10–11节"
+    },
+    {
+      "id": "repression",
+      "author": "freud",
+      "title": "无意识与压抑",
+      "claim": "一个人能够诚恳地说出理由，却未必意识到影响自己行动的全部动机。",
+      "reason": "弗洛伊德从反复遇到的阻抗推测，一些想法在进入意识时会遭遇冲突，其影响却可能借另一种表现持续。",
+      "limit": "这是需要由具体材料支持的解释假设，单凭一段文字无法据此断定某个人的隐藏动机。",
+      "book": "lectures",
+      "passage": "第19讲“阻抗与压抑”"
+    },
+    {
+      "id": "dreamwork",
+      "author": "freud",
+      "title": "梦的凝缩与移置",
+      "claim": "一幅梦中图景可以汇聚多条联想，显眼的部分也未必就是情感的重心。",
+      "reason": "凝缩把不同线索放在一个要素上，移置则改变各要素的心理分量。这说明直接给意象套固定字典会漏掉许多线索。",
+      "limit": "理论强调梦者自己的联想；解释仍可能有替代方案。",
+      "book": "dreams",
+      "passage": "第六章A、B两节"
+    },
+    {
+      "id": "desire",
+      "author": "lacan",
+      "title": "欲望与他者",
+      "claim": "表达欲望时，人已经在使用来自他人的语言，并向他人要求回应。",
+      "reason": "当需要被说出来，话语常同时请求关注或承认。就算具体物品已经交付，这部分要求也可能继续存在。",
+      "limit": "“他者”也指使表达成为可能的符号秩序，不能简单换成某位旁观者的意见。",
+      "book": "ecrits",
+      "passage": "《阳具的意义》，关于需要、要求和欲望"
+    },
+    {
+      "id": "mirror",
+      "author": "lacan",
+      "title": "镜像与认同",
+      "claim": "自我认同有时先借助外部的完整形象形成。",
+      "reason": "镜中统一的身体形象与尚不协调的动作之间存在距离。主体把这个外在形象认作我，由此获得统一的把握，也留下误认的可能。",
+      "limit": "镜像阶段在这里是结构性论述，把一次照镜子当作个体人格的充分证据并不成立。",
+      "book": "ecrits",
+      "passage": "《镜像阶段作为“我”的功能的形成者》"
+    },
+    {
+      "id": "situation",
+      "author": "sartre",
+      "title": "处境中的自由",
+      "claim": "社会条件和既成事实限制人能做的事，人仍需决定怎样理解和回应它们。",
+      "reason": "一块岩石对旅人是障碍，对登山者却提供了攀登机会。事情本身的属性与行动者正在追求的目的，共同影响它作为阻碍的意义。",
+      "limit": "在限制中有回应的可能，不等于每个人都有相等的资源或随时可以脱困。",
+      "book": "being",
+      "passage": "第四部第一章，“自由与事实性”"
+    },
+    {
+      "id": "commitment",
+      "author": "sartre",
+      "title": "选择与承诺",
+      "claim": "没有预先写好的人生目的，人仍能通过抉择与持续行动赋予生活方向。",
+      "reason": "萨特讲学生在两种责任间抉择的故事。原则不能替他完成最后的决定，而他的行动使其中一种价值真正取得分量。",
+      "limit": "承诺需要面对后果及他人的自由，不能把随口宣布等同于已经实现的价值。",
+      "book": "humanism",
+      "passage": "演讲中讨论学生抉择的段落"
+    },
+    {
+      "id": "becoming",
+      "author": "beauvoir",
+      "title": "性别角色的形成",
+      "claim": "教育、制度与他人的期待会塑造性别角色以及人能实践的可能性。",
+      "reason": "波伏瓦跟随女孩成长中的行动范围、评价和经济条件，说明某些后来显得自然的差异怎样逐层形成。",
+      "limit": "身体及物质条件仍在处境之内，社会形成也不等于个人可以独自取消约束。",
+      "book": "second-sex",
+      "passage": "导言，第二卷第一部“形成”"
+    },
+    {
+      "id": "reciprocity",
+      "author": "beauvoir",
+      "title": "自由的共同条件",
+      "claim": "想让自己的自由在世界中持续展开，就须考虑他人是否也有实践计划的空间。",
+      "reason": "行动会打开或关闭别人的未来。把他人固定成供自己使用的东西，也会破坏一个由自由行动者共同维系的世界。",
+      "limit": "两种自由发生冲突时，仍须检查具体压迫、资源和行动后果。",
+      "book": "ambiguity",
+      "passage": "第二部分“个人自由与他人”"
+    },
+    {
+      "id": "plurality",
+      "author": "arendt",
+      "title": "公共行动与多元性",
+      "claim": "公共生活需要人们从不同的位置发言和行动。",
+      "reason": "如果只有一种视角可以出现，行动者就难以向彼此揭示是谁，也失去共同讨论同一世界的机会。差异与平等参与因而同时重要。",
+      "limit": "承认多元不意味着否定事实或放弃共同维持规则的责任。",
+      "book": "condition",
+      "passage": "第五章第24节"
+    },
+    {
+      "id": "responsibility",
+      "author": "arendt",
+      "title": "服从与判断",
+      "claim": "履行命令仍须接受道德判断，把责任交给职位不能单独使行为正当。",
+      "reason": "阿伦特注意到被告反复借忠于职务的套语解释行动。复述规程说明不了他是否曾从受害者的位置思考过自己的作为。",
+      "limit": "这是有具体历史对象的分析，判断普通制度中的参与者仍需要事实与责任划分。",
+      "book": "eichmann",
+      "passage": "第8章及尾声"
+    },
+    {
+      "id": "family",
+      "author": "wittgenstein",
+      "title": "家族相似",
+      "claim": "同一个词可以用于若干相互相似的活动，却未必有一个共有的严格本质。",
+      "reason": "审视棋类、球类、独自玩的游戏，竞赛、规则、娱乐等特点交错出现。重叠的相似使使用成为可能。",
+      "limit": "明确规定了定义的数学或制度概念，还需要按具体实践分别考察。",
+      "book": "investigations",
+      "passage": "第65–71节"
+    },
+    {
+      "id": "rule",
+      "author": "wittgenstein",
+      "title": "遵守规则是一种实践",
+      "claim": "理解一个规则还包括在具体场合知道怎样照着做，背诵表述并不足够。",
+      "reason": "单给一个解释，还可能出现不同的下一步。学习中的示范、练习与纠正，帮助人形成共同的判断标准。",
+      "limit": "实践中的一致不表示多数票能任意决定每一个答案。",
+      "book": "investigations",
+      "passage": "第198–202节"
+    },
+    {
+      "id": "absurd",
+      "author": "camus",
+      "title": "荒诞与清醒行动",
+      "claim": "没有终极意义的保证，仍可以清醒地对待眼前的生活与行动。",
+      "reason": "推上山的石头再次滚落。下山的间隙让西西弗有机会看清自己的处境，循环因此仍留有他能经历和把握的东西。",
+      "limit": "加缪保留人的追问与世界沉默之间的张力，也没有替身处困境的人宣布其痛苦有益。",
+      "book": "sisyphus",
+      "passage": "“荒诞之墙”及末篇“西西弗神话”"
+    },
+    {
+      "id": "limits",
+      "author": "camus",
+      "title": "反抗的界限",
+      "claim": "为保护共同价值而行动的人，也须承认这种价值对自己手段的约束。",
+      "reason": "一次有理由的拒绝包含某种“到此为止”。若为了未来目标抹除现实中他人的界限，行动者便动摇了最初反抗的理由。",
+      "limit": "有了限度仍留下棘手的具体选择，要说明谁承受损害及有何可行办法。",
+      "book": "rebel",
+      "passage": "第一部分与第五部分“正午的思想”"
+    },
+    {
+      "id": "exam",
+      "author": "foucault",
+      "title": "检查与常模",
+      "claim": "考试和记录也会通过排名、分类与后续安排塑造被考察的人。",
+      "reason": "当一份分数被保存，它使跨人、跨时间的比较成为可能。何为常态、谁能获得机会，便可能进入同一套记录程序。",
+      "limit": "能否说一项具体测验不公，要看其使用方式、制度安排与实际后果。",
+      "book": "discipline",
+      "passage": "第三部分第2章，关于检查"
+    },
+    {
+      "id": "watch",
+      "author": "foucault",
+      "title": "可见性与自我约束",
+      "claim": "人若觉得随时可能被观察，即使眼前没有人监督，也可能调整自己的行为。",
+      "reason": "全景敞视把“自己随时可见”和“无法确认谁在看”组合起来，使观察者短暂缺席时的行为仍可能受到影响。",
+      "limit": "这是考察一种机制的模型，要用实际证据判断某种监控在何处奏效，以及人怎样回应。",
+      "book": "discipline",
+      "passage": "第三部分第3章“全景敞视主义”"
+    }
+  ]
+}
