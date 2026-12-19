@@ -1,3 +1,5 @@
+import { buildRelatedIndex, relatedViews } from './related.js';
+
 // Topic retrieval and stance evidence are deliberately separate. A subject word
 // such as “人性” may suggest a debate without stating a position in it.
 export function fold(value) {
@@ -9,6 +11,7 @@ function normalize(value) {
     .replace(/无意识/gu, '潜意识')
     .replace(/不得不|不能不/gu, '必须')
     .replace(/并非没有|不是没有/gu, '有')
+    .replace(/只不过是|不外乎|无非就是|不过是|说到底就是|纯粹是/gu, '只是')
     .replace(/不但|不仅仅|不仅|不光/gu, '不只')
     .replace(/绝非|并非|并不是|并不|并无/gu, '不')
     .replace(/没法|无法/gu, '不能')
@@ -47,6 +50,8 @@ export function makeIndex(catalog, debates) {
   const postings = new Map();
   const rows = [];
   const relations = new Map();
+  const triggers = new Map();
+  const vocabulary = new Map();
   const titles = new Map();
   const wholeClaims = new Map();
   function add(text, type, item, side = null) {
@@ -70,14 +75,35 @@ export function makeIndex(catalog, debates) {
     }
   }
   for (const topic of debates) {
+    const clues = new Set(topic.terms);
     relations.set(
       topic.id,
       topic.positions.map((position) =>
         (position.patterns ?? []).map((groups) => {
-          const parts = groups.map((group) => '(?:' + group.split('|').map(normalize).join('|') + ')');
-          return new RegExp(parts.join('[^¬]{0,15}?'), 'u');
+          const choices = groups.map((group) => group.split('|'));
+          for (const word of choices.flat()) if (word.length >= 2) clues.add(word);
+          const normalized = choices.map((group) => group.map(normalize));
+          // The vocabulary of a relation may be absent from the authored claims.
+          // Index one required group so those paraphrases can trigger it too.
+          const keys = normalized.find((group) =>
+            group.every((term) => term.replaceAll('¬', '').length >= 2),
+          );
+          for (const term of keys ?? []) {
+            const key = term.replaceAll('¬', '').slice(0, 2);
+            if (!triggers.has(key)) triggers.set(key, new Set());
+            triggers.get(key).add(topic);
+          }
+          const parts = normalized.map((group) => '(?:' + group.join('|') + ')');
+          return {
+            pattern: new RegExp(parts.join('[^¬]{0,15}?'), 'u'),
+            groups: normalized,
+          };
         }),
       ),
+    );
+    vocabulary.set(
+      topic.id,
+      [...clues].sort((a, b) => b.length - a.length),
     );
     for (const [side, pos] of topic.positions.entries()) {
       for (const phrase of [pos.claim, ...pos.phrases]) add(phrase, 'stance', topic, side);
@@ -104,7 +130,16 @@ export function makeIndex(catalog, debates) {
   );
   const weight = (g) => weights.get(g) ?? 6;
   for (const row of rows) row.weight = [...row.grams].reduce((n, gram) => n + weight(gram), 0);
-  return { postings, weight, relations, titles, wholeClaims };
+  return {
+    postings,
+    weight,
+    relations,
+    triggers,
+    vocabulary,
+    titles,
+    wholeClaims,
+    related: buildRelatedIndex(catalog.views),
+  };
 }
 
 const titleKey = (value) => fold(value).replace(/[^\p{L}\p{N}]/gu, '');
@@ -135,10 +170,12 @@ function namedEntries(value, titles) {
 }
 
 const rejectPrefix =
-  /^(?:对此[，, ]*)?(?:(?:我|我们)(?:不赞成|不同意|不赞同|不认同|不认为|不相信|反对|否认)|(?:我|我们)?(?:并不|并非|绝不)(?:认同|同意|赞同|认为|相信)|不能说)\s*[：:“「『"]*/u;
+  /^(?:对此[，, ]*)?(?:(?:我|我们)(?:不赞成|不同意|不赞同|不认同|不认可|不认为|不觉得|不相信|反对|否认)|(?:我|我们)?(?:并不|并非|绝不)(?:认同|认可|同意|赞同|赞成|认为|觉得|相信)|不能说)\s*[：:“「『"]*/u;
 const rejectSuffix =
-  /[，,\s]*(?:(?:但|但我|但是|可是|然而|不过)[，,\s]*)?(?:我|我们)?(?:并不|不)(?:赞成|同意|赞同|认同)(?:这一?种?说法|这一?看法|这个观点|这种观点)?[。！!]?$/u;
-const reportPrefix = /^(?:有人(?:说|认为|主张)|书里(?:说|写道)|文章(?:说|提到)|据说)[：:“「『",，\s]*/u;
+  /[，,\s]*(?:(?:但|但我|但是|可是|然而|不过)[，,\s]*)?(?:我|我们)?(?:并不|不)(?:赞成|同意|赞同|认同|认可|这么认为|这样认为|这么想)(?:这一?种?说法|这一?看法|这个观点|这种观点)?[。！!]?$/u;
+const reportedOpinion =
+  /(?:有的?人|一些人|有些人|不少人|他们|有人却|他|她)(?:说|认为|主张|觉得|相信|以为)|书里(?:说|写道)|文章(?:说|提到)|据说/u;
+const reportPrefix = new RegExp('^(?:' + reportedOpinion.source + ')[：:“「『",，\\s]*', 'u');
 
 function describe(text) {
   let value = text.trim();
@@ -156,11 +193,12 @@ function describe(text) {
     value = value.replace(reportPrefix, '');
     reported = true;
   }
+  if (reportedOpinion.test(value)) reported = true;
   value = value.replace(/^(?:我|我们)(?:认为|觉得|相信|主张|同意|赞成|赞同|认同)\s*/u, '');
   const question =
     /[?？]|(?:吗|呢)[。！!”」]?$/u.test(value) ||
     /^(?:请问|为何|为什么|如何|怎样|什么是|能否|是否)/u.test(value) ||
-    /是不是|该不该|会不会|能不能|究竟[^，。]{0,12}(?:还是|有多)/u.test(value);
+    /是不是|该不该|会不会|(?<![功本性技才可])能不能|究竟[^，。]{0,12}(?:还是|有多)/u.test(value);
   return { text, value, reverse, reported, question };
 }
 
@@ -171,7 +209,7 @@ export function splitPassage(passage) {
     const parts = tail
       ? [sentence]
       : sentence.split(
-          /(?:[，,]\s*|(?<=。))(?=(?:但是|不过|然而|可是|但我|而我|但仅|但只|但人|但知识|但环境|但这))/u,
+          /[，,]\s*(?=(?:但是|不过|然而|可是|但我|而我|但仅|但只|但人|但知识|但环境|但这|另一方面|而在我看来|与此相反|(?:另一些人|有人|我|我们|他|她)(?:却|则|也)?(?:不|并不)?(?:认为|觉得|主张|相信|同意|赞成)))|(?<!\d)\.(?=\s)|(?<=\S)\s+(?=(?:[1-9][.、)）]|第[一二三四五六七八九]|[一二三四五六七八九]是))/u,
         );
     for (const part of parts) {
       const text = part.trim();
@@ -233,16 +271,18 @@ export function rankFragment(segment, index) {
     }
   }
   const topics = new Map();
+  function includeTopic(item) {
+    if (!topics.has(item.id)) topics.set(item.id, { item, scores: [0, 0], names: 0, relevance: 0 });
+    return topics.get(item.id);
+  }
+  for (const gram of query.grams)
+    for (const topic of index.triggers.get(gram) ?? []) includeTopic(topic);
   const related = new Map();
   let direct = null;
   for (const [row, weight] of overlaps) {
     const hit = lexicalHit(query, row, weight, qWeight);
     if (row.type === 'stance' || row.type === 'topic') {
-      let topic = topics.get(row.item.id);
-      if (!topic) {
-        topic = { item: row.item, scores: [0, 0], names: 0, relevance: 0 };
-        topics.set(row.item.id, topic);
-      }
+      const topic = includeTopic(row.item);
       if (row.type === 'topic') {
         if (hit.literal) {
           topic.names++;
@@ -286,11 +326,26 @@ export function rankFragment(segment, index) {
   const candidates = [];
   for (const t of topics.values()) {
     for (const [side, patterns] of index.relations.get(t.item.id).entries()) {
-      for (const pattern of patterns) {
+      for (const { pattern, groups } of patterns) {
         const match = pattern.exec(query.marked);
-        if (!match) continue;
+        if (!match) {
+          // A variation in word order can identify an issue, but supplies no
+          // reliable evidence for the direction of the author's argument.
+          if (
+            t.relevance < 0.56 &&
+            groups.length >= 3 &&
+            groups.every((group) =>
+              group.some((term) => term.length >= 2 && query.marked.includes(term)),
+            )
+          )
+            t.relevance = 0.58;
+          continue;
+        }
         const before = query.marked.slice(0, match.index);
-        const denied = /¬(?:是|会|能|应该|完全)*$/u.test(before);
+        const denied =
+          /¬(?:是|会|能|应该|完全|所有|每个|每种|的|认为|赞成|认可|代表|意味着|一定|可以)*$/u.test(
+            before,
+          );
         const direction = denied !== segment.reverse ? 1 - side : side;
         t.scores[direction] = Math.max(t.scores[direction], 1.29 + Math.min(match[0].length, 22) / 300);
       }
@@ -307,6 +362,7 @@ export function rankFragment(segment, index) {
       item: t.item,
       side: certain && !segment.question ? side : null,
       score: relevance,
+      certain,
     });
   }
   candidates.sort((a, b) => b.score - a.score);
@@ -325,6 +381,7 @@ export function rankFragment(segment, index) {
     return {
       ...top,
       resources,
+      parallel: candidates.slice(1).filter((c) => c.certain && c.score >= 1),
       alternatives: candidates.slice(1, 3).filter((c) => c.score >= Math.max(0.6, top.score - 0.2)),
       segment,
     };
@@ -333,28 +390,222 @@ export function rankFragment(segment, index) {
   return null;
 }
 
+// A sentence may contain several claims. Try small overlapping windows as well
+// as the entire sentence so a premise and its conclusion can stay together.
+function* clauseWindows(text) {
+  const numbered = /(?:^|[，,：:\s])1(?:是|[、.)）])/u.test(text);
+  const boundary = /[，,：:]+|\s+(?=[2-9](?![\d.]))/gu;
+  const chunks = [];
+  let start = 0;
+  for (const m of text.matchAll(boundary)) {
+    if (!numbered && !m[0].trim()) continue;
+    if (m.index > start) chunks.push([start, m.index]);
+    start = m.index + m[0].length;
+  }
+  if (start < text.length) chunks.push([start, text.length]);
+  for (let i = 0; i < chunks.length; i++) {
+    for (let j = i; j < Math.min(i + 3, chunks.length); j++) {
+      const value = text.slice(chunks[i][0], chunks[j][1]).trim();
+      if (value.length >= 4 && value.length < text.length) yield value;
+    }
+  }
+}
+
+function evidence(segment, hit, index) {
+  const words = hit.kind === 'topic' ? index.vocabulary.get(hit.item.id) : hit.items?.[0]?.clues;
+  if (!words) return segment;
+  const text = segment.text.toLowerCase();
+  const clues = [];
+  for (const word of words) {
+    if (text.includes(word.toLowerCase()) && !clues.some((clue) => clue.includes(word)))
+      clues.push(word);
+  }
+  return { ...segment, clues };
+}
+
+// Keep context for claims split over a sentence boundary, but never connect
+// unrelated paragraphs, infer an answer to a question, or invert a quotation.
+function bridge(previous, part, passage) {
+  if (
+    !previous ||
+    previous.question ||
+    previous.reverse ||
+    previous.reported ||
+    part.reverse ||
+    part.question ||
+    part.reported ||
+    previous.end > part.start ||
+    part.end - previous.start > 180
+  )
+    return null;
+  const gap = passage.slice(previous.end, part.start);
+  if (
+    /(?:\r?\n)[ \t]*(?:\r?\n)|[；;]/u.test(gap) ||
+    /[；;]$/u.test(previous.text) ||
+    !/^(?:这|那|其|他|她|它|也|而|但|可是|可他|可她|然而|只是|只不过|无非|归根|说到底|本质|因为|原来|所以|于是|其实|换句话说|因此|结果|从此|仍|还|就|又|总|却|更|才|也就是说|可见|对此|反而|到头来|我觉得|我认为|在我看来)/u.test(
+      part.text,
+    )
+  )
+    return null;
+  return describe(passage.slice(previous.start, part.end));
+}
+
+const measurement =
+  /(?:\d+(?:\.\d+)?\s*(?:%|％|成|倍|年|个月|周|天|小时|分钟|毫克)|百分之[一二三四五六七八九十百\d]+)/u;
+const statistic =
+  /平均|持续|含量|浓度|研究|调查|统计|实验|比例|概率|寿命|数据|高峰|周期|占比|显示|表明|%|％|百分之/u;
+
+function* passageSegments(passage, index) {
+  for (const line of passage.matchAll(/[^\r\n]+/gu)) {
+    const text = line[0].trim();
+    const exact = index.wholeClaims.has(claimKey(text)) || namedEntries(text, index.titles);
+    let offset = 0;
+    for (const part of exact ? [describe(text)] : splitPassage(line[0])) {
+      const local = line[0].indexOf(part.text, offset);
+      const start = line.index + local;
+      yield { ...part, start, end: start + part.text.length, exact: !!exact };
+      offset = local + Math.max(1, part.text.length - (part.text.length === 200 ? 40 : 0));
+    }
+  }
+}
+
+function readSegment(part, lookup, index) {
+  const hit = lookup(part);
+  if (part.exact || hit?.kind === 'view') return hit ? [{ ...hit, segment: part }] : [];
+  const found = new Map();
+  function collect(segment, result, full) {
+    if (result?.kind !== 'topic') return;
+    for (const candidate of [result, ...(result.parallel ?? [])]) {
+      if (!full && (!candidate.certain || candidate.score < 0.95)) continue;
+      const old = found.get(candidate.item.id);
+      if (old?.certain) {
+        if (candidate.certain && old.side === candidate.side) old.sources.push(segment);
+        continue;
+      }
+      found.set(candidate.item.id, {
+        alternatives: [],
+        ...candidate,
+        sources: [segment],
+      });
+    }
+  }
+  collect(part, hit, true);
+  // A prefix or suffix rejecting a quoted sentence governs the whole sentence.
+  if (!part.reverse && !rejectSuffix.test(part.text)) {
+    for (const text of clauseWindows(part.text)) {
+      const slice = describe(text);
+      slice.question ||= part.question;
+      slice.reported ||= part.reported;
+      collect(slice, lookup(slice), false);
+    }
+  }
+  if (found.size) {
+    const hits = [...found.values()];
+    for (const m of hits) {
+      // A single argument benefits from its premise and consequence. With
+      // several arguments, retain every independent span for the same one.
+      const sources =
+        hits.length === 1
+          ? [part]
+          : m.sources.filter(
+              (a, i, all) =>
+                !all.some((b, j) => a.text.includes(b.text) && (a.text !== b.text || j < i)),
+            );
+      m.evidence = sources.map((s) => evidence(s, m, index));
+      m.segment = m.evidence[0];
+      delete m.sources;
+      m.alternatives = m.alternatives.filter((a) => !found.has(a.item.id));
+    }
+    const at = (m) =>
+      part.text.indexOf(m.segment.text) +
+      Math.min(
+        m.segment.text.length,
+        ...m.segment.clues.map((c) => m.segment.text.toLowerCase().indexOf(c.toLowerCase())),
+      );
+    return hits.sort((a, b) => at(a) - at(b));
+  }
+  return hit ? [{ ...hit, segment: part }] : [];
+}
+
 export async function findReadings(passage, index, isCurrent = () => true) {
   const hits = [],
-    cache = new Map(),
+    facts = [],
     seen = new Set();
-  // A title or a complete catalog claim may contain internal punctuation.
-  const parts = passage.split(/[\r\n]+/u).flatMap((line) => {
-    const text = line.trim();
-    if (index.wholeClaims.has(claimKey(text)) || namedEntries(text, index.titles))
-      return [describe(text)];
-    return splitPassage(line);
-  });
-  for (const [i, part] of parts.entries()) {
-    if (i && i % 25 === 0) await new Promise((resolve) => setTimeout(resolve, 0));
+  const grouped = new Map(),
+    suggestions = new Map();
+  let previous = null,
+    i = 0;
+  for (const part of passageSegments(passage, index)) {
+    if (++i % 16 === 0) await new Promise((resolve) => setTimeout(resolve, 0));
     if (!isCurrent()) return null;
+    const prior = previous;
+    previous = part;
     if (seen.has(part.text)) continue;
     seen.add(part.text);
-    const key = [part.value, part.reverse, part.question].join('\u001f');
-    if (!cache.has(key)) cache.set(key, rankFragment(part, index));
-    const hit = cache.get(key);
-    if (hit) hits.push({ ...hit, segment: part });
+    const numeric = measurement.test(part.text) && statistic.test(part.text);
+    if (numeric) facts.push(part.text);
+    // Bounded to this sentence, even when reading a book-length passage.
+    const cache = new Map();
+    const lookup = (segment) => {
+      const key = [segment.value, segment.question, segment.reverse].join('\u001f');
+      if (!cache.has(key)) cache.set(key, rankFragment(segment, index));
+      return cache.get(key);
+    };
+    let matches = readSegment(part, lookup, index);
+    if (numeric) matches = matches.filter((m) => (m.kind === 'topic' ? m.certain : m.kind === 'view'));
+    if (!part.exact && !numeric && !matches.some((m) => m.kind === 'view' || m.certain)) {
+      const pair = bridge(prior, part, passage);
+      const joined = pair && lookup(pair);
+      if (
+        joined?.kind === 'topic' &&
+        joined.certain &&
+        joined.score > 1 &&
+        !grouped.has(joined.item.id + '/' + joined.side)
+      ) {
+        matches = [{ ...joined, segment: evidence(pair, joined, index), connected: true }];
+      }
+    }
+    for (const m of matches) {
+      if (m.kind !== 'topic') {
+        hits.push(m);
+        continue;
+      }
+      const key = m.item.id + '/' + m.side;
+      const existing = grouped.get(key);
+      m.evidence ??= [m.segment];
+      if (existing) {
+        for (const span of m.evidence)
+          if (!existing.evidence.some((e) => e.text === span.text)) existing.evidence.push(span);
+      } else {
+        hits.push(m);
+        grouped.set(key, m);
+      }
+    }
+    if (!numeric && matches.every((h) => h.kind === 'topic' && !h.certain)) {
+      for (const entry of relatedViews(part.text, index.related)) {
+        const old = suggestions.get(entry.item.id);
+        if (!old || old.score < entry.score) suggestions.set(entry.item.id, { ...entry, segment: part });
+      }
+    }
   }
-  return { hits, distinct: seen.size };
+  // Weak mentions of a topic already covered add context, not a second stance.
+  const results = hits.filter((m) => {
+    if (m.kind !== 'topic' || m.side !== null || m.segment.question) return true;
+    const firm = [0, 1].map((side) => grouped.get(m.item.id + '/' + side)).filter(Boolean);
+    if (firm.length !== 1) return true;
+    firm[0].evidence.push(...m.evidence);
+    return false;
+  });
+  if (suggestions.size) {
+    const items = [...suggestions.values()].sort((a, b) => b.score - a.score).slice(0, 4);
+    if (!results.length) {
+      const segment = evidence(items[0].segment, { items }, index);
+      results.push({ kind: 'resources', items, segment, related: true });
+    } else {
+      return { hits: results, distinct: seen.size, facts, related: items };
+    }
+  }
+  return { hits: results, distinct: seen.size, facts, related: [] };
 }
 
 function argText(value) {

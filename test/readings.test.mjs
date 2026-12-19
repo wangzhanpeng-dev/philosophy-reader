@@ -149,7 +149,7 @@ test('the pinned Philosophy Web names, titles, ideas and relationships are repre
     757,
   );
   assert.equal(catalog.books.length, 422);
-  assert.equal(catalog.views.length, 1248);
+  assert.equal(catalog.views.length, 1253);
   assert.equal(catalog.books.filter((b) => b.first && b.ask).length, 35);
   assert.equal(catalog.views.filter((v) => v.limit).length, 50);
   const connections = read('connections');
@@ -204,7 +204,7 @@ test('the new readings cover every author, with source locations and working com
   assert.equal(additions.length, 372);
   assert.equal(new Set(additions.map((v) => v.author)).size, catalog.people.length);
   assert.equal(new Set(catalog.views.map((v) => v.author + '/' + v.title)).size, catalog.views.length);
-  assert.equal(debates.length, 55);
+  assert.equal(debates.length, 61);
   for (const v of additions) {
     assert(v.passage.trim(), v.id);
     if (v.reading) {
@@ -215,8 +215,11 @@ test('the new readings cover every author, with source locations and working com
   const subjects = new Set(
     debates.flatMap((t) => t.positions.flatMap((p) => [...p.support, ...p.oppose].map((e) => e.view))),
   );
-  assert.equal(additions.filter((v) => subjects.has(v.id)).length, 36);
-  assert.equal(subjects.size, 157);
+  assert.equal(additions.filter((v) => subjects.has(v.id)).length, 41);
+  assert.equal(subjects.size, 180);
+  const latest = catalog.views.filter((v) => v.edition === 4);
+  assert.equal(latest.length, 5);
+  assert(latest.every((v) => subjects.has(v.id) && v.book && v.passage && v.ask));
 });
 
 test('short concepts match a named author without making arbitrary text into a claim', async () => {
@@ -244,4 +247,127 @@ test('short concepts match a named author without making arbitrary text into a c
     const hit = first(text);
     assert.deepEqual([hit?.item?.id, hit?.side], [id, side], text);
   }
+});
+
+test('one narrative yields separate issues, precise source spans, and a separate empirical claim', async () => {
+  const text = [
+    '收入越多，他越想赚更多钱，却把伴侣的美貌当成了自己的资产。',
+    '有人说心动不过是脑内的化学反应。恋爱是荷尔蒙在起作用。',
+    '择偶也可以从繁殖后代来解释。报告说这种反应平均持续1.75年。',
+    '激情退去后，两人仍愿意照顾彼此。她把仅有的救生衣留给了同伴。',
+  ].join('');
+  const { hits, facts, distinct } = await findReadings(text, index);
+  assert.equal(distinct, 7);
+  assert.deepEqual(
+    hits.map((h) => [h.item.id, h.side]),
+    [
+      ['satisfaction', 1],
+      ['possession', 0],
+      ['embodiment', 0],
+      ['evolution', 0],
+      ['lasting-love', 1],
+      ['sacrifice', 0],
+    ],
+  );
+  assert.equal(hits[2].evidence.length, 2);
+  assert(hits[2].evidence[0].reported);
+  assert(!hits[2].evidence[1].reported);
+  assert.deepEqual(facts, ['报告说这种反应平均持续1.75年。']);
+  for (const hit of hits) {
+    const pos = hit.item.positions[hit.side];
+    assert(pos.support.length && pos.oppose.length);
+    for (const source of hit.evidence) {
+      assert(text.includes(source.text));
+      assert(source.clues.every((word) => source.text.toLowerCase().includes(word.toLowerCase())));
+    }
+  }
+  const separate = await findReadings('调查报告显示，热恋期间多巴胺的浓度高峰持续1.5年。', index);
+  assert.equal(separate.facts.length, 1);
+  assert.equal(separate.hits.length, 0);
+});
+
+test('context spans adjacent sentences, but stops at a paragraph break and preserves contrary voices', async () => {
+  const a = '他赚到了第一笔钱。',
+    b = '可是很快就想赚更多。';
+  const { hits } = await findReadings(a + b, index);
+  assert.equal(hits[0].connected, true);
+  assert.equal(hits[0].segment.text, a + b);
+  assert.equal(hits[0].item.id, 'satisfaction');
+  assert.equal((await findReadings(a + '\n\n' + b, index)).hits.length, 0);
+  const other = await findReadings('有些人说爱情就是荷尔蒙，但我认为恋爱不仅是激素。', index);
+  assert.deepEqual(
+    other.hits.map((h) => [h.side, h.segment.reported]),
+    [
+      [0, true],
+      [1, false],
+    ],
+  );
+  const nested = await findReadings('人性本善，知识完全来自经验，服从不等于忠诚。', index);
+  assert.deepEqual(
+    nested.hits.map((h) => h.item.id),
+    ['nature', 'knowledge', 'recognition'],
+  );
+  const twoReadings = await findReadings(
+    '她舍身救人有两种解释，1是基因传递带来的倾向 2是内心的责任压过求生本能。',
+    index,
+  );
+  const aid = twoReadings.hits.find((h) => h.item.id === 'sacrifice');
+  assert(aid.evidence.some((e) => e.text.includes('责任压过求生本能')));
+  assert(twoReadings.hits.some((h) => h.item.id === 'evolution'));
+});
+
+test('narrative patterns handle colloquial claims, negations and questions across domains', async () => {
+  for (const [text, id, side] of [
+    ['我不觉得恋爱只是身体的反应。', 'embodiment', 1],
+    ['喜欢一个人就应该尊重她自己的选择。', 'possession', 1],
+    ['有人说爱情只是荷尔蒙，我不这么认为。', 'embodiment', 1],
+    ['心动只不过是神经递质的作用。', 'embodiment', 0],
+    ['热情慢慢冷却，不代表不爱了。', 'lasting-love', 1],
+    ['爱真的能够战胜求生的本能吗？', 'sacrifice', null],
+    ['基因延续与救人的动机有什么关系？', 'evolution', null],
+    ['捐款也是为了让自己心安。', 'altruism', 0],
+    ['原生家庭就能决定一个人的未来吗？', 'freedom', null],
+    ['平时再听话也不代表打心里认同。', 'recognition', 1],
+    ['这台机器会说话也不代表真的理解。', 'machines', 1],
+    ['她知道这么做是错的，还是忍不住做了。', 'virtue', 1],
+  ]) {
+    const { hits } = await findReadings(text, index);
+    assert.deepEqual(
+      hits.map((h) => [h.item?.id, h.side]),
+      [[id, side]],
+      text,
+    );
+  }
+});
+
+test('the whole library provides reading suggestions without manufacturing a stance', async () => {
+  for (const [text, id] of [
+    ['她的小说来自自己的私人幻想。', 'freud-study-1'],
+    ['这段录音说的是知识和权力之间的关系。', 'foucault-v1'],
+    ['把人只当作完成目标的工具，忽略了对方自主决定的权利。', 'kant-study-1'],
+  ]) {
+    const { hits } = await findReadings(text, index);
+    assert(hits[0].related);
+    assert.equal(hits[0].kind, 'resources');
+    assert.equal(hits[0].items[0].item.id, id);
+    assert.equal(hits[0].side, undefined);
+  }
+  const unrelated =
+    '今天买了两把蓝伞，我顺路去取快递，然后和同事吃饭。\n我在计划明年去哪旅行，想选个能和朋友一起愉快度假的地方。';
+  assert.equal((await findReadings(unrelated, index)).hits.length, 0);
+  let checks = 0;
+  assert.equal(await findReadings(unrelated.repeat(50), index, () => ++checks < 18), null);
+});
+
+test('all stored debate phrases remain unambiguous through the full passage pipeline', async () => {
+  for (const topic of debates)
+    for (const [side, pos] of topic.positions.entries())
+      for (const text of [pos.claim, ...pos.phrases]) {
+        const { hits } = await findReadings(text, index);
+        assert.deepEqual(
+          hits.map((h) => [h.item?.id, h.side]),
+          [[topic.id, side]],
+          text,
+        );
+      }
 });

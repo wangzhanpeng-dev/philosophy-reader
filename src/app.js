@@ -64,8 +64,7 @@ for (const topic of debates) {
   for (const id of ids) addTo(debatesByView, id, topic);
 }
 const topicsFor = (v) => debatesByView.get(v.id) ?? [];
-const currentEdition = 3;
-const isNew = (v) => v.edition === currentEdition;
+const isNew = (v) => v.edition >= 3;
 const addedCount = views.filter(isNew).length;
 const ideaFilters = new Map([
   ['全部', ''],
@@ -103,6 +102,8 @@ function hero() {
 }
 const featured = ['nature', 'justice', 'machines'];
 const examples = {
+  passage:
+    '他赚到了第一笔钱。可他还想赚更多。朋友都在买名表，他也想买一块。他说每天开心就是幸福，但我认为一时的快乐不等于生活得好。',
   nature: '人天生就有向善的萌芽。',
   justice: '贫富差距应该有利于最穷的人。',
   machines: '答对问题不等于理解。',
@@ -111,14 +112,15 @@ function desk() {
   return (
     hero() +
     '<section id="desk" class="desk" aria-labelledby="desk-title"><div class="desk-grid"><div class="editor">' +
-    '<h2 id="desk-title">文本对读</h2><form id="read-form"><label for="passage">输入一个判断，或粘贴一段想读懂的文字。</label>' +
-    '<textarea id="passage" rows="4" aria-describedby="input-note" placeholder="例如：人天生就有向善的萌芽。">' +
+    '<h2 id="desk-title">文本对读</h2><form id="read-form"><label for="passage">粘贴整段文字，逐条比较相近的哲学主张和反对理由。</label>' +
+    '<textarea id="passage" rows="5" aria-describedby="input-note" placeholder="可以写一句判断，也可以贴入一段影评、随笔或对话。">' +
     h(state.input) +
     '</textarea>' +
-    '<div class="form-actions"><button class="button primary" type="submit">检索观点</button>' +
+    '<div class="form-actions"><button class="button primary" type="submit">分析文本</button>' +
     action('clear', '清空', 'quiet') +
     '<span id="input-note">文字仅在本机处理</span></div></form></div>' +
-    '<aside class="examples" aria-labelledby="examples-title"><p class="minor-title" id="examples-title">选一个问题试读</p>' +
+    '<aside class="examples" aria-labelledby="examples-title"><p class="minor-title" id="examples-title">选一段试读</p>' +
+    '<button type="button" class="example-row" data-example="passage"><span class="category">整段示例</span><strong>赚得越多，就越快乐吗？</strong></button>' +
     featured
       .map((id) => {
         const t = lookup.topics.get(id);
@@ -742,6 +744,7 @@ function viewLanes(hit) {
   );
 }
 function resourceLinks(hit) {
+  if (hit.related) return relatedReadings(hit.items);
   const single = hit.items.length === 1 && hit.items[0].kind === 'view' ? hit.items[0].item : null;
   const discussions = single ? topicsFor(single) : [];
   return (
@@ -775,6 +778,130 @@ function resourceLinks(hit) {
     '</section>'
   );
 }
+function relatedReadings(items) {
+  if (!items?.length) return '';
+  return (
+    '<section class="analysis related-readings"><h2>延伸阅读</h2>' +
+    '<p class="focus">这些观点与原文有相近的用词或概念，尚不足以判断赞同或反对。</p>' +
+    items
+      .map(
+        ({ item, segment, clues }) =>
+          '<article>' +
+          link('view', item.id, lookup.people.get(item.author).name + ' · ' + item.title) +
+          '<p>' +
+          h(item.claim) +
+          '</p><p class="small-note">相关原文　' +
+          markClues(segment.text, clues) +
+          '</p></article>',
+      )
+      .join('') +
+    '</section>'
+  );
+}
+
+// Match only fixed vocabulary. Escape all of the original, including highlights.
+function markClues(text, clues = []) {
+  if (!clues.length) return h(text);
+  const terms = clues.slice(0, 8).map((word) => word.replace(/[.*+?^$()|[\]{}\\]/g, '\\$&'));
+  const re = new RegExp('(' + terms.join('|') + ')', 'giu');
+  return text
+    .split(re)
+    .map((s, i) => (i % 2 ? '<mark>' + h(s) + '</mark>' : h(s)))
+    .join('');
+}
+
+function excerpt(hit) {
+  const sources = hit.evidence ?? [hit.segment];
+  const mixed = sources.some(
+    (s) => s.reported !== hit.segment.reported || s.question !== hit.segment.question,
+  );
+  const quote = (s) =>
+    (mixed && (s.reported || s.question)
+      ? '<span class="source-type">' + (s.question ? '提问' : '转述') + '</span>'
+      : '') +
+    '<blockquote>' +
+    markClues(s.text, s.clues) +
+    '</blockquote>';
+  const note = mixed
+    ? '原文依据'
+    : hit.segment.question
+      ? '原文提问'
+      : hit.segment.reported
+        ? '原文转述'
+        : hit.connected
+          ? '联系上下文'
+          : '原文依据';
+  return (
+    '<div class="excerpt" id="evidence" tabindex="-1"><span>' +
+    note +
+    (sources.length > 1 ? ' · ' + sources.length + ' 处' : '') +
+    '</span>' +
+    sources.slice(0, 3).map(quote).join('') +
+    (sources.length > 3
+      ? '<details><summary>另有 ' +
+        (sources.length - 3) +
+        ' 处原文</summary>' +
+        sources.slice(3).map(quote).join('') +
+        '</details>'
+      : '') +
+    '</div>'
+  );
+}
+function factNote(facts) {
+  if (!facts.length) return '';
+  return (
+    '<details class="fact-note"><summary>有 ' +
+    facts.length +
+    ' 处数据需要另行核实</summary>' +
+    facts.map((s) => '<blockquote>' + h(s) + '</blockquote>').join('') +
+    '<p>请核对原始研究、样本和测量方式。哲学论证无法验证具体的数字或时长。</p></details>'
+  );
+}
+function resultLabel(hit) {
+  if (hit.kind === 'topic') return hit.item.question;
+  if (hit.kind === 'view') return hit.item.title;
+  const first = hit.items[0].item;
+  return first.name ?? first.title;
+}
+function outline(report) {
+  if (report.hits.length < 2) return '';
+  const cards = report.hits
+    .map((m, i) => {
+      const thesis = m.kind === 'topic' ? m.item.positions[m.side]?.claim : null;
+      const hint = m.segment.question
+        ? '原文提问'
+        : m.segment.reported
+          ? '原文转述'
+          : m.kind === 'topic'
+            ? thesis
+              ? m.item.field
+              : '立场待选'
+            : '相关条目';
+      const info = thesis ?? m.segment.text;
+      return (
+        '<button type="button" data-reading="' +
+        i +
+        '" aria-pressed="' +
+        (i === state.selection) +
+        '" aria-controls="reading-detail"><span class="reading-index">' +
+        String(i + 1).padStart(2, '0') +
+        '　' +
+        h(hint) +
+        '</span><strong>' +
+        h(resultLabel(m)) +
+        '</strong><span>' +
+        h(info.length > 64 ? info.slice(0, 64) + '…' : info) +
+        '</span></button>'
+      );
+    })
+    .join('');
+  return (
+    '<p class="outline-intro">按原文顺序列出相近的主张。选一条，核对原文和双方的理由。</p>' +
+    '<div class="reading-map" role="group" aria-label="全文线索">' +
+    cards +
+    '</div>'
+  );
+}
 function selectedResult() {
   const hit = state.report?.hits[state.selection];
   if (!hit || hit.kind !== 'topic') return { hit };
@@ -791,12 +918,16 @@ function renderMatches() {
   }
   if (!report.hits.length) {
     box.innerHTML =
-      '<div class="no-matches" tabindex="-1"><h2>暂未找到相近的哲学判断</h2><p>可以提取一句有明确立场的话，或从已收录的问题开始。</p>' +
+      '<div class="no-matches" tabindex="-1"><h2>暂未找到相近的哲学判断</h2>' +
+      factNote(report.facts) +
+      '<p>可以补充你对这件事的看法，也可以试试相关的哲学概念。</p>' +
       link('topics', null, '浏览哲学问题') +
       '</div>';
     return;
   }
   const { hit, topic, side } = selectedResult();
+  const savedScroll = box.querySelector('.reading-map')?.scrollTop;
+  const showFacts = box.querySelector('.fact-note')?.open;
   const options = report.hits
     .map(
       (m, i) =>
@@ -805,30 +936,29 @@ function renderMatches() {
         '"' +
         (i === state.selection ? ' selected' : '') +
         '>' +
-        h(m.segment.text.slice(0, 38)) +
-        (m.segment.text.length > 38 ? '…' : '') +
+        (i + 1) +
+        '　' +
+        h(resultLabel(m)) +
         '</option>',
     )
     .join('');
-  const claimNote = hit.segment.question ? '提问片段' : hit.segment.reported ? '引述的片段' : '原文片段';
   const alt =
     hit.kind === 'topic'
       ? [hit.item, ...hit.alternatives.map((a) => a.item)].filter((t) => t.id !== topic.id)
       : [];
   box.innerHTML =
-    '<div id="result-head" class="results-head" tabindex="-1"><h2>对读结果</h2><span>匹配 ' +
-    report.hits.length +
-    ' / ' +
+    '<div id="result-head" class="results-head" tabindex="-1"><h2>对读结果</h2><span>分析了 ' +
     report.distinct +
-    ' 个不同片段</span></div>' +
+    ' 个片段 · ' +
+    report.hits.length +
+    ' 条线索</span></div>' +
+    outline(report) +
+    factNote(report.facts) +
+    '<div id="reading-detail">' +
     (report.hits.length > 1
-      ? '<label class="fragment-picker">切换原文片段<select id="piece">' + options + '</select></label>'
+      ? '<label class="fragment-picker">当前对读<select id="piece">' + options + '</select></label>'
       : '') +
-    '<div class="excerpt"><span>' +
-    claimNote +
-    '</span><blockquote>' +
-    h(hit.segment.text) +
-    '</blockquote></div>' +
+    (hit.related ? '' : excerpt(hit)) +
     (hit.kind === 'topic'
       ? topicAnalysis(topic, side, 'result') + (hit.resources ? resourceLinks(hit.resources) : '')
       : hit.kind === 'view'
@@ -843,7 +973,11 @@ function renderMatches() {
           )
           .join('') +
         '</div>'
-      : '');
+      : '') +
+    '</div>' +
+    relatedReadings(report.related);
+  if (savedScroll) box.querySelector('.reading-map').scrollTop = savedScroll;
+  if (showFacts) box.querySelector('.fact-note').open = true;
 }
 function setActiveTab(type) {
   const tab =
@@ -954,7 +1088,7 @@ async function submitPassage() {
   input.removeAttribute('aria-invalid');
   state.searchError = '';
   form.setAttribute('aria-busy', 'true');
-  feedback.textContent = '正在检索…';
+  feedback.textContent = '正在分析文本…';
   const report = await findReadings(state.input, searchIndex, () => ticket === state.ticket);
   if (ticket !== state.ticket || !report) return;
   state.report = report;
@@ -962,7 +1096,9 @@ async function submitPassage() {
   document.getElementById('read-form')?.removeAttribute('aria-busy');
   document.getElementById('search-feedback').textContent = '';
   renderMatches();
-  announce.textContent = report.hits.length ? '已生成对读结果。' : '没有找到相近的观点。';
+  announce.textContent = report.hits.length
+    ? '找到了 ' + report.hits.length + ' 条对读线索。'
+    : '没有找到相近的观点。';
   const target = document.querySelector('#result-head, .no-matches');
   target?.focus({ preventScroll: true });
   target?.scrollIntoView({ block: 'start' });
@@ -1022,6 +1158,14 @@ main.addEventListener('change', (event) => {
 main.addEventListener('click', (event) => {
   const b = event.target.closest('button');
   if (!b) return;
+  if (b.dataset.reading !== undefined) {
+    state.selection = Number(b.dataset.reading);
+    renderMatches();
+    const target = document.getElementById('evidence') ?? document.getElementById('piece');
+    target?.focus({ preventScroll: true });
+    document.getElementById('reading-detail')?.scrollIntoView({ block: 'start' });
+    return;
+  }
   if (b.dataset.example) {
     document.getElementById('passage').value = examples[b.dataset.example];
     submitPassage();
