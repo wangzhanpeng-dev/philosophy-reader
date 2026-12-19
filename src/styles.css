@@ -757,6 +757,17 @@ input::placeholder {
   margin: 0 0 0.4rem;
   font-size: 1.2rem;
 }
+.new-label {
+  display: inline-block;
+  margin-inline-start: 0.65rem;
+  padding: 0.12rem 0.45rem;
+  vertical-align: 0.12rem;
+  font: 550 0.75rem/1.55 var(--sans);
+  letter-spacing: 0.05em;
+  border-radius: 5px;
+  color: var(--green);
+  background: var(--mint);
+}
 .view-summary small {
   display: block;
   margin-top: 0.55rem;
@@ -1016,6 +1027,9 @@ input::placeholder {
 .resource-list {
   padding-left: 1.3rem;
   margin-top: 0.7rem;
+}
+.related-heading {
+  margin-top: 1.5rem;
 }
 .no-matches p {
   margin: 0.5rem 0;

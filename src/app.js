@@ -64,6 +64,21 @@ for (const topic of debates) {
   for (const id of ids) addTo(debatesByView, id, topic);
 }
 const topicsFor = (v) => debatesByView.get(v.id) ?? [];
+const currentEdition = 3;
+const isNew = (v) => v.edition === currentEdition;
+const addedCount = views.filter(isNew).length;
+const ideaFilters = new Map([
+  ['全部', ''],
+  ['本次新增', 'new'],
+  ['有同题对读', 'paired'],
+]);
+const ideaRoute = () => ideaFilters.get(state.lists.ideas.filter);
+function syncIdeaFilter() {
+  // Fragment navigation also works in the standalone file, where history APIs can be restricted.
+  const hash = url('ideas', ideaRoute());
+  if (location.hash !== hash) location.replace(hash);
+  document.title = (ideaRoute() ? state.lists.ideas.filter : '') + '观点 · 哲思图谱';
+}
 const parts = () => location.hash.replace(/^#\/?/, '').split('/').filter(Boolean);
 const page = () => parts()[0] || 'compare';
 
@@ -177,8 +192,9 @@ const directory = {
     rows: views,
     label: '搜索观点、哲学家或关键词',
     example: '例如：无知之幕、存在先于本质、无为',
-    intro: '点开一条主张，读它的理由和出处。选择「有同题对读」，比较不同哲学家如何回答同一个问题。',
-    filters: ['全部', '有同题对读'],
+    intro:
+      '本次新增 ' + addedCount + ' 条。点开观点读解释和出处，或选「有同题对读」比较不同哲学家的理由。',
+    filters: [...ideaFilters.keys()],
     card: ideaCard,
   },
   books: {
@@ -310,7 +326,8 @@ function filteredSection(kind) {
   const filtered = directoryIndex(kind).filter(({ item, group, labels }) => {
     if (cfg.group && group !== cfg.group) return false;
     if (cfg.filter !== '全部') {
-      if (kind === 'ideas' && !topicsFor(item).length) return false;
+      if (cfg.filter === '本次新增' && !isNew(item)) return false;
+      if (cfg.filter === '有同题对读' && !topicsFor(item).length) return false;
       if (kind !== 'ideas' && cfg.filter !== (kind === 'books' ? item.level : item.era)) return false;
     }
     return words.every((word) => labels.some((x) => x.includes(word)));
@@ -375,7 +392,7 @@ function catalogPage(kind) {
     options +
     '</select></label>' +
     '<div class="chips" role="group" aria-label="' +
-    { books: '阅读难度', thinkers: '时代', ideas: '对读范围' }[kind] +
+    { books: '阅读难度', thinkers: '时代', ideas: '观点范围' }[kind] +
     '">' +
     filters +
     '</div></div>' +
@@ -428,6 +445,7 @@ function viewSummary(v) {
   return (
     '<article class="view-summary"><h3>' +
     link('view', v.id, v.title, 'cover-link') +
+    (isNew(v) ? '<span class="new-label">新增</span>' : '') +
     '</h3><p>' +
     h(v.claim) +
     '</p><small>' +
@@ -557,7 +575,7 @@ function viewPage(v) {
   const additional = personViews(p.id).filter((item) => item.id !== v.id);
   return (
     '<section class="detail-page"><nav class="crumb" aria-label="当前位置">' +
-    link('ideas', null, '观点索引') +
+    link('ideas', ideaRoute(), '观点索引') +
     ' / ' +
     link('thinker', p.id, p.name) +
     '</nav><header class="detail-title"><p class="overline">' +
@@ -572,9 +590,11 @@ function viewPage(v) {
     detailBlock('怎样理解', v.reason) +
     (v.context ? detailBlock('进一步读', v.context) : '') +
     (v.limit ? detailBlock('适用范围', v.limit) : '') +
+    (v.ask ? detailBlock('想一想', v.ask) : '') +
     (related.length ? '<h2>参与对读</h2>' + topicItems(related) : '') +
     '</div><aside class="aside-panel"><h2>阅读线索</h2>' +
     citation +
+    (v.reading ? '<p>' + ext(v.reading.url, v.reading.label) + '</p>' : '') +
     (book?.url !== p.reference ? '<p>' + ext(p.reference, sourceLabel(p)) + '</p>' : '') +
     (additional.length
       ? '<h2>这位作者的其他观点</h2>' +
@@ -722,8 +742,14 @@ function viewLanes(hit) {
   );
 }
 function resourceLinks(hit) {
+  const single = hit.items.length === 1 && hit.items[0].kind === 'view' ? hit.items[0].item : null;
+  const discussions = single ? topicsFor(single) : [];
   return (
-    '<section class="analysis"><h2>相关人物、观点与著作</h2><p class="focus">选一项阅读论证，或把想检验的判断写成一句话。</p><ul class="resource-list">' +
+    '<section class="analysis"><h2>' +
+    (single ? '相关观点' : '相关人物、观点与著作') +
+    '</h2><p class="focus">' +
+    (single ? h(single.claim) : '选一项阅读论证，或把想检验的判断写成一句话。') +
+    '</p><ul class="resource-list">' +
     hit.items
       .map((r) => {
         if (r.kind === 'person') return '<li>' + link('thinker', r.item.id, r.item.name) + '</li>';
@@ -744,7 +770,9 @@ function resourceLinks(hit) {
         );
       })
       .join('') +
-    '</ul></section>'
+    '</ul>' +
+    (discussions.length ? '<h3 class="related-heading">同题对读</h3>' + topicItems(discussions) : '') +
+    '</section>'
   );
 }
 function selectedResult() {
@@ -839,8 +867,15 @@ function render(move = false) {
     html = desk();
     title = '文本对读';
   } else if (Object.hasOwn(directory, type)) {
+    if (type === 'ideas') {
+      const filter = [...ideaFilters].find(([, path]) => path === id)?.[0] ?? '全部';
+      if (state.lists.ideas.filter !== filter) {
+        state.lists.ideas.filter = filter;
+        state.lists.ideas.page = 1;
+      }
+    }
     html = catalogPage(type);
-    title = directory[type].title;
+    title = type === 'ideas' && ideaRoute() ? state.lists.ideas.filter + '观点' : directory[type].title;
   } else if (type === 'topics') {
     html = topicIndex();
     title = '哲学问题';
@@ -1014,12 +1049,14 @@ main.addEventListener('click', (event) => {
   }
   if (b.dataset.act === 'reset-list') {
     state.lists[page()] = { term: '', filter: '全部', group: '', page: 1 };
+    if (page() === 'ideas') syncIdeaFilter();
     render();
     document.getElementById('catalog-search').focus();
     return;
   }
   if (b.dataset.filter) {
     state.lists[page()].filter = b.dataset.filter;
+    if (page() === 'ideas') syncIdeaFilter();
     for (const x of main.querySelectorAll('[data-filter]'))
       x.setAttribute('aria-pressed', String(x === b));
     refreshList();
@@ -1042,5 +1079,10 @@ document.querySelector('.skip').addEventListener('click', (event) => {
   event.preventDefault();
   main.focus();
 });
-window.addEventListener('hashchange', () => render(true));
+window.addEventListener('hashchange', () => {
+  // A filter button already updated the results in place. Keep its focus and scroll position.
+  if (location.hash === url('ideas', ideaRoute()) && main.querySelector('[data-filter="本次新增"]'))
+    return;
+  render(true);
+});
 render();

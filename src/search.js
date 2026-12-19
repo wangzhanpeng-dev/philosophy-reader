@@ -110,6 +110,30 @@ export function makeIndex(catalog, debates) {
 const titleKey = (value) => fold(value).replace(/[^\p{L}\p{N}]/gu, '');
 const claimKey = (value) => fold(value.trim()).replace(/[。.]$/u, '');
 
+// Let a named author disambiguate even a short title such as “移情”.
+// Keep short words out of unrestricted substring matches in ordinary prose.
+function namedEntries(value, titles) {
+  const key = titleKey(value);
+  if (titles.has(key)) return titles.get(key);
+  const term = key
+    .replace(/^(?:请问|请介绍一下|介绍一下|什么是|如何理解|怎么理解)+/u, '')
+    .replace(/(?:是什么意思|是什么|指什么|的含义)$/u, '');
+  if (titles.has(term)) return titles.get(term);
+  for (let i = 2; i < Math.min(60, term.length); i++) {
+    const names = titles.get(term.slice(0, i));
+    if (!names?.some((m) => m.kind === 'person')) continue;
+    const label = term.slice(i).replace(/^的/u, '');
+    const matches = titles
+      .get(label)
+      ?.filter(({ item }) =>
+        names.some(
+          ({ kind, item: p }) => kind === 'person' && (p.id === item.author || p.id === item.coauthor),
+        ),
+      );
+    if (matches?.length) return matches;
+  }
+}
+
 const rejectPrefix =
   /^(?:对此[，, ]*)?(?:(?:我|我们)(?:不赞成|不同意|不赞同|不认同|不认为|不相信|反对|否认)|(?:我|我们)?(?:并不|并非|绝不)(?:认同|同意|赞同|认为|相信)|不能说)\s*[：:“「『"]*/u;
 const rejectSuffix =
@@ -190,7 +214,7 @@ export function rankFragment(segment, index) {
   const query = signature(segment.value);
   const exact = index.wholeClaims.get(claimKey(segment.value));
   if (exact) return { kind: 'view', item: exact, reverse: segment.reverse, score: 2, segment };
-  const named = index.titles.get(titleKey(segment.value));
+  const named = namedEntries(segment.value, index.titles);
   const resources = named && {
     kind: 'resources',
     items: segment.value.includes('《')
@@ -288,10 +312,13 @@ export function rankFragment(segment, index) {
   candidates.sort((a, b) => b.score - a.score);
   const top = candidates[0];
   const readingList = [...related.values()].sort((a, b) => b.score - a.score).slice(0, 5);
-  if (resources && (!top || top.score < 1.25)) return resources;
+  // A shared keyword such as “人性” can name a whole dispute as well as several readings.
+  const sharedSubject =
+    named?.length > 1 && top?.item.terms.some((term) => titleKey(term) === titleKey(segment.value));
+  if (resources && !sharedSubject && (!top || top.score < 1.25)) return resources;
   if (direct && (!top || direct.score > top.score + 0.06)) return { ...direct, segment };
   // A bare author or title is a catalog lookup, not a proposed thesis.
-  if (readingList[0]?.score >= 1.6 && (!top || top.score < 1.25))
+  if (!sharedSubject && readingList[0]?.score >= 1.6 && (!top || top.score < 1.25))
     return { kind: 'resources', items: readingList, segment };
   if (top) {
     if (candidates[1] && top.score < 1 && top.score - candidates[1].score < 0.065) top.side = null;
@@ -313,7 +340,7 @@ export async function findReadings(passage, index, isCurrent = () => true) {
   // A title or a complete catalog claim may contain internal punctuation.
   const parts = passage.split(/[\r\n]+/u).flatMap((line) => {
     const text = line.trim();
-    if (index.titles.has(titleKey(text)) || index.wholeClaims.has(claimKey(text)))
+    if (index.wholeClaims.has(claimKey(text)) || namedEntries(text, index.titles))
       return [describe(text)];
     return splitPassage(line);
   });

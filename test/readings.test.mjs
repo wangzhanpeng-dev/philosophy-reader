@@ -21,7 +21,7 @@ test('each author, work, primary locator and comparative reference resolves', ()
     assert(
       author.question && author.name && author.intro && author.start && author.group && author.school,
     );
-    assert(catalog.views.filter((v) => v.author === author.id).length >= 3, author.id);
+    assert(catalog.views.filter((v) => v.author === author.id).length >= 5, author.id);
     assert.match(author.reference, /^https:\/\//);
   }
   for (const book of catalog.books) {
@@ -149,7 +149,7 @@ test('the pinned Philosophy Web names, titles, ideas and relationships are repre
     757,
   );
   assert.equal(catalog.books.length, 422);
-  assert.equal(catalog.views.length, 876);
+  assert.equal(catalog.views.length, 1248);
   assert.equal(catalog.books.filter((b) => b.first && b.ask).length, 35);
   assert.equal(catalog.views.filter((v) => v.limit).length, 50);
   const connections = read('connections');
@@ -196,5 +196,52 @@ test('all Chinese titles, names and full claims survive punctuation when pasted 
     ['《孟子》', 'mencius-book'],
   ]) {
     assert.equal(first(input).items[0].item.id, id);
+  }
+});
+
+test('the new readings cover every author, with source locations and working comparison links', () => {
+  const additions = catalog.views.filter((v) => v.edition === 3);
+  assert.equal(additions.length, 372);
+  assert.equal(new Set(additions.map((v) => v.author)).size, catalog.people.length);
+  assert.equal(new Set(catalog.views.map((v) => v.author + '/' + v.title)).size, catalog.views.length);
+  assert.equal(debates.length, 55);
+  for (const v of additions) {
+    assert(v.passage.trim(), v.id);
+    if (v.reading) {
+      assert.equal(new URL(v.reading.url).protocol, 'https:');
+      assert(v.reading.label && v.ask.endsWith('？'));
+    }
+  }
+  const subjects = new Set(
+    debates.flatMap((t) => t.positions.flatMap((p) => [...p.support, ...p.oppose].map((e) => e.view))),
+  );
+  assert.equal(additions.filter((v) => subjects.has(v.id)).length, 36);
+  assert.equal(subjects.size, 157);
+});
+
+test('short concepts match a named author without making arbitrary text into a claim', async () => {
+  for (const [query, id] of [
+    ['弗洛伊德的移情', 'freud-transference'],
+    ['什么是弗洛伊德的口误？', 'freud-slip'],
+    ['拉康 小客体a', 'lacan-object-a'],
+    ['萨特的自在与自为', 'sartre-being'],
+    ['庄子的梦蝶与物化', 'zhuangzi-v3'],
+    ['王阳明的事上磨炼', 'wang-study-1'],
+    ['恩格斯的《共产党宣言》', 'marx-b3'],
+  ]) {
+    const { hits } = await findReadings(query, index);
+    assert.equal(hits[0]?.items?.[0].item.id, id, query);
+  }
+  for (const [text, id, side] of [
+    ['我不认为严格照章办事就公平。', 'law', 1],
+    ['专家不能替所有人做决定。', 'judgment', 1],
+    ['惩罚是为了防止再犯。', 'penalty', 0],
+    ['我不赞成艺术就是传达感情。', 'art', 1],
+    ['被迫同意不算自愿。', 'pressure', 1],
+    ['人为什么得到了还是不满足？', 'satisfaction', null],
+    ['什么是情绪？', 'affect', null],
+  ]) {
+    const hit = first(text);
+    assert.deepEqual([hit?.item?.id, hit?.side], [id, side], text);
   }
 });

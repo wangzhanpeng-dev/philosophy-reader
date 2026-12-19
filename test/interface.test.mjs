@@ -129,7 +129,7 @@ test('the expanded directory keeps filters and pages, and connects a view to bot
   const { q, w, d, navigate, fill, errors, submit } = open('#/ideas');
   try {
     assert.equal(q('nav [aria-current=page]').dataset.tab, 'ideas');
-    assert.match(q('#list-count').textContent, /876 条观点/);
+    assert.match(q('#list-count').textContent, /1248 条观点/);
     assert.equal(d.querySelectorAll('.idea-card').length, 24);
     assert.equal(q('#catalog-group').options.length, 15);
     assert.match(q('#philosophy-web-license').textContent, /Copyright \(c\) 2026 Jakub/);
@@ -160,7 +160,7 @@ test('the expanded directory keeps filters and pages, and connects a view to bot
     q('[data-side="1"]').click();
     assert.match(q('.lane.support').textContent, /诺齐克/);
     await navigate('#/compare');
-    assert.match(q('.hero-meta').textContent, /234 位思想家.*876 条观点.*422 条书目/);
+    assert.match(q('.hero-meta').textContent, /234 位思想家.*1248 条观点.*422 条书目/);
     await submit('服从不等于忠诚。');
     assert.match(q('.lane.support').textContent, /黑格尔/);
     assert.match(q('.lane.oppose').textContent, /韩非/);
@@ -175,7 +175,7 @@ test('the expanded directory keeps filters and pages, and connects a view to bot
 test('oral traditions, works with coauthors and supplementary book readings have usable links', async () => {
   const { w, q, d, errors, navigate, fill, submit, downloads } = open('#/thinker/socrates');
   try {
-    assert.equal(d.querySelectorAll('.view-summary').length, 4);
+    assert.equal(d.querySelectorAll('.view-summary').length, 5);
     assert.match(q('.start-reading').textContent, /柏拉图/);
     assert.equal(q('.book-card'), null);
     assert(q('.network a'));
@@ -201,6 +201,48 @@ test('oral traditions, works with coauthors and supplementary book readings have
     assert.equal(downloads.length, 1);
     await submit('《谁之正义？何种合理性？》');
     assert.equal(q('.resource-list a').hash, '#/book/macintyre-b2');
+    assert.deepEqual(errors, []);
+  } finally {
+    w.close();
+  }
+});
+
+test('recent views open by hash, survive detail navigation and lead to direct sources and debates', async () => {
+  const { q, d, w, fill, navigate, submit, errors } = open('#/ideas/new');
+  try {
+    assert.match(q('#list-count').textContent, /372 条观点/);
+    assert.equal(q('[data-filter="本次新增"]').getAttribute('aria-pressed'), 'true');
+    fill('#catalog-search', '弗洛伊德 移情');
+    const card = q('.idea-card a[href="#/view/freud-transference"]');
+    assert(card);
+    await navigate(card.hash);
+    assert.match(q('.detail-layout').textContent, /想一想/);
+    assert(q('.aside-panel a[href$="#LECTURE_27"]'));
+    assert.equal(q('.crumb a').hash, '#/ideas/new');
+    await navigate(q('.crumb a').hash);
+    assert.equal(q('#catalog-search').value, '弗洛伊德 移情');
+    fill('#catalog-search', '');
+    q('[data-filter="全部"]').click();
+    assert.match(q('#list-count').textContent, /1248 条观点/);
+    assert.equal(w.location.hash, '#/ideas');
+    q('[data-filter="有同题对读"]').click();
+    assert.match(q('#list-count').textContent, /157 条观点/);
+    assert.equal(w.location.hash, '#/ideas/paired');
+    q('[data-filter="本次新增"]').click();
+    assert.equal(w.location.hash, '#/ideas/new');
+    await navigate('#/thinker/lacan');
+    assert.equal(d.querySelectorAll('.view-summary').length, 8);
+    assert.equal(d.querySelectorAll('.new-label').length, 4);
+    await navigate('#/compare');
+    await submit('拉康的客体小a');
+    assert.equal(q('.resource-list a').hash, '#/view/lacan-object-a');
+    assert.match(q('.analysis .focus').textContent, /欲望/);
+    assert.equal(q('.topic-list a').hash, '#/topic/satisfaction');
+    await navigate(q('.topic-list a').hash);
+    assert.match(q('.lane.support').textContent, /伊壁鸠鲁/);
+    assert.match(q('.lane.oppose').textContent, /拉康/);
+    q('[data-side="1"]').click();
+    assert.match(q('.lane.support').textContent, /拉康/);
     assert.deepEqual(errors, []);
   } finally {
     w.close();
