@@ -854,6 +854,7 @@ input::placeholder {
   margin-bottom: 1rem;
   max-height: min(42rem, 65vh);
   overflow: auto;
+  scrollbar-color: #8da69a transparent;
   padding: 0.45rem;
   margin-inline: -0.45rem;
 }
@@ -906,6 +907,40 @@ input::placeholder {
   color: var(--ink);
   margin: 0.6rem 0;
 }
+.fact-note article {
+  border-top: 1px solid #d9c4b9;
+  margin-top: 0.8rem;
+  padding-block: 0.85rem 0.35rem;
+}
+.mentioned-books {
+  border-top: 1px solid #d8d5c7;
+  margin-top: 0.7rem;
+  padding-top: 0.7rem;
+  font-size: 0.93rem;
+}
+.mentioned-books p,
+.method-limit {
+  color: var(--sub);
+  margin-top: 0.4rem;
+  font-size: 0.9rem;
+}
+.reasoning-note {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4rem 1rem;
+  flex-wrap: wrap;
+  border-radius: 6px;
+  background: var(--mint);
+  color: var(--green);
+  padding: 0.85rem 1.1rem;
+  margin: -0.85rem 0 1.5rem;
+  font-size: 0.95rem;
+}
+.reasoning-note.caution {
+  display: grid;
+  background: var(--rose);
+  color: var(--terracotta);
+}
 .fact-note summary,
 .excerpt summary {
   font-weight: 600;
@@ -949,6 +984,25 @@ input::placeholder {
   flex-wrap: wrap;
   color: var(--sub);
   margin: 0.75rem 0;
+}
+.reading-steps {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  font-variant-numeric: tabular-nums;
+  margin-left: auto;
+}
+.reading-steps button {
+  min-height: 44px;
+  font-weight: 600;
+  color: var(--green);
+}
+.reading-steps button:hover:enabled {
+  text-decoration: underline;
+}
+.reading-steps button:disabled {
+  opacity: 0.5;
+  cursor: default;
 }
 .fragment-picker select,
 #catalog-group {
@@ -1172,6 +1226,15 @@ input::placeholder {
   }
 }
 @media (max-width: 620px) {
+  .fragment-picker {
+    gap: 0.1rem 0.55rem;
+  }
+  .reading-steps {
+    order: 1;
+  }
+  .fragment-picker select {
+    order: 2;
+  }
   .reading-map {
     grid-template-columns: 1fr;
     max-height: 55vh;

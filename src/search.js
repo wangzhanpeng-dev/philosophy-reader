@@ -1,4 +1,5 @@
 import { buildRelatedIndex, relatedViews } from './related.js';
+import { evidenceCheck, reasoningFor } from './reasoning.js';
 
 // Topic retrieval and stance evidence are deliberately separate. A subject word
 // such as “人性” may suggest a debate without stating a position in it.
@@ -193,11 +194,17 @@ function describe(text) {
     value = value.replace(reportPrefix, '');
     reported = true;
   }
-  if (reportedOpinion.test(value)) reported = true;
+  if (
+    reportedOpinion.test(value) ||
+    /《[^》]+》[^。！？]{0,20}(?:表达|认为|说过|说到|提到|写道|提出|主张|指出)/u.test(value)
+  )
+    reported = true;
   value = value.replace(/^(?:我|我们)(?:认为|觉得|相信|主张|同意|赞成|赞同|认同)\s*/u, '');
   const question =
     /[?？]|(?:吗|呢)[。！!”」]?$/u.test(value) ||
-    /^(?:请问|为何|为什么|如何|怎样|什么是|能否|是否)/u.test(value) ||
+    /^(?:请问|为何|为什么|如何|怎样|什么是|能否|是否|(?:要|需要|应当|应该|得)?(?:留意|看看|注意|考察|判断|想想|核实).{0,32}是否)/u.test(
+      value,
+    ) ||
     /是不是|该不该|会不会|(?<![功本性技才可])能不能|究竟[^，。]{0,12}(?:还是|有多)/u.test(value);
   return { text, value, reverse, reported, question };
 }
@@ -411,6 +418,15 @@ function* clauseWindows(text) {
   }
 }
 
+function mentionedBooks(text, index) {
+  const books = new Map();
+  for (const [, title] of text.matchAll(/《([^《》\r\n]{1,100})》/gu)) {
+    for (const entry of index.titles.get(titleKey(title)) ?? [])
+      if (entry.kind === 'book') books.set(entry.item.id, entry.item);
+  }
+  return [...books.values()];
+}
+
 function evidence(segment, hit, index) {
   const words = hit.kind === 'topic' ? index.vocabulary.get(hit.item.id) : hit.items?.[0]?.clues;
   if (!words) return segment;
@@ -420,7 +436,7 @@ function evidence(segment, hit, index) {
     if (text.includes(word.toLowerCase()) && !clues.some((clue) => clue.includes(word)))
       clues.push(word);
   }
-  return { ...segment, clues };
+  return { ...segment, clues, books: mentionedBooks(segment.text, index) };
 }
 
 // Keep context for claims split over a sentence boundary, but never connect
@@ -450,11 +466,6 @@ function bridge(previous, part, passage) {
   return describe(passage.slice(previous.start, part.end));
 }
 
-const measurement =
-  /(?:\d+(?:\.\d+)?\s*(?:%|％|成|倍|年|个月|周|天|小时|分钟|毫克)|百分之[一二三四五六七八九十百\d]+)/u;
-const statistic =
-  /平均|持续|含量|浓度|研究|调查|统计|实验|比例|概率|寿命|数据|高峰|周期|占比|显示|表明|%|％|百分之/u;
-
 function* passageSegments(passage, index) {
   for (const line of passage.matchAll(/[^\r\n]+/gu)) {
     const text = line[0].trim();
@@ -479,7 +490,8 @@ function readSegment(part, lookup, index) {
       if (!full && (!candidate.certain || candidate.score < 0.95)) continue;
       const old = found.get(candidate.item.id);
       if (old?.certain) {
-        if (candidate.certain && old.side === candidate.side) old.sources.push(segment);
+        if (candidate.certain && (old.side === candidate.side || segment.question))
+          old.sources.push(segment);
         continue;
       }
       found.set(candidate.item.id, {
@@ -500,7 +512,9 @@ function readSegment(part, lookup, index) {
     }
   }
   if (found.size) {
-    const hits = [...found.values()];
+    const candidates = [...found.values()];
+    // Prefer the actual statement over coincidental subject words nearby.
+    const hits = candidates.some((h) => h.certain) ? candidates.filter((h) => h.certain) : candidates;
     for (const m of hits) {
       // A single argument benefits from its premise and consequence. With
       // several arguments, retain every independent span for the same one.
@@ -513,6 +527,11 @@ function readSegment(part, lookup, index) {
             );
       m.evidence = sources.map((s) => evidence(s, m, index));
       m.segment = m.evidence[0];
+      if (m.segment.question) m.side = null;
+      // The named work may precede a shorter quotation by a colon.
+      if (part.reported && !m.segment.books.length && part.text.includes('《')) {
+        m.segment.books = mentionedBooks(part.text, index);
+      }
       delete m.sources;
       m.alternatives = m.alternatives.filter((a) => !found.has(a.item.id));
     }
@@ -542,8 +561,8 @@ export async function findReadings(passage, index, isCurrent = () => true) {
     previous = part;
     if (seen.has(part.text)) continue;
     seen.add(part.text);
-    const numeric = measurement.test(part.text) && statistic.test(part.text);
-    if (numeric) facts.push(part.text);
+    const check = evidenceCheck(part.text);
+    if (check) facts.push(part.text);
     // Bounded to this sentence, even when reading a book-length passage.
     const cache = new Map();
     const lookup = (segment) => {
@@ -552,8 +571,8 @@ export async function findReadings(passage, index, isCurrent = () => true) {
       return cache.get(key);
     };
     let matches = readSegment(part, lookup, index);
-    if (numeric) matches = matches.filter((m) => (m.kind === 'topic' ? m.certain : m.kind === 'view'));
-    if (!part.exact && !numeric && !matches.some((m) => m.kind === 'view' || m.certain)) {
+    if (check) matches = matches.filter((m) => (m.kind === 'topic' ? m.certain : m.kind === 'view'));
+    if (!part.exact && !check && !matches.some((m) => m.kind === 'view' || m.certain)) {
       const pair = bridge(prior, part, passage);
       const joined = pair && lookup(pair);
       if (
@@ -565,6 +584,17 @@ export async function findReadings(passage, index, isCurrent = () => true) {
         matches = [{ ...joined, segment: evidence(pair, joined, index), connected: true }];
       }
     }
+    // Detect reasoning outside the debate catalogue too. Never turn an
+    // inference pattern into supposed support for the user's conclusion.
+    if (!matches.length && !part.exact && !part.question && !check) {
+      const reasoning = reasoningFor(part.text);
+      if (reasoning)
+        matches.push({
+          kind: 'argument',
+          reasoning,
+          segment: { ...part, clues: reasoning.clues, books: mentionedBooks(part.text, index) },
+        });
+    }
     for (const m of matches) {
       if (m.kind !== 'topic') {
         hits.push(m);
@@ -573,7 +603,10 @@ export async function findReadings(passage, index, isCurrent = () => true) {
       const key = m.item.id + '/' + m.side;
       const existing = grouped.get(key);
       m.evidence ??= [m.segment];
+      if (check && m.evidence.some((span) => evidenceCheck(span.text))) m.check = check;
+      if (!m.segment.question && !m.segment.reverse) m.reasoning = reasoningFor(m.segment.text);
       if (existing) {
+        existing.check ??= m.check;
         for (const span of m.evidence)
           if (!existing.evidence.some((e) => e.text === span.text)) existing.evidence.push(span);
       } else {
@@ -581,7 +614,7 @@ export async function findReadings(passage, index, isCurrent = () => true) {
         grouped.set(key, m);
       }
     }
-    if (!numeric && matches.every((h) => h.kind === 'topic' && !h.certain)) {
+    if (!check && matches.every((h) => h.kind === 'argument' || (h.kind === 'topic' && !h.certain))) {
       for (const entry of relatedViews(part.text, index.related)) {
         const old = suggestions.get(entry.item.id);
         if (!old || old.score < entry.score) suggestions.set(entry.item.id, { ...entry, segment: part });

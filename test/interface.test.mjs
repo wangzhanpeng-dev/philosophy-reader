@@ -129,7 +129,7 @@ test('the expanded directory keeps filters and pages, and connects a view to bot
   const { q, w, d, navigate, fill, errors, submit } = open('#/ideas');
   try {
     assert.equal(q('nav [aria-current=page]').dataset.tab, 'ideas');
-    assert.match(q('#list-count').textContent, /1253 条观点/);
+    assert.match(q('#list-count').textContent, /1261 条观点/);
     assert.equal(d.querySelectorAll('.idea-card').length, 24);
     assert.equal(q('#catalog-group').options.length, 15);
     assert.match(q('#philosophy-web-license').textContent, /Copyright \(c\) 2026 Jakub/);
@@ -160,7 +160,7 @@ test('the expanded directory keeps filters and pages, and connects a view to bot
     q('[data-side="1"]').click();
     assert.match(q('.lane.support').textContent, /诺齐克/);
     await navigate('#/compare');
-    assert.match(q('.hero-meta').textContent, /234 位思想家.*1253 条观点.*422 条书目/);
+    assert.match(q('.hero-meta').textContent, /235 位思想家.*1261 条观点.*423 条书目/);
     await submit('服从不等于忠诚。');
     assert.match(q('.lane.support').textContent, /黑格尔/);
     assert.match(q('.lane.oppose').textContent, /韩非/);
@@ -210,7 +210,7 @@ test('oral traditions, works with coauthors and supplementary book readings have
 test('recent views open by hash, survive detail navigation and lead to direct sources and debates', async () => {
   const { q, d, w, fill, navigate, submit, errors } = open('#/ideas/new');
   try {
-    assert.match(q('#list-count').textContent, /377 条观点/);
+    assert.match(q('#list-count').textContent, /385 条观点/);
     assert.equal(q('[data-filter="本次新增"]').getAttribute('aria-pressed'), 'true');
     fill('#catalog-search', '弗洛伊德 移情');
     const card = q('.idea-card a[href="#/view/freud-transference"]');
@@ -223,10 +223,10 @@ test('recent views open by hash, survive detail navigation and lead to direct so
     assert.equal(q('#catalog-search').value, '弗洛伊德 移情');
     fill('#catalog-search', '');
     q('[data-filter="全部"]').click();
-    assert.match(q('#list-count').textContent, /1253 条观点/);
+    assert.match(q('#list-count').textContent, /1261 条观点/);
     assert.equal(w.location.hash, '#/ideas');
     q('[data-filter="有同题对读"]').click();
-    assert.match(q('#list-count').textContent, /180 条观点/);
+    assert.match(q('#list-count').textContent, /212 条观点/);
     assert.equal(w.location.hash, '#/ideas/paired');
     q('[data-filter="本次新增"]').click();
     assert.equal(w.location.hash, '#/ideas/new');
@@ -290,6 +290,43 @@ test('a multi-issue report is navigable, quotes repeated evidence safely and sep
     q('[data-example=passage]').click();
     await new Promise((resolve) => setTimeout(resolve, 20));
     assert.equal(d.querySelectorAll('[data-reading]').length, 4);
+    assert.deepEqual(errors, []);
+  } finally {
+    w.close();
+  }
+});
+test('citations, reading checks, adjacent navigation and evidence warnings work offline', async () => {
+  const { q, d, w, submit, navigate, errors } = open();
+  try {
+    await submit(
+      '弗罗姆在《爱的艺术》中提到，先了解自己，才能去爱人。了解自己就一定能找到幸福。老年人选择商品时更容易受到情绪影响。有调查说新鲜感平均持续8个月，因此多数感情都在第二年结束。',
+    );
+    assert.equal(q('#piece').options.length, 4);
+    assert.match(q('.reasoning-note').textContent, /必要条件/);
+    assert.match(q('.mentioned-books').textContent, /核实/);
+    assert(q('[data-step="-1"]').disabled);
+    await navigate(q('.mentioned-books a[href^="#/book/"]').hash);
+    assert.equal(q('h1').textContent, '《爱的艺术》');
+    await navigate('#/thinker/fromm');
+    assert.equal(d.querySelectorAll('.view-summary').length, 6);
+    assert(q('a[href="#/book/art-of-loving"]'));
+    assert(!q('.network'));
+    await navigate('#/compare');
+    q('[data-step="1"]').click();
+    assert.match(q('.reasoning-note').textContent, /充分条件/);
+    q('[data-step="1"]').click();
+    assert.match(q('.caution').textContent, /群体差异/);
+    q('[data-step="1"]').click();
+    assert.match(q('.caution').textContent, /平均值不能/);
+    assert(q('[data-step="1"]').disabled);
+    assert.equal(d.querySelectorAll('.fact-note blockquote').length, 2);
+    q('[data-step="-1"]').click();
+    assert.equal(q('#piece').value, '2');
+    await submit('只要增设自行车道，通勤就会更快。');
+    assert(q('.method-limit'));
+    assert(!q('.lanes'));
+    assert(!q('[data-act=export]'));
+    assert(q('.analysis article a[href^="#/view/"]'));
     assert.deepEqual(errors, []);
   } finally {
     w.close();

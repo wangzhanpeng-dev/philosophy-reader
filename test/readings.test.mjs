@@ -130,7 +130,12 @@ test('the pinned Philosophy Web names, titles, ideas and relationships are repre
         assert.equal(item.sourceIndex, i, item.id);
         return item.original;
       });
-  const entries = catalog.people.map((p) => [
+  const originals = catalog.people.filter((p) => Number.isInteger(p.webLine));
+  assert.deepEqual(
+    catalog.people.filter((p) => !originals.includes(p)).map((p) => p.id),
+    ['fromm'],
+  );
+  const entries = originals.map((p) => [
     p.id,
     upstream(catalog.books, p.id),
     upstream(catalog.views, p.id),
@@ -148,9 +153,9 @@ test('the pinned Philosophy Web names, titles, ideas and relationships are repre
     entries.reduce((n, p) => n + p[2].length, 0),
     757,
   );
-  assert.equal(catalog.books.length, 422);
-  assert.equal(catalog.views.length, 1253);
-  assert.equal(catalog.books.filter((b) => b.first && b.ask).length, 35);
+  assert.equal(catalog.books.length, 423);
+  assert.equal(catalog.views.length, 1261);
+  assert.equal(catalog.books.filter((b) => b.first && b.ask).length, 36);
   assert.equal(catalog.views.filter((v) => v.limit).length, 50);
   const connections = read('connections');
   assert.equal(digest(connections), '745c51fe41e0dba1dd1c5a68cf289072e7527c3340a0edf960889e08ea543d8e');
@@ -202,9 +207,9 @@ test('all Chinese titles, names and full claims survive punctuation when pasted 
 test('the new readings cover every author, with source locations and working comparison links', () => {
   const additions = catalog.views.filter((v) => v.edition === 3);
   assert.equal(additions.length, 372);
-  assert.equal(new Set(additions.map((v) => v.author)).size, catalog.people.length);
+  assert.equal(new Set(additions.map((v) => v.author)).size, 234);
   assert.equal(new Set(catalog.views.map((v) => v.author + '/' + v.title)).size, catalog.views.length);
-  assert.equal(debates.length, 61);
+  assert.equal(debates.length, 72);
   for (const v of additions) {
     assert(v.passage.trim(), v.id);
     if (v.reading) {
@@ -215,8 +220,8 @@ test('the new readings cover every author, with source locations and working com
   const subjects = new Set(
     debates.flatMap((t) => t.positions.flatMap((p) => [...p.support, ...p.oppose].map((e) => e.view))),
   );
-  assert.equal(additions.filter((v) => subjects.has(v.id)).length, 41);
-  assert.equal(subjects.size, 180);
+  assert.equal(additions.filter((v) => subjects.has(v.id)).length, 42);
+  assert.equal(subjects.size, 212);
   const latest = catalog.views.filter((v) => v.edition === 4);
   assert.equal(latest.length, 5);
   assert(latest.every((v) => subjects.has(v.id) && v.book && v.passage && v.ask));
@@ -370,4 +375,112 @@ test('all stored debate phrases remain unambiguous through the full passage pipe
           text,
         );
       }
+});
+
+test('supplementary works and people are mapped without changing upstream records', async () => {
+  const entries = catalog.views.filter((v) => v.edition === 5);
+  assert.equal(entries.length, 8);
+  assert(entries.every((v) => v.ask && v.passage && v.book));
+  assert.equal(entries.filter((v) => v.author === 'fromm').length, 6);
+  assert.equal(
+    new Set(catalog.views.filter((v) => v.edition >= 3).map((v) => v.author)).size,
+    catalog.people.length,
+  );
+  for (const [query, id] of [
+    ['弗罗姆', 'fromm'],
+    ['Erich Fromm', 'fromm'],
+    ['弗洛姆的《爱的艺术》', 'art-of-loving'],
+    ['The Art of Loving', 'art-of-loving'],
+    ['弗洛姆的爱的能力', 'fromm-practice'],
+  ]) {
+    const { hits } = await findReadings(query, index);
+    assert.equal(hits[0]?.items?.[0]?.item.id, id, query);
+  }
+  const quote = await findReadings('《爱的艺术》里说过，只有认识自己，才懂得去爱。', index);
+  assert.equal(quote.hits[0].segment.books[0].id, 'art-of-loving');
+  assert(quote.hits[0].segment.reported);
+  assert.equal(quote.hits[0].reasoning.id, 'necessary');
+  assert.equal(
+    (await findReadings('《某未收录文集》写道，只有认识自己才会爱别人。', index)).hits[0].segment.books
+      .length,
+    0,
+  );
+});
+test('distinct claims in relationship advice remain tied to the original clauses', async () => {
+  const passage = [
+    '先了解自己，才能去爱别人。了解自己就一定能找到幸福。',
+    '恋人可以提前约好各自的开支，减少日后的争执。结婚前需要权衡两个人的收入和感情。',
+    '老年人选择商品时更容易受到情绪影响。有调查说新鲜感平均持续8个月，因此多数感情都在第二年结束。',
+    '两位同事对同一封信的理解很不一样，甜言蜜语不代表真心，要留意关心是否只是一时的。',
+    '伴侣交往也要留有私人空间。有人认为，从书桌是否整洁就能判断一个人的能力。喜欢绘画的人，通常也喜欢摄影。',
+  ].join('\n');
+  const { hits, facts, related } = await findReadings(passage, index);
+  assert.deepEqual(
+    hits.map((h) => [h.item?.id, h.side]),
+    [
+      ['knowing-love', 0],
+      ['self-happiness', 0],
+      ['preparation', 0],
+      ['partnership', 0],
+      ['body-judgment', 0],
+      ['lasting-love', 0],
+      ['interpretation', 1],
+      ['sincerity', 1],
+      ['constancy', null],
+      ['boundaries', 0],
+      ['traits', 0],
+      ['analogy', 0],
+    ],
+  );
+  assert.equal(hits[0].reasoning.id, 'necessary');
+  assert.equal(hits[1].reasoning.id, 'sufficient');
+  assert.equal(hits[4].check.label, '群体差异');
+  assert.equal(hits[5].check.label, '平均数与多数');
+  assert(hits[8].segment.question);
+  assert.equal(facts.length, 2);
+  assert.equal(related.length, 0);
+  for (const h of hits) {
+    assert(h.evidence.every((e) => passage.includes(e.text)));
+    for (const p of h.item.positions) assert(p.support.length && p.oppose.length);
+  }
+});
+test('different wording, denial and proposed questions preserve the strength of the statement', async () => {
+  for (const [s, id, side] of [
+    ['不认识自己也能真诚地爱别人。', 'knowing-love', 1],
+    ['清楚自己的需要，并不意味着一定能幸福。', 'self-happiness', 1],
+    ['结婚的时候经济和感情哪个更重要？', 'partnership', null],
+    ['女生的决策未必完全由激素决定。', 'body-judgment', 1],
+    ['不能从一种偏好直接推断另一种。', 'analogy', 1],
+    ['他从措辞里看出了对方的关心。', 'interpretation', 0],
+    ['同样的话会被听成两种意思。', 'interpretation', 1],
+    ['人和人之间要有分寸感。', 'boundaries', 0],
+    ['就凭这一个细节不能判断一个人的品格。', 'traits', 1],
+  ]) {
+    const { hits } = await findReadings(s, index);
+    assert.deepEqual(
+      hits.map((h) => [h.item?.id, h.side]),
+      [[id, side]],
+      s,
+    );
+  }
+});
+test('unfamiliar subjects get an argument check without invented stances', async () => {
+  const text =
+    '只有参加社团，才会适应大学生活。只要小区增加路灯，治安就一定能改善。交通拥堵导致货运成本上升。戴眼镜的人通常都爱下棋。工作本质上是用时间换取报酬。';
+  const r = await findReadings(text, index);
+  assert.deepEqual(
+    r.hits.map((m) => m.reasoning?.id),
+    ['necessary', 'sufficient', 'cause', 'generalization', 'definition'],
+  );
+  for (const h of r.hits) {
+    assert.equal(h.kind, 'argument');
+    assert.equal(h.side, undefined);
+    assert(h.reasoning.views.every((id) => lookup.views.has(id)));
+    assert(text.includes(h.segment.text));
+  }
+  const irrelevant = await findReadings(
+    '他在发言稿中有过类似的表达。今天有空，我打算去书店。谢谢你分享这段文字。',
+    index,
+  );
+  assert.equal(irrelevant.hits.length, 0);
 });

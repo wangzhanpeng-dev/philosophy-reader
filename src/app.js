@@ -3,6 +3,7 @@ import catalog from '../data/catalog.json';
 import debates from '../data/debates.json';
 import cover from '../assets/academy.webp';
 import { makeIndex, findReadings, fold, exportArgdown } from './search.js';
+import { evidenceCheck } from './reasoning.js';
 
 const { people, books, views } = catalog;
 const byId = (rows) => new Map(rows.map((x) => [x.id, x]));
@@ -174,6 +175,7 @@ function sourceLabel(person) {
   if (site === 'iep.utm.edu') return '互联网哲学百科 · 英文';
   if (site === 'en.wikipedia.org') return '英文维基百科';
   if (site === 'www.britannica.com') return '大英百科 · 英文';
+  if (site === 'fromm-online.org') return '弗洛姆官方资料库 · 英文';
   return '延伸阅读 · ' + site.replace(/^www\./, '');
 }
 
@@ -521,7 +523,7 @@ function authorPage(p) {
     (works.length ? '<div class="stack">' + works.map(bookCard).join('') + '</div>' : '') +
     '</div><aside class="aside-panel">' +
     debateLinks +
-    authorLinks(p) +
+    (p.supplement ? '' : authorLinks(p)) +
     '<h2>延伸资料</h2>' +
     ext(p.reference, sourceLabel(p)) +
     '</aside></div></section>'
@@ -686,7 +688,7 @@ function topicAnalysis(t, side, context) {
     '</p><' +
     heading +
     '>' +
-    h(t.question) +
+    h(context === 'result' && entry?.heading ? entry.heading : t.question) +
     '</' +
     heading +
     '><p class="focus">' +
@@ -812,6 +814,7 @@ function markClues(text, clues = []) {
 
 function excerpt(hit) {
   const sources = hit.evidence ?? [hit.segment];
+  const books = new Map(sources.flatMap((s) => s.books ?? []).map((b) => [b.id, b]));
   const mixed = sources.some(
     (s) => s.reported !== hit.segment.reported || s.question !== hit.segment.question,
   );
@@ -844,7 +847,64 @@ function excerpt(hit) {
         sources.slice(3).map(quote).join('') +
         '</details>'
       : '') +
+    (books.size
+      ? '<div class="mentioned-books">原文提及　' +
+        [...books.values()]
+          .map(
+            (b) =>
+              link('thinker', b.author, lookup.people.get(b.author).name) +
+              ' ' +
+              link('book', b.id, '《' + b.title + '》'),
+          )
+          .join('、') +
+        '<p>这里识别了书名。原文的转述和引语仍需对照相应版本核实。</p></div>'
+      : '') +
     '</div>'
+  );
+}
+
+function reasoningGuide(hit) {
+  if (hit.check)
+    return (
+      '<aside class="reasoning-note caution"><strong>需要核实 · ' +
+      h(hit.check.label) +
+      '</strong><p>' +
+      h(hit.check.note) +
+      '</p><p>下方只比较哲学解释，不能用来证实这项经验判断。</p></aside>'
+    );
+  if (hit.kind !== 'topic' || !hit.reasoning) return '';
+  return (
+    '<aside class="reasoning-note"><strong>推理检查 · ' +
+    h(hit.reasoning.label) +
+    '</strong><span>' +
+    h(hit.reasoning.question) +
+    '</span></aside>'
+  );
+}
+
+function argumentReading(hit) {
+  const r = hit.reasoning;
+  return (
+    '<section class="analysis related-readings"><p class="category">推理检查 · ' +
+    h(r.label) +
+    '</p><h2>' +
+    h(r.question) +
+    '</h2><p class="focus">' +
+    h(r.test) +
+    '</p><p class="method-limit">还没有直接对应的正反论证。以下观点提供检验这段推理的方法。</p>' +
+    r.views
+      .map((id) => {
+        const v = lookup.views.get(id);
+        return (
+          '<article>' +
+          link('view', id, lookup.people.get(v.author).name + ' · ' + v.title) +
+          '<p>' +
+          h(v.claim) +
+          '</p></article>'
+        );
+      })
+      .join('') +
+    '</section>'
   );
 }
 function factNote(facts) {
@@ -852,31 +912,75 @@ function factNote(facts) {
   return (
     '<details class="fact-note"><summary>有 ' +
     facts.length +
-    ' 处数据需要另行核实</summary>' +
-    facts.map((s) => '<blockquote>' + h(s) + '</blockquote>').join('') +
-    '<p>请核对原始研究、样本和测量方式。哲学论证无法验证具体的数字或时长。</p></details>'
+    ' 处说法需要另行核实</summary>' +
+    facts
+      .map((s) => {
+        const check = evidenceCheck(s);
+        return (
+          '<article><strong>' +
+          h(check.label) +
+          '</strong><blockquote>' +
+          h(s) +
+          '</blockquote><p>' +
+          h(check.note) +
+          '</p></article>'
+        );
+      })
+      .join('') +
+    '</details>'
   );
 }
 function resultLabel(hit) {
-  if (hit.kind === 'topic') return hit.item.question;
+  if (hit.kind === 'topic') return hit.item.positions[hit.side]?.heading ?? hit.item.question;
   if (hit.kind === 'view') return hit.item.title;
+  if (hit.kind === 'argument') return hit.reasoning.question;
   const first = hit.items[0].item;
   return first.name ?? first.title;
+}
+function readingPicker(report, options) {
+  const count = report.hits.length;
+  if (count < 2) return '';
+  const nav = (step, text) => {
+    const target = state.selection + step;
+    return (
+      '<button type="button" data-step="' +
+      step +
+      '"' +
+      (target < 0 || target >= count ? ' disabled' : '') +
+      '>' +
+      text +
+      '</button>'
+    );
+  };
+  return (
+    '<div class="fragment-picker"><label for="piece">当前对读</label><select id="piece">' +
+    options +
+    '</select><div class="reading-steps">' +
+    nav(-1, '上一条') +
+    '<span>' +
+    (state.selection + 1) +
+    ' / ' +
+    count +
+    '</span>' +
+    nav(1, '下一条') +
+    '</div></div>'
+  );
+}
+function readingHint(m) {
+  if (m.check) return '需核实 · ' + m.check.label;
+  if (m.segment.question) return '原文提问';
+  if (m.segment.reported) return '原文转述';
+  if (m.kind === 'argument') return '推理检查 · ' + m.reasoning.label;
+  if (m.kind !== 'topic') return '相关条目';
+  if (m.side === null) return '立场待选';
+  return m.reasoning?.label ?? m.item.field;
 }
 function outline(report) {
   if (report.hits.length < 2) return '';
   const cards = report.hits
     .map((m, i) => {
       const thesis = m.kind === 'topic' ? m.item.positions[m.side]?.claim : null;
-      const hint = m.segment.question
-        ? '原文提问'
-        : m.segment.reported
-          ? '原文转述'
-          : m.kind === 'topic'
-            ? thesis
-              ? m.item.field
-              : '立场待选'
-            : '相关条目';
+      const hint = readingHint(m);
       const info = thesis ?? m.segment.text;
       return (
         '<button type="button" data-reading="' +
@@ -887,6 +991,7 @@ function outline(report) {
         String(i + 1).padStart(2, '0') +
         '　' +
         h(hint) +
+        (m.evidence?.length > 1 ? ' · ' + m.evidence.length + ' 处原文' : '') +
         '</span><strong>' +
         h(resultLabel(m)) +
         '</strong><span>' +
@@ -896,7 +1001,7 @@ function outline(report) {
     })
     .join('');
   return (
-    '<p class="outline-intro">按原文顺序列出相近的主张。选一条，核对原文和双方的理由。</p>' +
+    '<p class="outline-intro">按原文顺序列出线索。选一条核对原文，查看论证和阅读出处。</p>' +
     '<div class="reading-map" role="group" aria-label="全文线索">' +
     cards +
     '</div>'
@@ -955,15 +1060,15 @@ function renderMatches() {
     outline(report) +
     factNote(report.facts) +
     '<div id="reading-detail">' +
-    (report.hits.length > 1
-      ? '<label class="fragment-picker">当前对读<select id="piece">' + options + '</select></label>'
-      : '') +
-    (hit.related ? '' : excerpt(hit)) +
-    (hit.kind === 'topic'
-      ? topicAnalysis(topic, side, 'result') + (hit.resources ? resourceLinks(hit.resources) : '')
-      : hit.kind === 'view'
-        ? viewLanes(hit)
-        : resourceLinks(hit)) +
+    readingPicker(report, options) +
+    (hit.related ? '' : excerpt(hit) + reasoningGuide(hit)) +
+    (hit.kind === 'argument'
+      ? argumentReading(hit)
+      : hit.kind === 'topic'
+        ? topicAnalysis(topic, side, 'result') + (hit.resources ? resourceLinks(hit.resources) : '')
+        : hit.kind === 'view'
+          ? viewLanes(hit)
+          : resourceLinks(hit)) +
     (alt.length
       ? '<div class="alternatives"><span>也可以换个问题读</span>' +
         alt
@@ -1158,12 +1263,18 @@ main.addEventListener('change', (event) => {
 main.addEventListener('click', (event) => {
   const b = event.target.closest('button');
   if (!b) return;
-  if (b.dataset.reading !== undefined) {
-    state.selection = Number(b.dataset.reading);
+  if (b.dataset.reading !== undefined || b.dataset.step) {
+    state.selection = b.dataset.step
+      ? state.selection + Number(b.dataset.step)
+      : Number(b.dataset.reading);
     renderMatches();
-    const target = document.getElementById('evidence') ?? document.getElementById('piece');
+    const target =
+      (b.dataset.step && document.querySelector('[data-step="' + b.dataset.step + '"]:enabled')) ||
+      document.getElementById('evidence') ||
+      document.getElementById('piece');
     target?.focus({ preventScroll: true });
     document.getElementById('reading-detail')?.scrollIntoView({ block: 'start' });
+    announce.textContent = resultLabel(state.report.hits[state.selection]);
     return;
   }
   if (b.dataset.example) {
