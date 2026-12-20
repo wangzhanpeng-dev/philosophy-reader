@@ -16,7 +16,8 @@
   --rose: #f5e9e2;
   --serif: AtlasSong, 'Songti SC', 'Noto Serif CJK SC', 'STSong', 'SimSun', serif;
   --sans:
-    -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif;
+    -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei',
+    sans-serif;
   font-family: var(--sans);
   color: var(--ink);
   background: var(--paper);
@@ -1417,4 +1418,636 @@ input::placeholder {
       color 0.16s,
       border-color 0.16s;
   }
+}
+
+/* A consistent strip for moving between the original text, checks and sources. */
+.header-bar nav a {
+  white-space: nowrap;
+}
+.header-bar nav {
+  gap: clamp(0.9rem, 2.5vw, 2rem);
+}
+.header-bar {
+  gap: 1.25rem;
+}
+.route-summary,
+.journal-actions,
+.logic-commands,
+.topics-header,
+.thought-head,
+.source-row,
+.journal-summary,
+.near-debates,
+.journal-form fieldset {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.65rem 1rem;
+}
+.route-summary {
+  margin: 0.25rem 0 1.1rem;
+  padding: 0.85rem 1.15rem;
+  background: var(--mint);
+  color: var(--green);
+  border-radius: 9px;
+}
+.route-summary span,
+.stance-key,
+.small-note,
+.journal-actions,
+.source-row,
+.logic-check h3,
+.node-kicker,
+.role {
+  font-size: 0.9rem;
+}
+.route-link {
+  font-weight: 700;
+}
+.route-link:hover,
+.mini-debate:hover,
+.back-result:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+.route-summary .text-link {
+  margin-left: auto;
+  font-size: 0.92rem;
+}
+.stance-key {
+  padding-bottom: 1.15rem;
+}
+.match-note,
+.comparison,
+.earlier,
+.logic-check {
+  color: #554122;
+  background: #f6eedb;
+  border-radius: 7px;
+  padding: 0.8rem 1rem;
+  margin: 1rem 0;
+}
+.lane.qualify {
+  grid-column: 1/-1;
+  border-color: #9f804f;
+}
+.lane.qualify h3 {
+  color: #745525;
+}
+.lane.qualify i {
+  background: #f4ebd9;
+}
+.qualified-grid,
+.near-grid,
+.quote-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 1.1rem;
+}
+.qualified-grid > :only-child,
+.near-grid > :only-child {
+  grid-column: 1/-1;
+}
+.qualify .edge {
+  background: #fffdf7;
+}
+.edge {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.edge .source-clip,
+.search-quotes .source-clip {
+  margin: 0.65rem 0 0;
+}
+.source-clip summary,
+.semantic-block summary,
+.assumption summary,
+.write-note summary {
+  color: var(--green);
+  font-size: 0.94rem;
+  font-weight: 620;
+  line-height: 1.55;
+  padding: 0.4rem 0;
+}
+.source-clip summary {
+  font-size: 0.88rem;
+}
+.source-clip summary:hover,
+.semantic-block summary:hover,
+.assumption summary:hover,
+.write-note summary:hover {
+  color: var(--terracotta);
+}
+.source-quotation,
+.edge .source-quotation {
+  font:
+    1.175rem/1.6 Georgia,
+    var(--serif);
+  margin: 0.8rem 0;
+  padding-left: 1rem;
+  border-left: 2px solid #ae946b;
+  overflow-wrap: anywhere;
+}
+.source-note,
+.edge .source-note {
+  line-height: 1.8;
+}
+.source-note b {
+  color: var(--green);
+  font-size: 0.88rem;
+  margin-right: 0.4rem;
+}
+.source-row {
+  margin-top: 0.8rem;
+}
+.book-quotes,
+.detail-layout .source-clip,
+.detail-layout .write-note {
+  margin: 1rem 0 1.45rem;
+}
+.book-quotes .source-clip {
+  margin: 0.35rem 0;
+}
+.catalog-extra,
+.back-result {
+  margin-top: 0.9rem;
+}
+.back-result {
+  margin-bottom: 1rem;
+}
+.search-desk,
+.semantic-block,
+.logic-paper,
+.source-paper,
+.thought,
+.blank-state,
+.lens {
+  min-width: 0;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  border-radius: 11px;
+  padding: clamp(1rem, 2.3vw, 1.7rem);
+  overflow-wrap: anywhere;
+}
+.search-desk {
+  margin: 1.7rem 0 2rem;
+}
+#meaning-search label,
+.journal-form > label {
+  display: block;
+  color: var(--green);
+  font-weight: 600;
+}
+#meaning-search > div {
+  display: flex;
+  margin: 0.55rem 0;
+  gap: 0.65rem;
+}
+#meaning-search input,
+.journal-form input[name='claim'] {
+  min-width: 0;
+  padding: 0.7rem 0.85rem;
+  border: 1px solid #bdc9c0;
+  background: white;
+  border-radius: 7px;
+  color: var(--ink);
+  flex: 1;
+}
+#meaning-search button {
+  flex: none;
+}
+#meaning-results:not(:empty) {
+  border-top: 1px solid var(--line);
+  margin-top: 1rem;
+  padding-top: 1rem;
+}
+.near-debates {
+  margin: 1rem 0;
+  gap: 0.55rem;
+}
+.mini-debate {
+  min-height: 42px;
+  padding: 0.55rem 0.8rem;
+  background: var(--mint);
+  color: var(--green);
+  border-radius: 6px;
+  font-weight: 580;
+  text-align: left;
+}
+.near-grid article,
+.search-quotes,
+.revision {
+  border-top: 1px solid var(--line);
+  padding: 1rem 0 0.4rem;
+  margin-top: 0.5rem;
+}
+.near-grid p,
+.logic-check p,
+.earlier {
+  margin-top: 0.4rem;
+}
+.near-grid h3,
+.search-quotes h3,
+.logic-paper h3 {
+  font-size: 1rem;
+}
+.semantic-block {
+  margin: 1rem 0;
+  padding: 0.75rem 1.1rem;
+}
+.semantic-block[open] {
+  padding-bottom: 1.3rem;
+}
+.semantic-block .small-note,
+.assumption p {
+  margin-top: 0.55rem;
+}
+.assumption {
+  margin: -0.1rem 0 1rem;
+  padding: 0.55rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+}
+.quote-grid {
+  gap: 1rem;
+}
+.source-paper h3 {
+  margin-top: 0.35rem;
+  font: 700 1.2rem/1.5 var(--serif);
+}
+.topics-header,
+.thought-head {
+  justify-content: space-between;
+  align-items: baseline;
+}
+.logic-intro {
+  margin-top: 2.5rem;
+}
+.logic-commands,
+.journal-actions,
+.journal-summary {
+  margin: 1.5rem 0;
+}
+.logic-layout {
+  display: grid;
+  grid-template-columns: minmax(255px, 0.86fr) minmax(0, 1.65fr);
+  gap: clamp(1.1rem, 3vw, 2rem);
+  align-items: start;
+}
+.logic-layout aside {
+  min-width: 0;
+}
+.logic-outline h2,
+.checks h2,
+.lens h2,
+.thought h2,
+.blank-state h2 {
+  font-size: 1.34rem;
+  margin-bottom: 0.75rem;
+}
+.logic-outline ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 60vh;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.logic-outline li + li {
+  margin-top: 0.32rem;
+}
+.logic-outline button,
+.checks button,
+.mini-node {
+  width: 100%;
+  display: grid;
+  text-align: left;
+  border-radius: 7px;
+  padding: 0.65rem 0.9rem;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.logic-outline button:hover,
+.checks button:hover,
+.mini-node:hover {
+  border-color: var(--green);
+}
+.logic-outline button:focus-visible,
+.mini-node:focus-visible {
+  outline-offset: -3px;
+}
+.node-kicker,
+.checks button span,
+.mini-node b {
+  color: var(--green);
+  font-size: 0.88rem;
+  font-weight: 640;
+  margin-bottom: 0.2rem;
+}
+.logic-outline button[aria-pressed='true'] {
+  color: white;
+  background: var(--green);
+  border-color: var(--green);
+}
+.logic-outline button[aria-pressed='true'] span {
+  color: white;
+}
+.logic-outline button[aria-pressed='true'] .node-kicker {
+  color: #cce3d2;
+}
+.checks {
+  margin: 1.6rem 0;
+}
+.checks button {
+  background: transparent;
+  border-color: transparent;
+  border-radius: 0;
+  border-top: 1px solid var(--line);
+}
+.checks button span {
+  color: var(--terracotta);
+}
+.logic-paper {
+  scroll-margin-top: 1rem;
+}
+.logic-paper h2 {
+  font-size: clamp(1.22rem, 2.1vw, 1.65rem);
+  margin: 0.65rem 0 1.05rem;
+  line-height: 1.65;
+}
+.connection {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  margin-bottom: 1rem;
+  gap: 0.8rem;
+}
+.connection > span {
+  font-size: 0.88rem;
+  color: var(--green);
+}
+.mini-node {
+  height: 100%;
+  display: block;
+}
+.mini-node b {
+  display: block;
+}
+.mini-node[aria-pressed='true'] {
+  background: var(--mint);
+  border-color: #6b8471;
+}
+.logic-check.evidence {
+  background: var(--rose);
+  color: #74351e;
+}
+.logic-check + h3,
+.logic-paper .small-note + h3 {
+  margin-top: 1.35rem;
+}
+.logic-paper .reading-steps {
+  margin: 1rem 0 0;
+  justify-content: space-between;
+}
+.write-note {
+  margin: 1.2rem 0 0.6rem;
+  background: var(--mint);
+  padding: 0.45rem 1rem;
+  border-radius: 8px;
+}
+.journal-form {
+  padding: 0.6rem 0 0.85rem;
+}
+.journal-form fieldset {
+  border: 0;
+  padding: 0;
+  margin: 1rem 0;
+  min-width: 0;
+}
+.journal-form fieldset legend {
+  padding: 0;
+  font-weight: 600;
+  margin-bottom: 0.4rem;
+}
+.journal-form fieldset label {
+  cursor: pointer;
+}
+.journal-form input[type='radio'] {
+  accent-color: var(--green);
+}
+.journal-form input[name='claim'],
+.journal-form textarea {
+  display: block;
+  width: 100%;
+  margin: 0.4rem 0 0.6rem;
+  font-weight: 400;
+}
+.note-claim {
+  font-size: 1.12rem;
+}
+.journal-summary {
+  gap: 0.65rem 1.5rem;
+}
+.journal-summary strong {
+  font: 700 1.6rem var(--serif);
+}
+.notebook {
+  max-width: 940px;
+  margin-inline: auto;
+}
+.journal-actions button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.thought,
+.lens {
+  margin-bottom: 1rem;
+}
+.thought .revision time {
+  font-size: 0.88rem;
+  color: var(--sub);
+  margin-right: 0.65rem;
+}
+.revision p,
+.blank-state p {
+  margin: 0.65rem 0;
+}
+.revision .own-note {
+  white-space: pre-wrap;
+  padding: 0.7rem 1rem;
+  border-left: 2px solid #ac915a;
+  background: #f7f6ee;
+}
+.revision button {
+  padding: 0.28rem 0;
+  margin-right: 1rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.revision [data-confirm] {
+  color: var(--terracotta);
+  font-weight: 650;
+}
+.lens div {
+  display: grid;
+  grid-template-columns: minmax(5rem, 1fr) 2fr 2rem;
+  gap: 1rem;
+  align-items: center;
+  padding: 0.25rem 0;
+}
+.lens meter {
+  width: 100%;
+  height: 0.8rem;
+  accent-color: var(--green);
+}
+.lens meter::-webkit-meter-optimum-value {
+  background: var(--green);
+}
+
+@media (max-width: 850px) {
+  .header-bar {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.35rem;
+    padding-top: 0.85rem;
+  }
+  .header-bar nav {
+    width: 100%;
+    justify-content: space-between;
+    gap: 0.45rem;
+    min-height: 45px;
+  }
+  .header-bar nav a {
+    font-size: 0.94rem;
+  }
+  .logic-layout {
+    grid-template-columns: minmax(210px, 1fr) minmax(0, 1.85fr);
+  }
+  .connection {
+    grid-template-columns: 1fr;
+    gap: 0.35rem;
+  }
+  .connection > span {
+    text-align: center;
+  }
+}
+@media (max-width: 680px) {
+  .logic-layout,
+  .qualified-grid,
+  .quote-grid,
+  .near-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .logic-layout aside {
+    display: contents;
+  }
+  .logic-layout .checks {
+    order: 3;
+  }
+  .logic-outline ol {
+    display: flex;
+    gap: 0.5rem;
+    max-height: 13rem;
+    scroll-snap-type: x proximity;
+  }
+  .logic-outline li {
+    flex: 0 0 min(76%, 20rem);
+    scroll-snap-align: start;
+  }
+  .logic-outline li + li {
+    margin: 0;
+  }
+  .logic-outline button {
+    height: 100%;
+    align-content: start;
+  }
+  .route-summary {
+    gap: 0.4rem 1rem;
+    font-size: 0.95rem;
+  }
+  .route-summary span {
+    order: 3;
+    width: 100%;
+  }
+  .route-summary .text-link {
+    margin: 0;
+  }
+  .header-bar nav {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: 0 1.1rem;
+  }
+  .header-bar nav a {
+    min-height: 38px;
+    font-size: 0.91rem;
+  }
+  .editor,
+  .form-actions,
+  .logic-layout > div {
+    min-width: 0;
+  }
+}
+@media (max-width: 510px) {
+  .header-bar nav {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0;
+  }
+  .header-bar nav a {
+    justify-content: center;
+  }
+  .header-bar nav a[aria-current]:after {
+    left: 12%;
+    right: 12%;
+  }
+  .journal-actions,
+  .logic-commands {
+    gap: 0.55rem;
+  }
+  #meaning-search button,
+  .logic-commands button {
+    padding-inline: 0.85rem;
+  }
+  #meaning-search input {
+    padding-inline: 0.6rem;
+  }
+}
+.together article {
+  padding: 1rem 0 0.25rem;
+  border-top: 1px solid var(--line);
+  margin: 0.6rem 0;
+}
+.together h3 {
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+.together p {
+  margin-top: 0.55rem;
+}
+.together p b {
+  font-size: 0.9rem;
+  color: var(--terracotta);
+}
+.together .near-debates {
+  margin: 0.65rem 0;
+}
+.review-note {
+  background: #f6f3eb;
+  padding: 1rem;
+  border-radius: 7px;
+  margin-block: 1rem;
+}
+.review-note h3 {
+  font-size: 1rem;
+  color: #744837;
+}
+.review-note p {
+  margin: 0.5rem 0;
+}
+.logic-commands {
+  gap: 0.5rem;
 }

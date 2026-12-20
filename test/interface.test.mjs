@@ -4,13 +4,13 @@ import { readFileSync } from 'node:fs';
 import { JSDOM, VirtualConsole } from 'jsdom';
 
 const html = readFileSync(new URL('../dist/index.html', import.meta.url), 'utf8');
-function open(hash = '#/compare') {
+function open(hash = '#/compare', base = 'file:///philosophy-atlas.html') {
   const errors = [],
     downloads = [];
   const logger = new VirtualConsole();
   logger.on('jsdomError', (e) => errors.push(e.message));
   const dom = new JSDOM(html, {
-    url: 'file:///philosophy-atlas.html' + hash,
+    url: base + hash,
     runScripts: 'dangerously',
     pretendToBeVisual: true,
     virtualConsole: logger,
@@ -32,7 +32,9 @@ function open(hash = '#/compare') {
   const q = (sel) => d.querySelector(sel);
   async function navigate(hash) {
     if (w.location.hash === hash) return;
-    const done = new Promise((resolve) => w.addEventListener('hashchange', resolve, { once: true }));
+    const done = new Promise((resolve) =>
+      w.addEventListener('hashchange', resolve, { once: true }),
+    );
     w.location.hash = hash;
     await done;
   }
@@ -45,9 +47,9 @@ function open(hash = '#/compare') {
     fill('#passage', value);
     q('#read-form').requestSubmit();
     const end = Date.now() + 3000;
-    while (q('#read-form').hasAttribute('aria-busy') && Date.now() < end)
+    while (q('#read-form')?.hasAttribute('aria-busy') && Date.now() < end)
       await new Promise((r) => setTimeout(r, 10));
-    assert(!q('#read-form').hasAttribute('aria-busy'));
+    assert(!q('#read-form')?.hasAttribute('aria-busy'));
   }
   return { w, d, q, errors, downloads, navigate, fill, submit };
 }
@@ -226,7 +228,7 @@ test('recent views open by hash, survive detail navigation and lead to direct so
     assert.match(q('#list-count').textContent, /1261 条观点/);
     assert.equal(w.location.hash, '#/ideas');
     q('[data-filter="有同题对读"]').click();
-    assert.match(q('#list-count').textContent, /212 条观点/);
+    assert.match(q('#list-count').textContent, /218 条观点/);
     assert.equal(w.location.hash, '#/ideas/paired');
     q('[data-filter="本次新增"]').click();
     assert.equal(w.location.hash, '#/ideas/new');
@@ -270,11 +272,11 @@ test('a multi-issue report is navigable, quotes repeated evidence safely and sep
     assert(q('.excerpt mark'));
     for (const e of d.querySelectorAll('.excerpt blockquote')) assert(text.includes(e.textContent));
     assert.match(q('.lane.support').textContent, /塞尔/);
-    assert.match(q('.lane.oppose').textContent, /雅斯贝尔斯/);
+    assert.match(q('.lane.qualify').textContent, /雅斯贝尔斯/);
     q('[data-side="1"]').click();
     q('[data-reading="3"]').click();
     assert.match(q('.lane.support').textContent, /孟子/);
-    assert.match(q('.lane.support').textContent, /弗洛伊德/);
+    assert.match(q('.lane.qualify').textContent, /弗洛伊德/);
     q('[data-act=export]').click();
     assert.equal(downloads.length, 1);
     await navigate(q('.lane.support .cover-link').hash);
@@ -327,6 +329,131 @@ test('citations, reading checks, adjacent navigation and evidence warnings work 
     assert(!q('.lanes'));
     assert(!q('[data-act=export]'));
     assert(q('.analysis article a[href^="#/view/"]'));
+    assert.deepEqual(errors, []);
+  } finally {
+    w.close();
+  }
+});
+
+test('a standalone file can browse original material, run a new query and follow an argument back to the result', async () => {
+  const { w, d, q, navigate, submit, errors, downloads, fill } = open('#/logic');
+  try {
+    await submit('只要多读两遍，就一定能理解。人性本善。');
+    assert(q('.connection'));
+    assert.match(q('.logic-check').textContent, /充分条件/);
+    q('[data-logic-export]').click();
+    assert.equal(downloads.length, 1);
+    q('.logic-outline [data-node="2"]').click();
+    assert.match(q('#logic-detail h2').textContent, /人性本善/);
+    const done = new Promise((resolve) =>
+      w.addEventListener('hashchange', resolve, { once: true }),
+    );
+    q('[data-return-reading]').click();
+    await done;
+    assert.match(q('.lane.support').textContent, /孟子/);
+    assert.match(q('.lane.support .source-quotation').textContent, /孺子/);
+    await navigate('#/passages');
+    assert.equal(d.querySelectorAll('.source-paper').length, 41);
+    fill('#meaning-query', '生命的终点令人畏惧');
+    q('#meaning-search').requestSubmit();
+    assert(q('#meaning-results a[href="#/topic/death"]'));
+    await navigate('#/topics');
+    fill('#meaning-query', '涨薪之后很快又觉得空虚，盼着下一次升职。');
+    q('#meaning-search').requestSubmit();
+    assert(q('#meaning-results a[href="#/view/schopenhauer-v2"]'));
+    await navigate('#/topic/satisfaction');
+    assert(q('.lane.qualify .source-clip'));
+    assert(q('.journal-form'));
+    assert.match(q('.journal-form').textContent, /只在本页/);
+    assert.deepEqual(errors, []);
+  } finally {
+    w.close();
+  }
+});
+
+test('local journal is opt-in, retains revisions, escapes text, exports and deletes individually', async () => {
+  const { w, d, q, navigate, submit, errors, downloads } = open(
+    '#/compare',
+    'https://atlas.example/',
+  );
+  try {
+    await submit('人性本善。这一小段私人的文字不应该被记录。');
+    assert.equal(w.localStorage.length, 0);
+    function note(position, message) {
+      const f = q('.journal-form');
+      f.querySelector('[value="' + position + '"]').checked = true;
+      f.querySelector('textarea').value = message;
+      f.requestSubmit();
+    }
+    note('赞同', '第一稿 <img src="bad" onerror="alert()">');
+    assert.equal(w.localStorage.length, 1);
+    const key = w.localStorage.key(0);
+    assert(!w.localStorage.getItem(key).includes('一小段私人'));
+    q('[data-side="1"]').click();
+    note('保留意见', '仍不确定');
+    await navigate('#/journal');
+    assert.equal(d.querySelectorAll('.revision').length, 2);
+    assert.match(q('.comparison').textContent, /不同回答/);
+    assert.match(q('.thought').textContent, /<img/);
+    assert(!q('.thought img'));
+    assert(q('.thought-head a').hash.endsWith('/1'));
+    q('[data-notes="export"]').click();
+    assert.equal(downloads.length, 1);
+    q('[data-remove]').click();
+    q('[data-keep-note]').click();
+    assert.equal(d.querySelectorAll('.revision').length, 2);
+    q('[data-remove]').click();
+    q('[data-confirm]').click();
+    assert.equal(d.querySelectorAll('.revision').length, 1);
+    assert.equal(JSON.parse(w.localStorage.getItem(key)).entries.length, 1);
+    await navigate('#/topic/embodiment');
+    note('赞同', '见生理层面');
+    await navigate('#/topic/sacrifice');
+    note('保留意见', '这里还要讨论动机');
+    await navigate('#/journal');
+    assert.match(q('.together').textContent, /冒险救人/);
+    assert.deepEqual(errors, []);
+  } finally {
+    w.close();
+  }
+});
+
+test('journal restores only valid records, imports once, and never runs note markup', async () => {
+  const { w, d, q, errors } = open('#/journal', 'https://atlas.example/');
+  try {
+    const input = {
+      version: 1,
+      entries: [
+        {
+          id: 'memo-1',
+          at: Date.now(),
+          topic: 'honesty',
+          side: 1,
+          position: '反对',
+          note: '<script>broken=true</script>',
+        },
+      ],
+    };
+    async function restore(data) {
+      const field = q('#notes-file');
+      Object.defineProperty(field, 'files', {
+        configurable: true,
+        value: [{ size: data.length, text: async () => data }],
+      });
+      field.dispatchEvent(new w.Event('change', { bubbles: true }));
+      await new Promise((r) => setTimeout(r, 5));
+    }
+    await restore(JSON.stringify(input));
+    assert.equal(d.querySelectorAll('.revision').length, 1);
+    assert(q('.review-note .text-link'));
+    assert(!q('.revision script'));
+    assert(!w.broken);
+    await restore(JSON.stringify(input));
+    assert.equal(d.querySelectorAll('.revision').length, 1);
+    input.entries[0].topic = 'missing';
+    await restore(JSON.stringify(input));
+    assert.match(q('#notes-message').textContent, /无法导入/);
+    assert.equal(d.querySelectorAll('.revision').length, 1);
     assert.deepEqual(errors, []);
   } finally {
     w.close();

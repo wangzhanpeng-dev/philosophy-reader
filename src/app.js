@@ -1,18 +1,31 @@
+import passages from '../data/passages.json';
+import { makeReader } from './interpret.js';
+import { createJournal } from './journal.js';
+import { workbench } from './workbench.js';
 import connections from '../data/connections.json';
 import catalog from '../data/catalog.json';
 import debates from '../data/debates.json';
 import cover from '../assets/academy.webp';
-import { makeIndex, findReadings, fold, exportArgdown } from './search.js';
+import { makeIndex, fold, exportArgdown } from './search.js';
 import { evidenceCheck } from './reasoning.js';
 
 const { people, books, views } = catalog;
 const byId = (rows) => new Map(rows.map((x) => [x.id, x]));
-const lookup = { people: byId(people), books: byId(books), views: byId(views), topics: byId(debates) };
+const lookup = {
+  people: byId(people),
+  books: byId(books),
+  views: byId(views),
+  topics: byId(debates),
+};
 const searchIndex = makeIndex(catalog, debates);
+const reader = makeReader(searchIndex, catalog, debates, passages);
 const main = document.querySelector('main');
 const announce = document.getElementById('announcement');
 const state = {
   input: '',
+  query: '',
+  node: 0,
+  jump: false,
   report: null,
   selection: 0,
   searchError: '',
@@ -61,7 +74,9 @@ const personViews = (id) => viewsByAuthor.get(id) ?? [];
 const personBooks = (id) => booksByAuthor.get(id) ?? [];
 const debatesByView = new Map();
 for (const topic of debates) {
-  const ids = new Set(topic.positions.flatMap((p) => [...p.support, ...p.oppose].map((e) => e.view)));
+  const ids = new Set(
+    topic.positions.flatMap((p) => [...p.support, ...p.oppose].map((e) => e.view)),
+  );
   for (const id of ids) addTo(debatesByView, id, topic);
 }
 const topicsFor = (v) => debatesByView.get(v.id) ?? [];
@@ -82,6 +97,19 @@ function syncIdeaFilter() {
 const parts = () => location.hash.replace(/^#\/?/, '').split('/').filter(Boolean);
 const page = () => parts()[0] || 'compare';
 
+const journal = createJournal({ h, link, lookup });
+const lab = workbench({
+  reader,
+  lookup,
+  state,
+  h,
+  link,
+  ext,
+  viewCitation,
+  passages,
+  journal,
+  resultLabel,
+});
 function hero() {
   return (
     '<section class="hero" aria-labelledby="hero-title"><div class="hero-copy"><p class="hero-meta">' +
@@ -91,10 +119,10 @@ function hero() {
     ' <span>／</span> ' +
     link('books', null, books.length + ' 条书目', 'hero-stat') +
     '</p>' +
-    '<h1 id="hero-title">同一个问题，<br>不同的哲学回答。</h1><p class="hero-desc">从你自己的一段话出发，比较哲学家的理由，再回到书中读他们如何论证。</p>' +
+    '<h1 id="hero-title">同一个问题，<br>不同的哲学回答。</h1><p class="hero-desc">输入一段话，找出其中的判断，比较哲学家的理由，再回到原典。</p>' +
     '<div class="hero-actions">' +
     action('focus-input', '开始文本对读', 'button ivory') +
-    link('thinkers', null, '浏览哲学家', 'hero-link') +
+    link('topics', null, '探索哲学辩论', 'hero-link') +
     '</div></div>' +
     '<figure><img src="' +
     cover +
@@ -109,11 +137,15 @@ const examples = {
   justice: '贫富差距应该有利于最穷的人。',
   machines: '答对问题不等于理解。',
 };
-function desk() {
+function desk(logic = false) {
   return (
-    hero() +
+    (logic
+      ? '<div class="page-heading logic-intro"><p class="overline">从一段话开始</p><h1>逻辑审查</h1><p class="intro">拆开论证的前提和结论，看看哪些推断还需要证据。</p></div>'
+      : hero()) +
     '<section id="desk" class="desk" aria-labelledby="desk-title"><div class="desk-grid"><div class="editor">' +
-    '<h2 id="desk-title">文本对读</h2><form id="read-form"><label for="passage">粘贴整段文字，逐条比较相近的哲学主张和反对理由。</label>' +
+    '<h2 id="desk-title">' +
+    (logic ? '输入文本' : '文本对读') +
+    '</h2><form id="read-form"><label for="passage">粘贴整段文字，逐条比较相近的哲学主张和反对理由。</label>' +
     '<textarea id="passage" rows="5" aria-describedby="input-note" placeholder="可以写一句判断，也可以贴入一段影评、随笔或对话。">' +
     h(state.input) +
     '</textarea>' +
@@ -197,7 +229,9 @@ const directory = {
     label: '搜索观点、哲学家或关键词',
     example: '例如：无知之幕、存在先于本质、无为',
     intro:
-      '本次新增 ' + addedCount + ' 条。点开观点读解释和出处，或选「有同题对读」比较不同哲学家的理由。',
+      '本次新增 ' +
+      addedCount +
+      ' 条。点开观点读解释和出处，或选「有同题对读」比较不同哲学家的理由。',
     filters: [...ideaFilters.keys()],
     card: ideaCard,
   },
@@ -332,7 +366,8 @@ function filteredSection(kind) {
     if (cfg.filter !== '全部') {
       if (cfg.filter === '本次新增' && !isNew(item)) return false;
       if (cfg.filter === '有同题对读' && !topicsFor(item).length) return false;
-      if (kind !== 'ideas' && cfg.filter !== (kind === 'books' ? item.level : item.era)) return false;
+      if (kind !== 'ideas' && cfg.filter !== (kind === 'books' ? item.level : item.era))
+        return false;
     }
     return words.every((word) => labels.some((x) => x.includes(word)));
   });
@@ -362,7 +397,10 @@ function catalogPage(kind) {
   const info = directory[kind],
     cfg = state.lists[kind];
   const options = groups
-    .map((group) => '<option' + (group === cfg.group ? ' selected' : '') + '>' + h(group) + '</option>')
+    .map(
+      (group) =>
+        '<option' + (group === cfg.group ? ' selected' : '') + '>' + h(group) + '</option>',
+    )
     .join('');
   const filters = info.filters
     .map(
@@ -385,6 +423,11 @@ function catalogPage(kind) {
     '</h1><p class="intro">' +
     info.intro +
     '</p></div>' +
+    (kind === 'books'
+      ? '<div class="catalog-extra">' +
+        link('passages', null, '查阅 ' + passages.length + ' 则原典选段') +
+        '</div>'
+      : '') +
     '<div class="catalog-tools"><label class="search-label"><span>' +
     info.label +
     '</span><input id="catalog-search" type="search" value="' +
@@ -427,7 +470,13 @@ function topicIndex() {
   return (
     '<section class="list-page"><div class="page-heading"><p class="overline">' +
     debates.length +
-    ' 个问题</p><h1>哲学问题</h1><p class="intro">选择一个争论，再比较同一问题下两种主张各自的理由。</p></div>' +
+    ' 个问题 · ' +
+    debates.length * 2 +
+    ' 项主张</p><h1>哲学辩论</h1><p class="intro">提出一个问题，或写下你的判断。选择相近的议题，比较双方的理由和适用范围。</p></div>' +
+    lab.searchBox() +
+    '<div class="topics-header"><h2>全部议题</h2>' +
+    link('passages', null, '浏览原典选段') +
+    '</div>' +
     topicItems(debates) +
     '</section>'
   );
@@ -471,7 +520,11 @@ function authorLinks(p) {
     Object.entries(byRelation)
       .map(([type, links]) =>
         links.length
-          ? '<div class="network"><h3>' + categories[type] + '</h3><p>' + links.join('、') + '</p></div>'
+          ? '<div class="network"><h3>' +
+            categories[type] +
+            '</h3><p>' +
+            links.join('、') +
+            '</p></div>'
           : '',
       )
       .join('') +
@@ -553,12 +606,15 @@ function bookPage(b) {
     '<div class="detail-layout"><div>' +
     (b.first ? detailBlock('从这里读起', b.first) : '') +
     (b.ask ? detailBlock('带着问题读', b.ask) : '') +
+    lab.byBook(b) +
     '<h2>书中的观点</h2><div class="stack">' +
     cited.map(viewSummary).join('') +
     '</div></div>' +
     '<aside class="aside-panel"><h2>版本与资料</h2>' +
     ext(b.url, b.source) +
-    (author.reference !== b.url ? '<p>' + ext(author.reference, sourceLabel(author)) + '</p>' : '') +
+    (author.reference !== b.url
+      ? '<p>' + ext(author.reference, sourceLabel(author)) + '</p>'
+      : '') +
     '<h2>作者</h2>' +
     authors.map((p) => '<p>' + link('thinker', p.id, p.name + '的观点与书目') + '</p>').join('') +
     '</aside></div></section>'
@@ -592,6 +648,8 @@ function viewPage(v) {
     h(v.claim) +
     '</p></header><div class="detail-layout"><div>' +
     detailBlock('怎样理解', v.reason) +
+    lab.citation(v) +
+    journal.form({ view: v.id }) +
     (v.context ? detailBlock('进一步读', v.context) : '') +
     (v.limit ? detailBlock('适用范围', v.limit) : '') +
     (v.ask ? detailBlock('想一想', v.ask) : '') +
@@ -619,7 +677,8 @@ function relatedThinkers(p) {
         if (!myLane.some((e) => ownIds.has(e.view))) continue;
         for (const e of otherLane) {
           const author = lookup.people.get(lookup.views.get(e.view).author);
-          if (author.id !== p.id && !pairings.has(author.id)) pairings.set(author.id, { author, t });
+          if (author.id !== p.id && !pairings.has(author.id))
+            pairings.set(author.id, { author, t });
         }
       }
     }
@@ -649,35 +708,51 @@ function edgeCard(edge, stance) {
     (b ? link('book', b.id, '《' + b.title + '》') : link('view', v.id, '阅读线索')) +
     '<span>' +
     h(v.passage || (!b ? p.start : '')) +
-    '</span></div></article>'
+    '</span></div>' +
+    lab.citation(v) +
+    '</article>'
   );
 }
 function lanes(support, oppose) {
-  return (
-    '<div class="lanes">' +
-    [
-      [support, '赞同的理由', 'support'],
-      [oppose, '反对或限定的理由', 'oppose'],
-    ]
-      .map(
-        ([rows, title, cls]) =>
-          '<section class="lane ' +
-          cls +
-          '"><h3><i aria-hidden="true">' +
-          (cls === 'support' ? '+' : '−') +
-          '</i>' +
-          title +
-          '</h3>' +
-          (rows.length
-            ? rows.map((row) => edgeCard(row, cls)).join('')
-            : '<p class="lane-empty">当前条目中还没有足够直接的' +
-              (cls === 'support' ? '支持' : '反对') +
-              '理由。</p>') +
-          '</section>',
-      )
-      .join('') +
-    '</div>'
-  );
+  const partial = (e) => e.part === '适用范围';
+  const limited = [
+    ...support.filter(partial).map((e) => [e, 'support']),
+    ...oppose.filter(partial).map((e) => [e, 'oppose']),
+  ];
+  const cols = [
+    [support, '赞同的理由', 'support', '＋'],
+    [oppose, '反对的理由', 'oppose', '−'],
+  ];
+  const sides = cols
+    .map(([items, title, cls, sign]) => {
+      const direct = items.filter((e) => !partial(e));
+      const names = items
+        .filter(partial)
+        .map((e) => lookup.people.get(lookup.views.get(e.view).author).name);
+      const note = names.length
+        ? h([...new Set(names)].join('、')) + '只讨论了主张的部分条件，见「补充与限定」。'
+        : '暂未收录直接' + (cls === 'support' ? '支持' : '反对') + '这项主张的论证。';
+      return (
+        '<section class="lane ' +
+        cls +
+        '"><h3><i aria-hidden="true">' +
+        sign +
+        '</i>' +
+        title +
+        '</h3>' +
+        (direct.length
+          ? direct.map((e) => edgeCard(e, cls)).join('')
+          : '<p class="lane-empty">' + note + '</p>') +
+        '</section>'
+      );
+    })
+    .join('');
+  const middle = limited.length
+    ? '<section class="lane qualify"><h3><i aria-hidden="true">≈</i>补充与限定</h3><div class="qualified-grid">' +
+      limited.map(([edge, cls]) => edgeCard(edge, cls)).join('') +
+      '</div></section>'
+    : '';
+  return '<div class="lanes">' + sides + middle + '</div>';
 }
 function topicAnalysis(t, side, context) {
   const entry = side === null ? null : t.positions[side];
@@ -713,7 +788,9 @@ function topicAnalysis(t, side, context) {
       .join('') +
     '</fieldset>' +
     (entry
-      ? lanes(entry.support, entry.oppose) +
+      ? '<p class="small-note stance-key">以下是将哲学观点用于当前主张的解读。标有版本的选段可以展开核对。</p>' +
+        lanes(entry.support, entry.oppose) +
+        journal.form({ topic: t.id, side }) +
         '<div class="analysis-foot">' +
         action('export', '下载 Argdown 论证文件', 'outline') +
         '</div>'
@@ -724,7 +801,10 @@ function topicAnalysis(t, side, context) {
 function topicPage(t) {
   return (
     '<section class="detail-page">' +
-    crumb('topics', '全部哲学问题') +
+    crumb('topics', '全部哲学辩论') +
+    (state.report
+      ? '<button data-back-to-text class="text-link back-result">回到我的分析</button>'
+      : '') +
     '<div id="topic-panel">' +
     topicAnalysis(t, state.topicChoices.get(t.id) ?? 0, 'topic') +
     '</div></section>'
@@ -776,7 +856,9 @@ function resourceLinks(hit) {
       })
       .join('') +
     '</ul>' +
-    (discussions.length ? '<h3 class="related-heading">同题对读</h3>' + topicItems(discussions) : '') +
+    (discussions.length
+      ? '<h3 class="related-heading">同题对读</h3>' + topicItems(discussions)
+      : '') +
     '</section>'
   );
 }
@@ -967,6 +1049,7 @@ function readingPicker(report, options) {
   );
 }
 function readingHint(m) {
+  if (m.semantic) return m.side != null ? '语义匹配 · 建议主张' : '语义相关 · 待核对';
   if (m.check) return '需核实 · ' + m.check.label;
   if (m.segment.question) return '原文提问';
   if (m.segment.reported) return '原文转述';
@@ -1023,15 +1106,18 @@ function renderMatches() {
   }
   if (!report.hits.length) {
     box.innerHTML =
-      '<div class="no-matches" tabindex="-1"><h2>暂未找到相近的哲学判断</h2>' +
+      '<div class="no-matches" tabindex="-1"><h2>可以先从分句与推理入手</h2>' +
+      lab.logicSummary(report) +
       factNote(report.facts) +
-      '<p>可以补充你对这件事的看法，也可以试试相关的哲学概念。</p>' +
+      '<p>没有足够依据匹配正反观点。可以打开逻辑审查逐句核对，或补充你对这件事的判断。</p>' +
+      lab.suggestions(state.input.slice(0, 400), true) +
       link('topics', null, '浏览哲学问题') +
       '</div>';
     return;
   }
   const { hit, topic, side } = selectedResult();
   const savedScroll = box.querySelector('.reading-map')?.scrollTop;
+  const expandedComparisons = box.querySelector('.together')?.open;
   const showFacts = box.querySelector('.fact-note')?.open;
   const options = report.hits
     .map(
@@ -1057,11 +1143,18 @@ function renderMatches() {
     ' 个片段 · ' +
     report.hits.length +
     ' 条线索</span></div>' +
+    lab.logicSummary(report) +
     outline(report) +
     factNote(report.facts) +
     '<div id="reading-detail">' +
     readingPicker(report, options) +
     (hit.related ? '' : excerpt(hit) + reasoningGuide(hit)) +
+    (hit.semantic
+      ? '<p class="match-note">这条线索来自语义检索。' +
+        (side == null ? '相近不代表立场相同。' : '当前主张为建议，请对照原句核对方向。') +
+        '</p>'
+      : '') +
+    lab.audit(hit) +
     (hit.kind === 'argument'
       ? argumentReading(hit)
       : hit.kind === 'topic'
@@ -1074,20 +1167,33 @@ function renderMatches() {
         alt
           .map(
             (t) =>
-              '<button type="button" data-alternative="' + t.id + '">' + h(t.question) + '</button>',
+              '<button type="button" data-alternative="' +
+              t.id +
+              '">' +
+              h(t.question) +
+              '</button>',
           )
           .join('') +
         '</div>'
       : '') +
     '</div>' +
+    lab.suggestions(hit.segment.text, hit.kind === 'argument' || hit.kind === 'resources') +
     relatedReadings(report.related);
   if (savedScroll) box.querySelector('.reading-map').scrollTop = savedScroll;
-  if (showFacts) box.querySelector('.fact-note').open = true;
+  if (showFacts && box.querySelector('.fact-note')) box.querySelector('.fact-note').open = true;
+  if (expandedComparisons && box.querySelector('.together'))
+    box.querySelector('.together').open = true;
 }
 function setActiveTab(type) {
   const tab =
-    { thinker: 'thinkers', view: 'ideas', book: 'books', topic: 'compare', topics: 'compare' }[type] ??
-    type;
+    {
+      thinker: 'thinkers',
+      view: 'ideas',
+      book: 'books',
+      topic: 'topics',
+      topics: 'topics',
+      passages: 'books',
+    }[type] ?? type;
   for (const a of document.querySelectorAll('[data-tab]')) {
     if (a.dataset.tab === tab) a.setAttribute('aria-current', 'page');
     else a.removeAttribute('aria-current');
@@ -1105,6 +1211,15 @@ function render(move = false) {
   if (type === 'compare') {
     html = desk();
     title = '文本对读';
+  } else if (type === 'logic') {
+    html = state.report ? lab.logicPage(state.report) : desk(true);
+    title = '逻辑审查';
+  } else if (type === 'journal') {
+    html = journal.page();
+    title = '我的思想';
+  } else if (type === 'passages') {
+    html = lab.sourcesPage();
+    title = '原典选读';
   } else if (Object.hasOwn(directory, type)) {
     if (type === 'ideas') {
       const filter = [...ideaFilters].find(([, path]) => path === id)?.[0] ?? '全部';
@@ -1114,11 +1229,14 @@ function render(move = false) {
       }
     }
     html = catalogPage(type);
-    title = type === 'ideas' && ideaRoute() ? state.lists.ideas.filter + '观点' : directory[type].title;
+    title =
+      type === 'ideas' && ideaRoute() ? state.lists.ideas.filter + '观点' : directory[type].title;
   } else if (type === 'topics') {
     html = topicIndex();
-    title = '哲学问题';
+    title = '哲学辩论';
   } else if (Object.hasOwn(options, type) && options[type][0].has(id)) {
+    if (type === 'topic' && ['0', '1'].includes(parts()[2]))
+      state.topicChoices.set(id, Number(parts()[2]));
     const [map, renderer] = options[type],
       item = map.get(id);
     html = renderer(item);
@@ -1126,12 +1244,28 @@ function render(move = false) {
   } else {
     title = '找不到这个条目';
     html =
-      '<div class="list-page"><h1>' + title + '</h1>' + link('compare', null, '回到文本对读') + '</div>';
+      '<div class="list-page"><h1>' +
+      title +
+      '</h1>' +
+      link('compare', null, '回到文本对读') +
+      '</div>';
   }
   main.innerHTML = html;
   document.title = title + ' · 哲思图谱';
   setActiveTab(type);
   if (type === 'compare') renderMatches();
+  if (type === 'compare' && state.jump) {
+    const target =
+      (state.jump === 'edit'
+        ? document.querySelector('#passage')
+        : document.querySelector('#reading-detail, .no-matches')) ??
+      document.querySelector('#passage');
+    state.jump = false;
+    if (target?.id === 'reading-detail') target.setAttribute('tabindex', '-1');
+    target?.focus({ preventScroll: true });
+    target?.scrollIntoView({ block: 'start' });
+    return;
+  }
   if (move) {
     main.focus({ preventScroll: true });
     window.scrollTo(0, 0);
@@ -1142,6 +1276,7 @@ function setChoices(side, context) {
     const t = lookup.topics.get(parts()[1]);
     if (!t) return;
     state.topicChoices.set(t.id, side);
+    if (parts()[2] !== undefined) location.replace(url('topic', t.id) + '/' + side);
     document.getElementById('topic-panel').innerHTML = topicAnalysis(t, side, 'topic');
   } else {
     const { topic } = selectedResult();
@@ -1160,18 +1295,119 @@ function download() {
       : selectedResult();
   if (!choice.topic || choice.side === null) return;
   const p = choice.topic.positions[choice.side];
-  const blob = new Blob([exportArgdown(p.claim, p.support, p.oppose, lookup)], {
-    type: 'text/plain;charset=utf-8',
-  });
-  const objectURL = URL.createObjectURL(blob),
-    a = document.createElement('a');
-  a.href = objectURL;
-  a.download = choice.topic.id + '-' + (choice.side + 1) + '.argdown';
+  downloadText(
+    choice.topic.id + '-' + (choice.side + 1) + '.argdown',
+    exportArgdown(p.claim, p.support, p.oppose, lookup),
+  );
+}
+function downloadText(name, contents, mime = 'text/plain') {
+  const a = document.createElement('a');
+  const blob = new Blob([contents], { type: mime + ';charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  a.href = url;
+  a.download = name;
   document.body.append(a);
   a.click();
   a.remove();
-  setTimeout(() => URL.revokeObjectURL(objectURL), 1200);
+  setTimeout(() => URL.revokeObjectURL(url), 1200);
 }
+main.addEventListener('submit', (event) => {
+  const f = event.target;
+  if (f.id === 'meaning-search') {
+    event.preventDefault();
+    const query = f.querySelector('input').value.trim();
+    state.query = query;
+    document.getElementById('meaning-results').innerHTML = lab.searchResults(query, true);
+  }
+  if (f.classList.contains('journal-form')) {
+    event.preventDefault();
+    if (journal.record(f) && page() === 'journal') {
+      render(true);
+      announce.textContent = '已添加记录';
+    }
+  }
+});
+main.addEventListener('change', async (event) => {
+  if (event.target.id !== 'notes-file') return;
+  const file = event.target.files[0];
+  if (!file) return;
+  const status = document.getElementById('notes-message');
+  try {
+    if (file.size > 8 * 1024 * 1024) throw new Error('too large');
+    const raw = await file.text();
+    const count = journal.merge(raw);
+    if (page() === 'journal') {
+      render(true);
+      announce.textContent = '已导入 ' + count + ' 条新记录。';
+      document.getElementById('notes-message').prepend(announce.textContent);
+    }
+  } catch {
+    status.textContent = '无法导入。请使用本站导出的 JSON 备份（不超过 8 MB）。';
+  }
+  event.target.value = '';
+});
+main.addEventListener('click', (event) => {
+  const b = event.target.closest('button');
+  if (!b) return;
+  if (b.dataset.notes === 'export')
+    downloadText('我的思想.json', journal.serialize(), 'application/json');
+  if (b.dataset.notes === 'import') document.getElementById('notes-file').click();
+  if (b.dataset.remove) {
+    if (b.dataset.confirm) {
+      journal.remove(b.dataset.remove);
+      render();
+      announce.textContent = '已删除这条记录。';
+    } else {
+      b.dataset.confirm = 'true';
+      b.textContent = '确认删除';
+      b.insertAdjacentHTML(
+        'afterend',
+        '<button type="button" class="small-note" data-keep-note>取消</button>',
+      );
+    }
+    return;
+  }
+  if (b.hasAttribute('data-keep-note')) {
+    const remove = b.previousElementSibling;
+    delete remove.dataset.confirm;
+    remove.textContent = '删除这条记录';
+    b.remove();
+    remove.focus();
+  }
+  if (b.hasAttribute('data-edit-passage')) {
+    state.jump = 'edit';
+    location.hash = '#/compare';
+    return;
+  }
+  if (b.hasAttribute('data-logic-export'))
+    downloadText('逻辑审查.txt', lab.exportLogic(state.report));
+  if (b.dataset.node !== undefined) {
+    state.node = Number(b.dataset.node);
+    for (const node of main.querySelectorAll('[data-node]'))
+      node.setAttribute('aria-pressed', String(Number(node.dataset.node) === state.node));
+    const detail = document.getElementById('logic-detail');
+    detail.innerHTML = lab.logicDetail(state.report);
+    const dest = detail.firstElementChild;
+    dest.focus({ preventScroll: true });
+    dest.scrollIntoView({ block: 'start' });
+    const nav = main.querySelector('.logic-outline [aria-pressed="true"]');
+    if (nav) {
+      const panel = nav.closest('ol');
+      if (panel.scrollWidth > panel.clientWidth)
+        panel.scrollLeft += nav.getBoundingClientRect().left - panel.getBoundingClientRect().left;
+      else
+        panel.scrollTop +=
+          nav.getBoundingClientRect().top -
+          panel.getBoundingClientRect().top -
+          panel.clientHeight / 3;
+    }
+  }
+  if (b.hasAttribute('data-back-to-text') || b.dataset.returnReading !== undefined) {
+    if (b.dataset.returnReading !== undefined) state.selection = Number(b.dataset.returnReading);
+    state.jump = true;
+    location.hash = '#/compare';
+  }
+});
 async function submitPassage() {
   const input = document.getElementById('passage'),
     form = document.getElementById('read-form'),
@@ -1194,9 +1430,24 @@ async function submitPassage() {
   state.searchError = '';
   form.setAttribute('aria-busy', 'true');
   feedback.textContent = '正在分析文本…';
-  const report = await findReadings(state.input, searchIndex, () => ticket === state.ticket);
+  let report;
+  try {
+    report = await reader.analyze(state.input, () => ticket === state.ticket);
+  } catch (error) {
+    if (ticket !== state.ticket) return;
+    state.searchError = '本次分析未完成。请缩短文本或刷新页面重试。';
+    form.removeAttribute('aria-busy');
+    feedback.textContent = state.searchError;
+    console.error(error);
+    return;
+  }
   if (ticket !== state.ticket || !report) return;
   state.report = report;
+  state.node = report.graph.edges[0]?.to ?? report.graph.checks[0]?.ids.at(-1) ?? 0;
+  if (page() === 'logic') {
+    render(true);
+    return;
+  }
   if (page() !== 'compare') return;
   document.getElementById('read-form')?.removeAttribute('aria-busy');
   document.getElementById('search-feedback').textContent = '';
@@ -1215,6 +1466,10 @@ function refreshList(pageNumber = 1) {
   document.getElementById('directory-results').innerHTML = filteredSection(kind);
 }
 main.addEventListener('input', (event) => {
+  if (event.target.id === 'meaning-query') {
+    state.query = event.target.value;
+    document.getElementById('meaning-results').innerHTML = '';
+  }
   if (event.target.id === 'catalog-search') {
     state.lists[page()].term = event.target.value;
     refreshList();
@@ -1263,10 +1518,10 @@ main.addEventListener('change', (event) => {
 main.addEventListener('click', (event) => {
   const b = event.target.closest('button');
   if (!b) return;
-  if (b.dataset.reading !== undefined || b.dataset.step) {
+  if (b.dataset.reading !== undefined || b.dataset.pairReading !== undefined || b.dataset.step) {
     state.selection = b.dataset.step
       ? state.selection + Number(b.dataset.step)
-      : Number(b.dataset.reading);
+      : Number(b.dataset.reading ?? b.dataset.pairReading);
     renderMatches();
     const target =
       (b.dataset.step && document.querySelector('[data-step="' + b.dataset.step + '"]:enabled')) ||

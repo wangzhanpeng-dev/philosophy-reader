@@ -28,7 +28,11 @@ const css = style.replace(
   () => 'data:font/woff;base64,' + font.toString('base64'),
 );
 const js = result.outputFiles[0].text.replace(/<\/script/gi, '<\\/script');
+const licenses = await read('data/semantic-licenses.txt', 'utf8');
 const rendered = template
+  .replace('<!-- EMBEDDING_LICENSES -->', () =>
+    licenses.replaceAll('&', '&amp;').replaceAll('<', '&lt;'),
+  )
   .replace('/* ATLAS_CSS */', () => css)
   .replace('<!-- PHILOSOPHY_WEB_LICENSE -->', () =>
     webLicense.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'),
@@ -41,5 +45,7 @@ const rendered = template
 await mkdir(new URL('../dist/', import.meta.url), { recursive: true });
 await writeFile(new URL('../dist/index.html', import.meta.url), rendered);
 console.log(
-  'Built self-contained dist/index.html (' + Math.round(Buffer.byteLength(rendered) / 1024) + ' KiB).',
+  'Built self-contained dist/index.html (' +
+    Math.round(Buffer.byteLength(rendered) / 1024) +
+    ' KiB).',
 );

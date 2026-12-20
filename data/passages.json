@@ -1,0 +1,330 @@
+[
+  {
+    "view": "sprouts",
+    "source": "《孟子·公孙丑上》2A6",
+    "quote": "今人乍見孺子將入於井，皆有怵惕惻隱之心。",
+    "note": "孟子用来不及计算得失的危急一刻，说明恻隐何以可能先于盘算。",
+    "url": "https://github.com/chinese-poetry/chinese-poetry/blob/master/四书五经/mengzi.json#L167",
+    "edition": "古籍选句"
+  },
+  {
+    "view": "artifice",
+    "source": "《荀子·性恶》篇首",
+    "quote": "人之性惡，其善者偽也。",
+    "note": "“伪”在这里指人的作为。荀子要解释学习和礼义怎样改变行为。",
+    "url": "https://ctext.org/xunzi/xing-e/zh",
+    "edition": "古籍选句"
+  },
+  {
+    "view": "practice",
+    "source": "《荀子·劝学》",
+    "quote": "不積小流，無以成江海。",
+    "note": "积累要靠一次次实行，单知道道理还不够。",
+    "url": "https://ctext.org/xunzi/quan-xue/zh",
+    "edition": "古籍选句"
+  },
+  {
+    "view": "xunzi-v3",
+    "source": "《荀子·天论》",
+    "quote": "天行有常，不為堯存，不為桀亡。",
+    "note": "自然运行有自身的规律，人治得好坏另有其因。",
+    "url": "https://ctext.org/xunzi/tian-lun/zh",
+    "edition": "古籍选句"
+  },
+  {
+    "view": "mencius-study-1",
+    "source": "《孟子·告子上》6A10",
+    "quote": "二者不可得兼，舍生而取義者也。",
+    "note": "把生命与正义置于冲突中，可以追问自保何时会让位给道义。",
+    "url": "https://github.com/chinese-poetry/chinese-poetry/blob/master/四书五经/mengzi.json#L549",
+    "edition": "古籍选句"
+  },
+  {
+    "view": "extension",
+    "source": "《孟子·梁惠王上》1A7",
+    "quote": "老吾老，以及人之老。幼吾幼，以及人之幼。",
+    "note": "从照顾自己的家人出发，能否把关心推及陌生人？",
+    "url": "https://github.com/chinese-poetry/chinese-poetry/blob/master/四书五经/mengzi.json#L44",
+    "edition": "古籍选句"
+  },
+  {
+    "view": "confucius-conduct",
+    "source": "《论语·公冶长》5.10",
+    "quote": "今吾於人也，聽其言而觀其行。",
+    "note": "说得动听是否真诚，还要看往后的行动。",
+    "url": "https://github.com/chinese-poetry/chinese-poetry/blob/master/论语/lunyu.json#L126",
+    "edition": "古籍选句"
+  },
+  {
+    "view": "confucius-study-1",
+    "source": "《论语·为政》2.15",
+    "quote": "學而不思則罔，思而不學則殆。",
+    "note": "孔子把学习与独立思考看作相互补充的活动。",
+    "url": "https://github.com/chinese-poetry/chinese-poetry/blob/master/论语/lunyu.json#L40",
+    "edition": "古籍选句"
+  },
+  {
+    "view": "shu",
+    "source": "《论语·颜渊》12.2",
+    "quote": "己所不欲，勿施於人。",
+    "note": "从自己不愿承受的待遇，反思对待别人的界限。",
+    "url": "https://github.com/chinese-poetry/chinese-poetry/blob/master/论语/lunyu.json#L354",
+    "edition": "古籍选句"
+  },
+  {
+    "view": "confucius-v3",
+    "source": "《论语·里仁》4.16",
+    "quote": "君子喻於義，小人喻於利。",
+    "note": "评价选择时，可以区分正当的理由和有利的结果。",
+    "url": "https://github.com/chinese-poetry/chinese-poetry/blob/master/论语/lunyu.json#L101",
+    "edition": "古籍选句"
+  },
+  {
+    "view": "inclusive",
+    "source": "《墨子·兼爱中》",
+    "quote": "視人之國若視其國，視人之家若視其家，視人之身若視其身。",
+    "note": "若把他人的利益也列入考量，偏爱自己的群体会遇到什么限制？",
+    "url": "https://ctext.org/mozi/universal-love-ii/zh",
+    "edition": "古籍选句"
+  },
+  {
+    "view": "laozi-v1",
+    "source": "《道德经》第一章",
+    "quote": "道可道，非常道。名可名，非常名。",
+    "note": "给事物命名的同时，也要考察语言能否穷尽它。",
+    "url": "https://ctext.org/dao-de-jing/zh",
+    "edition": "古籍选句"
+  },
+  {
+    "view": "laozi-v2",
+    "source": "《道德经》第三十七章",
+    "quote": "道常無為而無不為。",
+    "note": "治理者减少强制干预，会给事物的自发变化留下什么空间？",
+    "url": "https://ctext.org/dao-de-jing/zh",
+    "edition": "古籍选句"
+  },
+  {
+    "view": "laozi-v4",
+    "source": "《道德经》第十九章",
+    "quote": "見素抱樸，少私寡欲。",
+    "note": "减少私心和欲望，可能改变追求满足的方式。",
+    "url": "https://ctext.org/dao-de-jing/zh",
+    "edition": "古籍选句"
+  },
+  {
+    "view": "skill",
+    "source": "《庄子·养生主》",
+    "quote": "臣之所好者道也，進乎技矣。",
+    "note": "庖丁说他关心的已经超过操作技巧。熟练怎样改变对处境的感知？",
+    "url": "https://ctext.org/zhuangzi/nourishing-the-lord-of-life/zh",
+    "edition": "古籍选句"
+  },
+  {
+    "view": "standpoint",
+    "source": "《庄子·齐物论》",
+    "quote": "物無非彼，物無非是。",
+    "note": "把自己的位置换到对方一边，原本确定的分别还会成立吗？",
+    "url": "https://ctext.org/zhuangzi/adjustment-of-controversies/zh",
+    "edition": "古籍选句"
+  },
+  {
+    "view": "scrutiny",
+    "source": "《苏格拉底的申辩》38a",
+    "quote": "the unexamined life is not worth living",
+    "note": "苏格拉底在法庭上把反省生活看作值得继续活下去的要件。",
+    "url": "https://www.gutenberg.org/ebooks/1656",
+    "edition": "历史英译"
+  },
+  {
+    "view": "plato-v3",
+    "source": "《理想国》第五卷 473c–e",
+    "quote": "Until philosophers are kings, or the kings and princes of this world have the spirit and power of philosophy",
+    "note": "这段设问将政治权力与哲学智慧联系起来，讨论谁有资格治理城邦。",
+    "url": "https://www.gutenberg.org/ebooks/1497",
+    "edition": "历史英译"
+  },
+  {
+    "view": "habituation",
+    "source": "《尼各马可伦理学》第二卷第一章",
+    "quote": "by doing just actions we come to be just",
+    "note": "反复做公正的事参与塑造公正的品格。孤立的一次行为又能说明多少？",
+    "url": "https://www.gutenberg.org/ebooks/8438",
+    "edition": "历史英译"
+  },
+  {
+    "view": "flourishing",
+    "source": "《尼各马可伦理学》第一卷第七章",
+    "quote": "it is not one swallow or one fine day that makes a spring, so it is not one day or a short time that makes a man blessed and happy.",
+    "note": "一只燕子不足以说明春天来了，短暂的快乐也不足以判定一生的幸福。",
+    "url": "https://www.gutenberg.org/ebooks/8438",
+    "edition": "历史英译"
+  },
+  {
+    "view": "aristotle-wealth",
+    "source": "《政治学》第一卷第九章",
+    "quote": "But such persons make everything subservient to money-getting, as if this was the only end",
+    "note": "当赚钱成为唯一目的，积累财富还会有什么限度？",
+    "url": "https://www.gutenberg.org/ebooks/6762",
+    "edition": "历史英译"
+  },
+  {
+    "view": "aristotle-deliberation",
+    "source": "《尼各马可伦理学》第三卷第三章",
+    "quote": "we deliberate not about Ends, but Means to Ends.",
+    "note": "在这里，商议讨论的是如何达到目的。事前规划有哪些实际边界？",
+    "url": "https://www.gutenberg.org/ebooks/8438",
+    "edition": "历史英译"
+  },
+  {
+    "view": "aristotle-friendship",
+    "source": "《尼各马可伦理学》第八卷第三章",
+    "quote": "the Friendship of the young is thought to be based on the motive of pleasure",
+    "note": "文中讨论因快乐而结交的朋友。快乐改变后，关系靠什么继续？",
+    "url": "https://www.gutenberg.org/ebooks/8438",
+    "edition": "历史英译"
+  },
+  {
+    "view": "epictetus-v1",
+    "source": "《手册》第1节",
+    "quote": "There are things which are within our power, and there are things which are beyond our power.",
+    "note": "区分能由自己支配的判断和不可完全控制的境遇。",
+    "url": "https://www.gutenberg.org/ebooks/45109",
+    "edition": "历史英译"
+  },
+  {
+    "view": "epictetus-v2",
+    "source": "《手册》第5节",
+    "quote": "Men are disturbed not by things, but by the views which they take of things.",
+    "note": "同一个事件可以因人的判断不同而激起不同的情绪。",
+    "url": "https://www.gutenberg.org/ebooks/45109",
+    "edition": "历史英译"
+  },
+  {
+    "view": "descartes-b1-reading",
+    "source": "《谈谈方法》第二部分",
+    "quote": "The second, to divide each of the difficulties under examination into as many parts as possible, and as might be necessary for its adequate solution.",
+    "note": "笛卡尔建议把复杂困难分成容易处理的部分，逐一解决。",
+    "url": "https://www.gutenberg.org/ebooks/59",
+    "edition": "历史英译"
+  },
+  {
+    "view": "spinoza-v4",
+    "source": "《伦理学》第三部，命题6",
+    "quote": "Everything, in so far as it is in itself, endeavours to persist in its own being.",
+    "note": "每个事物都努力维持自己的存在。如何据此理解冒险救人？",
+    "url": "https://www.gutenberg.org/ebooks/3800",
+    "edition": "历史英译"
+  },
+  {
+    "view": "necessity",
+    "source": "《伦理学》第二部，命题48",
+    "quote": "In the mind there is no absolute or free will",
+    "note": "意愿也有原因，这会怎样改变我们对自由选择的理解？",
+    "url": "https://www.gutenberg.org/ebooks/3800",
+    "edition": "历史英译"
+  },
+  {
+    "view": "locke-v1",
+    "source": "《人类理解论》第二卷第一章第2节",
+    "quote": "Let us then suppose the mind to be, as we say, white paper, void of all characters, without any ideas",
+    "note": "用白纸比喻考察观念如何从感觉与反省进入心灵。",
+    "url": "https://www.gutenberg.org/ebooks/10615",
+    "edition": "英文原文"
+  },
+  {
+    "view": "impressions",
+    "source": "《人类理解研究》第2节",
+    "quote": "all our ideas or more feeble perceptions are copies of our impressions or more lively ones.",
+    "note": "休谟追问观念来自哪一种更生动的印象。",
+    "url": "https://www.gutenberg.org/ebooks/9662",
+    "edition": "英文原文"
+  },
+  {
+    "view": "induction",
+    "source": "《人类理解研究》第5节第一部分",
+    "quote": "Custom, then, is the great guide of human life.",
+    "note": "经验引导预期的心理机制是习惯。过去的重复是否足以保证未来？",
+    "url": "https://www.gutenberg.org/ebooks/9662",
+    "edition": "英文原文"
+  },
+  {
+    "view": "conditions",
+    "source": "《纯粹理性批判》导论 B1",
+    "quote": "But, though all our knowledge begins with experience, it by no means follows that all arises out of experience.",
+    "note": "知识从经验开始，仍可能含有经验之外的认识条件。",
+    "url": "https://www.gutenberg.org/ebooks/4280",
+    "edition": "历史英译"
+  },
+  {
+    "view": "duty",
+    "source": "《道德形而上学奠基》第二章 4:421",
+    "quote": "Act only on that maxim whereby thou canst at the same time will that it should become a universal law.",
+    "note": "在决定行动前，检验自己能否同时愿意人人遵守这条准则。",
+    "url": "https://www.gutenberg.org/ebooks/5682",
+    "edition": "历史英译"
+  },
+  {
+    "view": "kant-study-1",
+    "source": "《道德形而上学奠基》第二章 4:429",
+    "quote": "So act as to treat humanity, whether in thine own person or in that of any other, in every case as an end withal, never as means only.",
+    "note": "尊重人的自主性，不能仅把他人当作达到自己目的的工具。",
+    "url": "https://www.gutenberg.org/ebooks/5682",
+    "edition": "历史英译"
+  },
+  {
+    "view": "schopenhauer-v2",
+    "source": "《作为意志和表象的世界》第一卷 §57",
+    "quote": "Thus its life swings like a pendulum backwards and forwards between pain and ennui.",
+    "note": "欲望没有满足时感到痛苦，满足后又可能陷入无聊。",
+    "url": "https://www.gutenberg.org/ebooks/38427",
+    "edition": "历史英译"
+  },
+  {
+    "view": "schopenhauer-love",
+    "source": "《作为意志和表象的世界》第二卷补篇第44章",
+    "quote": "For all love, however ethereally it may bear itself, is rooted in the sexual impulse alone",
+    "note": "叔本华用性冲动解释恋爱。这是他的哲学主张，不能充当当代生理学证据。",
+    "url": "https://www.gutenberg.org/ebooks/40868",
+    "edition": "历史英译"
+  },
+  {
+    "view": "wollstonecraft-study-1",
+    "source": "《女权辩护》第二章",
+    "quote": "friendship or indifference inevitably succeeds love.",
+    "note": "热恋过去以后，等待双方的可能是友谊，也可能是冷淡。",
+    "url": "https://www.gutenberg.org/ebooks/3420",
+    "edition": "英文原文"
+  },
+  {
+    "view": "harm",
+    "source": "《论自由》第一章",
+    "quote": "Over himself, over his own body and mind, the individual is sovereign.",
+    "note": "密尔用身心自主划出社会可以干涉成年人的界限。",
+    "url": "https://www.gutenberg.org/ebooks/34901",
+    "edition": "英文原文"
+  },
+  {
+    "view": "utility",
+    "source": "《功利主义》第二章",
+    "quote": "actions are right in proportion as they tend to promote happiness, wrong as they tend to produce the reverse of happiness.",
+    "note": "用行动对幸福的整体影响来评价行动是否正当。",
+    "url": "https://www.gutenberg.org/ebooks/11224",
+    "edition": "英文原文"
+  },
+  {
+    "view": "mill-v2",
+    "source": "《功利主义》第二章",
+    "quote": "It is better to be a human being dissatisfied than a pig satisfied",
+    "note": "比较不同快乐的价值时，单按满足程度来排次序够不够？",
+    "url": "https://www.gutenberg.org/ebooks/11224",
+    "edition": "英文原文"
+  },
+  {
+    "view": "nietzsche-possess",
+    "source": "《快乐的科学》第一卷第14节",
+    "quote": "the lover wants the unconditioned, sole possession of the person longed for by him",
+    "note": "尼采追问爱中的排他愿望和占有欲有多相似，值得对照这一节末尾的友谊。",
+    "url": "https://www.gutenberg.org/ebooks/52881",
+    "edition": "历史英译"
+  }
+]

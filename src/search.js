@@ -127,7 +127,10 @@ export function makeIndex(catalog, debates) {
     addTitles(v, 'view', [v.title, v.original, ...(v.aliases ?? [])]);
   }
   const weights = new Map(
-    [...postings].map(([gram, list]) => [gram, 1 + Math.log((rows.length + 1) / (list.length + 1))]),
+    [...postings].map(([gram, list]) => [
+      gram,
+      1 + Math.log((rows.length + 1) / (list.length + 1)),
+    ]),
   );
   const weight = (g) => weights.get(g) ?? 6;
   for (const row of rows) row.weight = [...row.grams].reduce((n, gram) => n + weight(gram), 0);
@@ -163,7 +166,8 @@ function namedEntries(value, titles) {
       .get(label)
       ?.filter(({ item }) =>
         names.some(
-          ({ kind, item: p }) => kind === 'person' && (p.id === item.author || p.id === item.coauthor),
+          ({ kind, item: p }) =>
+            kind === 'person' && (p.id === item.author || p.id === item.coauthor),
         ),
       );
     if (matches?.length) return matches;
@@ -173,7 +177,7 @@ function namedEntries(value, titles) {
 const rejectPrefix =
   /^(?:对此[，, ]*)?(?:(?:我|我们)(?:不赞成|不同意|不赞同|不认同|不认可|不认为|不觉得|不相信|反对|否认)|(?:我|我们)?(?:并不|并非|绝不)(?:认同|认可|同意|赞同|赞成|认为|觉得|相信)|不能说)\s*[：:“「『"]*/u;
 const rejectSuffix =
-  /[，,\s]*(?:(?:但|但我|但是|可是|然而|不过)[，,\s]*)?(?:我|我们)?(?:并不|不)(?:赞成|同意|赞同|认同|认可|这么认为|这样认为|这么想)(?:这一?种?说法|这一?看法|这个观点|这种观点)?[。！!]?$/u;
+  /[，,\s]*(?:(?:但|但我|但是|可是|然而|不过)[，,\s]*)?(?:我|我们)?(?:却)?(?:(?:并不|不)(?:赞成|同意|赞同|认同|认可|这么认为|这样认为|这么想)|反对)(?:这一?种?说法|这[一个种]?看法|这个观点|这种观点)?[。！!]?$/u;
 const reportedOpinion =
   /(?:有的?人|一些人|有些人|不少人|他们|有人却|他|她)(?:说|认为|主张|觉得|相信|以为)|书里(?:说|写道)|文章(?:说|提到)|据说/u;
 const reportPrefix = new RegExp('^(?:' + reportedOpinion.source + ')[：:“「『",，\\s]*', 'u');
@@ -354,13 +358,17 @@ export function rankFragment(segment, index) {
             before,
           );
         const direction = denied !== segment.reverse ? 1 - side : side;
-        t.scores[direction] = Math.max(t.scores[direction], 1.29 + Math.min(match[0].length, 22) / 300);
+        t.scores[direction] = Math.max(
+          t.scores[direction],
+          1.29 + Math.min(match[0].length, 22) / 300,
+        );
       }
     }
     const side = t.scores[1] > t.scores[0] ? 1 : 0;
     const best = t.scores[side];
     const margin = best - t.scores[1 - side];
-    const certain = (best >= 0.79 || (t.names && best >= 0.6)) && margin >= (best > 1 ? 0.018 : 0.09);
+    const certain =
+      (best >= 0.79 || (t.names && best >= 0.6)) && margin >= (best > 1 ? 0.018 : 0.09);
     const topicMatch = t.relevance + Math.min(0.11, Math.max(0, t.names - 1) * 0.055);
     const relevance = Math.max(best, topicMatch, segment.question && t.names ? 0.62 : 0);
     if (!certain && relevance < 0.56) continue;
@@ -463,7 +471,11 @@ function bridge(previous, part, passage) {
     )
   )
     return null;
-  return describe(passage.slice(previous.start, part.end));
+  return {
+    ...describe(passage.slice(previous.start, part.end)),
+    start: previous.start,
+    end: part.end,
+  };
 }
 
 function* passageSegments(passage, index) {
@@ -506,6 +518,8 @@ function readSegment(part, lookup, index) {
   if (!part.reverse && !rejectSuffix.test(part.text)) {
     for (const text of clauseWindows(part.text)) {
       const slice = describe(text);
+      slice.start = part.start + part.text.indexOf(text);
+      slice.end = slice.start + text.length;
       slice.question ||= part.question;
       slice.reported ||= part.reported;
       collect(slice, lookup(slice), false);
@@ -514,7 +528,9 @@ function readSegment(part, lookup, index) {
   if (found.size) {
     const candidates = [...found.values()];
     // Prefer the actual statement over coincidental subject words nearby.
-    const hits = candidates.some((h) => h.certain) ? candidates.filter((h) => h.certain) : candidates;
+    const hits = candidates.some((h) => h.certain)
+      ? candidates.filter((h) => h.certain)
+      : candidates;
     for (const m of hits) {
       // A single argument benefits from its premise and consequence. With
       // several arguments, retain every independent span for the same one.
@@ -571,7 +587,8 @@ export async function findReadings(passage, index, isCurrent = () => true) {
       return cache.get(key);
     };
     let matches = readSegment(part, lookup, index);
-    if (check) matches = matches.filter((m) => (m.kind === 'topic' ? m.certain : m.kind === 'view'));
+    if (check)
+      matches = matches.filter((m) => (m.kind === 'topic' ? m.certain : m.kind === 'view'));
     if (!part.exact && !check && !matches.some((m) => m.kind === 'view' || m.certain)) {
       const pair = bridge(prior, part, passage);
       const joined = pair && lookup(pair);
@@ -614,10 +631,14 @@ export async function findReadings(passage, index, isCurrent = () => true) {
         grouped.set(key, m);
       }
     }
-    if (!check && matches.every((h) => h.kind === 'argument' || (h.kind === 'topic' && !h.certain))) {
+    if (
+      !check &&
+      matches.every((h) => h.kind === 'argument' || (h.kind === 'topic' && !h.certain))
+    ) {
       for (const entry of relatedViews(part.text, index.related)) {
         const old = suggestions.get(entry.item.id);
-        if (!old || old.score < entry.score) suggestions.set(entry.item.id, { ...entry, segment: part });
+        if (!old || old.score < entry.score)
+          suggestions.set(entry.item.id, { ...entry, segment: part });
       }
     }
   }
@@ -657,7 +678,9 @@ export function exportArgdown(thesis, support, oppose, lookup) {
       const book = lookup.books.get(view.book);
       const source =
         (book ? '《' + book.title + '》' : '') + (view.passage || (!book ? author.start : ''));
-      const label = [author.name, view.title, edge.part, sign === '+' ? '赞同' : '质疑'].join(' · ');
+      const label = [author.name, view.title, edge.part, sign === '+' ? '赞同' : '质疑'].join(
+        ' · ',
+      );
       lines.push(
         '  ' +
           sign +

@@ -209,7 +209,7 @@ test('the new readings cover every author, with source locations and working com
   assert.equal(additions.length, 372);
   assert.equal(new Set(additions.map((v) => v.author)).size, 234);
   assert.equal(new Set(catalog.views.map((v) => v.author + '/' + v.title)).size, catalog.views.length);
-  assert.equal(debates.length, 72);
+  assert.equal(debates.length, 76);
   for (const v of additions) {
     assert(v.passage.trim(), v.id);
     if (v.reading) {
@@ -221,7 +221,7 @@ test('the new readings cover every author, with source locations and working com
     debates.flatMap((t) => t.positions.flatMap((p) => [...p.support, ...p.oppose].map((e) => e.view))),
   );
   assert.equal(additions.filter((v) => subjects.has(v.id)).length, 42);
-  assert.equal(subjects.size, 212);
+  assert.equal(subjects.size, 218);
   const latest = catalog.views.filter((v) => v.edition === 4);
   assert.equal(latest.length, 5);
   assert(latest.every((v) => subjects.has(v.id) && v.book && v.passage && v.ask));
