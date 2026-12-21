@@ -1,6 +1,7 @@
 import passages from '../data/passages.json';
 import { makeReader } from './interpret.js';
 import { createJournal } from './journal.js';
+import { corpusPage } from './corpus.js';
 import { workbench } from './workbench.js';
 import connections from '../data/connections.json';
 import catalog from '../data/catalog.json';
@@ -110,6 +111,13 @@ const lab = workbench({
   journal,
   resultLabel,
 });
+const library = corpusPage({ h, link, ext, reader, catalog, debates, main, downloadText, state });
+const corpusButton = (mode, label) =>
+  '<button type="button" class="text-link search-corpus" data-search-corpus="' +
+  mode +
+  '">' +
+  h(label) +
+  '</button>';
 function hero() {
   return (
     '<section class="hero" aria-labelledby="hero-title"><div class="hero-copy"><p class="hero-meta">' +
@@ -123,6 +131,7 @@ function hero() {
     '<div class="hero-actions">' +
     action('focus-input', '开始文本对读', 'button ivory') +
     link('topics', null, '探索哲学辩论', 'hero-link') +
+    link('corpus', null, '检索 14.5 万段语料', 'hero-link') +
     '</div></div>' +
     '<figure><img src="' +
     cover +
@@ -563,7 +572,9 @@ function authorPage(p) {
     h(p.question) +
     '</p><p>' +
     h(p.intro) +
-    '</p></header><div class="detail-layout"><div><h2>主要观点 <small>' +
+    '</p>' +
+    corpusButton('person', '在语料库查找这位哲学家') +
+    '</header><div class="detail-layout"><div><h2>主要观点 <small>' +
     ideas.length +
     '</small></h2>' +
     '<div class="stack">' +
@@ -602,7 +613,9 @@ function bookPage(b) {
     authors.map((p) => link('thinker', p.id, p.name)).join('、') +
     '</p><p>' +
     h(b.intro) +
-    '</p></header>' +
+    '</p>' +
+    corpusButton('book', '在语料库查找这部作品') +
+    '</header>' +
     '<div class="detail-layout"><div>' +
     (b.first ? detailBlock('从这里读起', b.first) : '') +
     (b.ask ? detailBlock('带着问题读', b.ask) : '') +
@@ -646,7 +659,9 @@ function viewPage(v) {
     (v.original ? '<p class="foreign" lang="en">' + h(v.original) + '</p>' : '') +
     '<p class="lead-question">' +
     h(v.claim) +
-    '</p></header><div class="detail-layout"><div>' +
+    '</p>' +
+    corpusButton('view', '用这条观点查找语料') +
+    '</header><div class="detail-layout"><div>' +
     detailBlock('怎样理解', v.reason) +
     lab.citation(v) +
     journal.form({ view: v.id }) +
@@ -787,6 +802,9 @@ function topicAnalysis(t, side, context) {
       )
       .join('') +
     '</fieldset>' +
+    (context === 'topic'
+      ? corpusButton('topic', entry ? '用当前主张查找语料' : '用这个问题查找语料')
+      : '') +
     (entry
       ? '<p class="small-note stance-key">以下是将哲学观点用于当前主张的解读。标有版本的选段可以展开核对。</p>' +
         lanes(entry.support, entry.oppose) +
@@ -1110,6 +1128,7 @@ function renderMatches() {
       lab.logicSummary(report) +
       factNote(report.facts) +
       '<p>没有足够依据匹配正反观点。可以打开逻辑审查逐句核对，或补充你对这件事的判断。</p>' +
+      corpusButton('text', '用原文检索 14.5 万段语料') +
       lab.suggestions(state.input.slice(0, 400), true) +
       link('topics', null, '浏览哲学问题') +
       '</div>';
@@ -1149,6 +1168,7 @@ function renderMatches() {
     '<div id="reading-detail">' +
     readingPicker(report, options) +
     (hit.related ? '' : excerpt(hit) + reasoningGuide(hit)) +
+    corpusButton('selected', '用这段话检索 14.5 万段语料') +
     (hit.semantic
       ? '<p class="match-note">这条线索来自语义检索。' +
         (side == null ? '相近不代表立场相同。' : '当前主张为建议，请对照原句核对方向。') +
@@ -1217,6 +1237,9 @@ function render(move = false) {
   } else if (type === 'journal') {
     html = journal.page();
     title = '我的思想';
+  } else if (type === 'corpus') {
+    html = library.page();
+    title = '语料检索';
   } else if (type === 'passages') {
     html = lab.sourcesPage();
     title = '原典选读';
@@ -1254,6 +1277,7 @@ function render(move = false) {
   document.title = title + ' · 哲思图谱';
   setActiveTab(type);
   if (type === 'compare') renderMatches();
+  if (type === 'corpus') library.mount();
   if (type === 'compare' && state.jump) {
     const target =
       (state.jump === 'edit'
@@ -1349,6 +1373,22 @@ main.addEventListener('change', async (event) => {
 main.addEventListener('click', (event) => {
   const b = event.target.closest('button');
   if (!b) return;
+  if (b.dataset.searchCorpus) {
+    const id = parts()[1],
+      t = lookup.topics.get(id);
+    const choice = state.topicChoices.get(id) ?? 0;
+    const queries = {
+      text: state.input,
+      selected: selectedResult().hit?.segment.text,
+      person: lookup.people.get(id)?.name,
+      view: lookup.views.get(id)?.claim,
+      book: lookup.books.get(id)?.title,
+      topic: t?.positions[choice]?.claim ?? t?.question,
+      search: document.getElementById('meaning-query')?.value,
+    };
+    library.open(queries[b.dataset.searchCorpus] ?? '');
+    return;
+  }
   if (b.dataset.notes === 'export')
     downloadText('我的思想.json', journal.serialize(), 'application/json');
   if (b.dataset.notes === 'import') document.getElementById('notes-file').click();

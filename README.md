@@ -4,7 +4,9 @@
 
 ## 阅读与检索
 
-在浏览器打开 [dist/index.html](dist/index.html)。字型、画作、中文导读和检索代码均嵌入单个文件，可离线使用。分析过程留在本机。仅当读者主动保存一项判断时，应用才会把这项判断、所选立场与笔记写入当前浏览器。点击外部资料链接时会前往相应网站。
+**语料检索**现已接入 [Philosophical Search 的 145,574 段文本与 6,586 个来源](#philosophical-search-语料检索)。可以输入「人有自由意志吗？」体验跨语言检索。
+
+在浏览器打开 [dist/index.html](dist/index.html)。字型、画作、中文导读和检索代码均嵌入单个文件，可离线使用。大型语料索引单独按需载入，也可打成整合离线版。分析过程留在本机。仅当读者主动保存一项判断时，应用才会把这项判断、所选立场与笔记写入当前浏览器。点击外部资料链接时会前往相应网站。
 
 - **文本对读**支持粘贴整段文字。点击「分析文本」查看按原文顺序排列的线索，选中一条可以核对高亮的原句、切换主张和比较正反理由。点「整段示例」可以直接试读。
 - **哲学辩论**（`#/topics`）可以直接输入一句日常表达，按语义寻找争论、相关观点和选段。对读将直接支持、直接反对与补充限定分栏呈现。涉及多个相关议题时，可在「把不同观点放在一起看」中检验前后理由。
@@ -55,6 +57,49 @@
 
 页面使用预计算的 BGE 中文向量和可检查的中文规则，没有在线模型调用。运行时的静态词向量会损失语序及语境信息。分句与隐含前提属于阅读提示，不能代替论证有效性证明、事实核查或文献考证。同一问题前后持有不同看法时，应用保留历史记录。不同问题之间的追问只提示联系。
 
+## Philosophical Search 语料检索
+
+在「语料检索」打开 `#/corpus`，也可以从文本对读的某个片段、辩论中的当前主张、人物、观点、书目和原典选读进入。问题留在当前页面的内存中，不放进地址、请求参数、导出的出处或浏览器存储。来源目录支持按英文标题、作者和平台筛选，既能按原书顺序读，也能限定来源检索。选「找相似段落」会以这条记录的向量查询其他来源。相近的段落可能主张相反的结论。支持、反对与限定关系仍由中文对读库提供。
+
+语料基于 Gustave Cortal 的 [Philosophical Search](https://github.com/gustavecortal/philosophical-search/tree/49be7e7acaf2c474669840f63ad240960eb3a392) 与[在线索引](https://gustavecortal.com/philosophical-search/manifest.json)的快照 `6205b1fe0719`，段落版本为 `6cb1bb606ade`。6,586 个目录项中有 6,581 个包含可检索段落。Eros and Civilization、Imperfect induction、Logica Universalis、Timeline of animal welfare and rights 和 Thomas of Buckingham 在此快照仅有目录元数据。
+
+| 平台 | 目录项 | 段落 | 可展示内容 |
+| --- | ---: | ---: | --- |
+| 斯坦福哲学百科 SEP | 1,866 | 58,585 | 章节、索引词和出处 |
+| 互联网哲学百科 IEP | 912 | 22,078 | 章节、索引词和出处 |
+| 英文维基百科 | 3,693 | 46,946 | 版本链接、修订记录及摘录 |
+| Standard Ebooks | 105 | 16,754 | 版本链接及摘录 |
+| 古登堡计划 | 9 | 1,136 | 版本链接及摘录 |
+| 英文维基文库 | 1 | 75 | 版本链接、修订记录及摘录 |
+| 总计 | 6,586 | 145,574 | 64,911 则随附摘录 |
+
+### 使用与限制
+
+- **快速检索**首次按需加载约 20.8 MB 的 `index.bin`。内含上游全部 145,574 行 768 维符号位向量、位置表、章节、英文关键词和 2,200 条预编码查询。中文输入用书名、人名、术语和 BGE 语义结果选取相近查询，组合其 Jina 向量。英文用标题和无序关键词补充分数，缺少现成查询时会以命中段落的向量扩展结果。页面列出作为检索依据的概念，未覆盖的中文问题可启用原句检索。
+- **多语原句检索**在本机对输入本身编码。可从 Hugging Face 加载 137,824,256 字节的 [Jina v5 nano retrieval Q4 权重](https://huggingface.co/jinaai/jina-embeddings-v5-text-nano-retrieval/resolve/ac5d898c8d382b17167c33e5c8af644a3519b47d/onnx/model_q4.onnx_data)，也可选取同一文件。网页会验证 SHA-256。`encoder.bin` 约 5.6 MB，包含 WebAssembly、适配的计算图和多语词表。使用 `Query: ` 前缀、末词元池化和 L2 归一化。单次输入上限 1,200 个 UTF-16 代码单元，原句模式另限 512 个词元。长文建议先点「分析文本」，再选取要查的判断。
+- 两种模式均扫描所选范围内的全部 768 维符号位向量，结合英文关键词排序，剔除重叠区间，首屏优先展示不同来源，最多返回 120 段。为减少下载量，未引入上游的 8 位向量二次排序，结果次序与原站有差异。文本块编号从 1 开始，仅用于快照定位。浏览器不支持文本片段链接或标题发生变化时，可按结果列出的章节路径在原站查找。
+- **正文与出处**遵循上游[来源清单](https://github.com/gustavecortal/philosophical-search/blob/49be7e7acaf2c474669840f63ad240960eb3a392/corpus/sources.json)的各平台许可。约 7 MB 的 `excerpts.bin` 在需要时载入，只含允许再分发的短摘录，最长 280 个字符，已合并空白并标示截断。百科 SEP 和 IEP 正文未随仓库或网页再分发。已有合法本机副本的读者可选取同版本 `text.bin`，网页按字节位置读取所选段落，只在当前页面显示。请自行核对使用该版本的权利。
+- **许可**保留 [Philosophical Search](data/philosophical-search-LICENSE.txt) 和 [ONNX Runtime](data/ort-LICENSE.txt) 的 MIT 声明。Jina AI 的[模型及其改编资产](https://huggingface.co/jinaai/jina-embeddings-v5-text-nano-retrieval)按 [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) 仅供非商业用途，改动包括查表算子重写、词表和合并规则重新打包。维基贡献者的摘录与改编按 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) 分享，作者与修订记录在每条摘录处。Standard Ebooks 与古登堡计划相应作品在美国属公有领域。各内容和模型的独立许可继续适用。
+
+### 离线使用和重建
+
+日常运行无需下载原始语料。建议使用带 Web Crypto、DecompressionStream 和 WebAssembly SIMD 的现代浏览器。网站使用 HTTPS，本地开发可运行 `python -m http.server 8000 --directory dist --bind 127.0.0.1` 并打开 `http://127.0.0.1:8000/#/corpus`。直接打开 `dist/index.html` 时，在「本地文件」选取 `dist/corpus` 的三个二进制文件，或执行 `npm run offline` 生成内嵌三个文件的 `philosophy-atlas-offline.html`。原句模式可另选本机的模型权重。
+
+仓库已经提供全部浏览器资源。以下步骤只用于离线重建，需先运行 `npm ci`。从[固定模型版本](https://huggingface.co/jinaai/jina-embeddings-v5-text-nano-retrieval/tree/ac5d898c8d382b17167c33e5c8af644a3519b47d)取 `tokenizer.json`、`onnx/model_q4.onnx` 和 `onnx/model_q4.onnx_data`，将三个文件平放在仓库外的工作目录 `jina/` 下。原始索引在重建时下载到该工作目录，需遵守相应站点的访问与使用条件。若上游更新后移除旧版本，需用已有的匹配快照。
+
+```sh
+# 在项目根目录记录工程位置，再进入准备好的外部工作目录
+ROOT="$PWD"
+cd ../corpus-cache
+python -m pip install numpy==2.3.5 onnxruntime==1.32.0 tokenizers==0.21.4 onnx==1.24.0
+python "$ROOT/tools/corpus_queries.py"
+python "$ROOT/tools/corpus_model.py"
+python "$ROOT/tools/corpus.py"
+JINA_WEIGHTS="$PWD/jina/model_q4.onnx_data" npm --prefix "$ROOT" test
+```
+
+`npm test` 在不联网时校验所有段落的映射、权限、向量指纹、中英文召回、分词、离线跳转、来源过滤和加载失败后的重试。设置 `JINA_WEIGHTS` 后还会用实际模型运行打包页面中的 WebAssembly 推理。请勿提交原始缓存或个人文本。
+
 ## 资料范围与出处
 
 本版使用 [The Philosophy Web 的固定数据版本](https://github.com/MichaelMillerman/philosophyweb/blob/0ac88a2d3d4e27857c56c7545f6648a5930ab794/data.js)，保留来源索引，另行编写中文导读。来源数据按 [MIT 许可](data/philosophy-web-LICENSE.txt) 使用，版权声明随离线文件分发。
@@ -80,7 +125,7 @@ npm run build
 
 仓库随附向量文件，日常测试和构建无需 Python 或访问模型服务。若修改观点或议题后需要重新生成向量，可在本地 Python 3.12 环境安装 `numpy==2.3.5 onnxruntime==1.23.2 tokenizers==0.21.4 jieba==0.42.1`。从 [Xenova/bge-small-zh-v1.5](https://huggingface.co/Xenova/bge-small-zh-v1.5/tree/main) 下载 `onnx/model_quantized.onnx` 和 `tokenizer.json` 到同一目录，执行 `python tools/encode.py 模型目录`，再执行 `npm test`。脚本会检查下载文件的 SHA-256，分开居中词向量与句向量，使用共同的主成分投影把 512 维压到 128 维，最后量化成 8 位有符号整数。用户输入不参与建库。
 
-构建产物为 `dist/index.html`。测试根据固定上游版本的摘要值比对人物标识、各自的原文书名、观点序列和人物关联，逐项检查中文名、标题与完整主张的检索结果，验证书目关联、筛选、翻页和论证方向，并用官方 `@argdown/core` 解析每个主张的导出文件。自动检查覆盖数据结构与交互，原文释义仍有待读者结合版本辨析。
+构建产物为 `dist/index.html` 和 `dist/corpus/`。测试根据固定上游版本的摘要值比对人物标识、各自的原文书名、观点序列和人物关联，逐项检查中文名、标题与完整主张的检索结果，验证书目关联、筛选、翻页和论证方向，并用官方 `@argdown/core` 解析每个主张的导出文件。自动检查覆盖数据结构与交互，原文释义仍有待读者结合版本辨析。
 
 | 文件 | 用途 |
 | --- | --- |

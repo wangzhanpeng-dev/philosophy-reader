@@ -5,11 +5,15 @@
   "type": "module",
   "scripts": {
     "build": "node tools/build.mjs",
-    "test": "node tools/build.mjs && node --test test/*.test.mjs"
+    "test": "node tools/build.mjs && node --test test/*.test.mjs",
+    "offline": "node tools/build.mjs && node tools/offline.mjs"
   },
   "devDependencies": {
     "@argdown/core": "2.0.1",
     "esbuild": "0.25.12",
     "jsdom": "26.1.0"
+  },
+  "dependencies": {
+    "onnxruntime-web": "1.31.1"
   }
 }

@@ -1,3 +1,6 @@
 node_modules/
 .openai/
 .DS_Store
+
+__pycache__/
+philosophy-atlas-offline.html

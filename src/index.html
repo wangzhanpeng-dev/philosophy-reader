@@ -13,7 +13,7 @@
   <header class="site-header">
     <div class="shell header-bar">
       <a class="brand" href="#/compare"><i class="brand-icon" aria-hidden="true"></i>哲思图谱</a>
-      <nav aria-label="主导航"><a data-tab="compare" href="#/compare">文本对读</a><a data-tab="topics" href="#/topics">哲学辩论</a><a data-tab="logic" href="#/logic">逻辑审查</a><a data-tab="thinkers" href="#/thinkers">哲学家</a><a data-tab="ideas" href="#/ideas">观点</a><a data-tab="books" href="#/books">书架</a><a data-tab="journal" href="#/journal">我的思想</a></nav>
+      <nav aria-label="主导航"><a data-tab="compare" href="#/compare">文本对读</a><a data-tab="topics" href="#/topics">哲学辩论</a><a data-tab="corpus" href="#/corpus">语料检索</a><a data-tab="logic" href="#/logic">逻辑审查</a><a data-tab="thinkers" href="#/thinkers">哲学家</a><a data-tab="ideas" href="#/ideas">观点</a><a data-tab="books" href="#/books">书架</a><a data-tab="journal" href="#/journal">我的思想</a></nav>
     </div>
   </header>
   <main id="content" class="shell" tabindex="-1"></main>
@@ -24,13 +24,15 @@
       <p>观点与对读理由为中文导读。原典选段另行标出古籍、英文原文或历史英译。请按篇章、残篇或后人记述查阅原文。书目包含作品、论文和文集，年代与阅读难度供参考。</p>
       <p>基础人物、书目、观点索引和思想关联引自 The Philosophy Web。另收录弗洛姆及《爱的艺术》，时代与流派的浏览方式参考《简明西方哲学史大纲》。<a href="https://github.com/MichaelMillerman/philosophyweb/blob/0ac88a2d3d4e27857c56c7545f6648a5930ab794/data.js">The Philosophy Web</a> · <a href="https://github.com/xxsang/western-philosophy">西方哲学史大纲</a></p>
       <p>论证可以导出为 Argdown。检索区分议题、推理方式与立场，设计参考 Webis 的比较检索研究。中文语料和匹配规则为本项目编写。<a href="https://github.com/argdown/argdown">Argdown</a> · <a href="https://github.com/webis-de/argmining23-stance-aware-re-ranking">Webis</a></p>
-      <p>分句、立场与语义检索的设计参考 <a href="https://github.com/2theo2blau/philparse">PhilParse</a>、<a href="https://github.com/SrikarChittemsetty/aporia">Aporia</a> 和 <a href="https://github.com/gustavecortal/philosophical-search">Philosophical Search</a>。本机检索使用 <a href="https://huggingface.co/BAAI/bge-small-zh-v1.5">BGE 中文模型</a>生成的静态词向量与句向量，不发送输入文本。</p>
-      <details><summary>向量与分词许可</summary><pre><!-- EMBEDDING_LICENSES --></pre></details>
+      <p>分句与立场判断的设计参考 <a href="https://github.com/2theo2blau/philparse">PhilParse</a> 和 <a href="https://github.com/SrikarChittemsetty/aporia">Aporia</a>。本机检索使用 <a href="https://huggingface.co/BAAI/bge-small-zh-v1.5">BGE 中文模型</a>生成的静态词向量与句向量，不发送输入文本。</p>
+      <p><a href="#/corpus">语料检索</a>采用 Gustave Cortal 的 <a href="https://github.com/gustavecortal/philosophical-search">Philosophical Search</a> 段落索引。原句检索使用 <a href="https://huggingface.co/jinaai/jina-embeddings-v5-text-nano-retrieval">Jina AI 的 v5 nano retrieval</a>，保留多语词表并改写嵌入查表算子，模型按 <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a> 限非商业用途。维基摘录注明版本，遵循 <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>。两部哲学百科仅收录索引和出处。</p>
+      <details><summary>向量、程序与分词许可</summary><pre><!-- EMBEDDING_LICENSES --></pre></details>
       <p>封面取自拉斐尔《雅典学院》，作品和所用复制图均属公有领域。标题使用 Noto Serif CJK 的字形子集。<a href="https://commons.wikimedia.org/wiki/File:%22The_School_of_Athens%22_by_Raffaello_Sanzio_da_Urbino.jpg">画作来源</a> · <a href="https://openfontlicense.org/open-font-license-official-text/">字型许可</a></p>
       <details><summary>The Philosophy Web · MIT 许可</summary><pre id="philosophy-web-license"><!-- PHILOSOPHY_WEB_LICENSE --></pre></details>
     </div></details>
   </footer>
   <div id="announcement" class="sr-only" role="status" aria-live="polite"></div>
+  <!-- CORPUS_OFFLINE -->
   <!-- FONT_LICENSE -->
   <script>/* ATLAS_SCRIPT */</script>
 </body>

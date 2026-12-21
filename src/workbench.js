@@ -151,7 +151,7 @@ export function workbench({
       '<section class="search-desk"><form id="meaning-search"><label for="meaning-query">语义检索</label><div><input id="meaning-query" required type="search" maxlength="400" value="' +
       h(state.query) +
       '" placeholder="例如，我为什么害怕生命终结？"><button class="button primary">检索</button></div></form>' +
-      '<p class="small-note">用日常语言找相关议题、观点和原典选段。中文向量检索在本机进行。</p>' +
+      '<p class="small-note">用日常语言找相关议题、观点和原典选段。 <button type="button" class="text-link" data-search-corpus="search">用这句话检索 14.5 万段语料</button></p>' +
       '<div id="meaning-results" aria-live="polite">' +
       searchResults(state.query, true) +
       '</div></section>'
