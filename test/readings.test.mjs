@@ -3,9 +3,16 @@ import { createHash } from 'node:crypto';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { ArgdownApplication, ParserPlugin, DataPlugin, ModelPlugin } from '@argdown/core';
-import { makeIndex, splitPassage, findReadings, rankFragment, exportArgdown } from '../src/search.js';
+import {
+  makeIndex,
+  splitPassage,
+  findReadings,
+  rankFragment,
+  exportArgdown,
+} from '../src/search.js';
 
-const read = (name) => JSON.parse(readFileSync(new URL('../data/' + name + '.json', import.meta.url)));
+const read = (name) =>
+  JSON.parse(readFileSync(new URL('../data/' + name + '.json', import.meta.url)));
 const catalog = read('catalog'),
   debates = read('debates');
 const lookup = Object.fromEntries(
@@ -15,11 +22,20 @@ const index = makeIndex(catalog, debates);
 const first = (text) => rankFragment(splitPassage(text)[0], index);
 
 test('each author, work, primary locator and comparative reference resolves', () => {
-  for (const [type, items] of Object.entries(catalog)) assert.equal(lookup[type].size, items.length);
-  assert.equal(catalog.people.filter((p) => !catalog.books.some((b) => b.author === p.id)).length, 12);
+  for (const [type, items] of Object.entries(catalog))
+    assert.equal(lookup[type].size, items.length);
+  assert.equal(
+    catalog.people.filter((p) => !catalog.books.some((b) => b.author === p.id)).length,
+    12,
+  );
   for (const author of catalog.people) {
     assert(
-      author.question && author.name && author.intro && author.start && author.group && author.school,
+      author.question &&
+        author.name &&
+        author.intro &&
+        author.start &&
+        author.group &&
+        author.school,
     );
     assert(catalog.views.filter((v) => v.author === author.id).length >= 5, author.id);
     assert.match(author.reference, /^https:\/\//);
@@ -100,7 +116,9 @@ test('multiple sentences, a long passage and an interrupted search preserve thei
   );
   assert(a.hits.every((h) => passage.includes(h.segment.text)));
   const long = '春天来了天气很好'.repeat(260) + '人性本善。';
-  assert((await findReadings(long, index)).hits.some((h) => h.item?.id === 'nature' && h.side === 0));
+  assert(
+    (await findReadings(long, index)).hits.some((h) => h.item?.id === 'nature' && h.side === 0),
+  );
   assert.equal(await findReadings('人性本善。', index, () => false), null);
 });
 test('official Argdown parser preserves every exported support and attack edge', () => {
@@ -115,8 +133,14 @@ test('official Argdown parser preserves every exported support and attack edge',
       assert.equal(model.lexerErrors?.length ?? 0, 0, topic.id);
       assert.equal(model.parserErrors?.length ?? 0, 0, topic.id);
       assert.deepEqual(Object.keys(model.statements), ['待议主张']);
-      assert.equal(model.relations.filter((r) => r.relationType === 'support').length, p.support.length);
-      assert.equal(model.relations.filter((r) => r.relationType === 'attack').length, p.oppose.length);
+      assert.equal(
+        model.relations.filter((r) => r.relationType === 'support').length,
+        p.support.length,
+      );
+      assert.equal(
+        model.relations.filter((r) => r.relationType === 'attack').length,
+        p.oppose.length,
+      );
       assert(model.relations.every((r) => r.to.title === '待议主张'));
     }
 });
@@ -153,12 +177,15 @@ test('the pinned Philosophy Web names, titles, ideas and relationships are repre
     entries.reduce((n, p) => n + p[2].length, 0),
     757,
   );
-  assert.equal(catalog.books.length, 423);
-  assert.equal(catalog.views.length, 1261);
-  assert.equal(catalog.books.filter((b) => b.first && b.ask).length, 36);
-  assert.equal(catalog.views.filter((v) => v.limit).length, 50);
+  assert.equal(catalog.books.length, 424);
+  assert.equal(catalog.views.length, 1300);
+  assert.equal(catalog.books.filter((b) => b.first && b.ask).length, 37);
+  assert.equal(catalog.views.filter((v) => v.limit).length, 90);
   const connections = read('connections');
-  assert.equal(digest(connections), '745c51fe41e0dba1dd1c5a68cf289072e7527c3340a0edf960889e08ea543d8e');
+  assert.equal(
+    digest(connections),
+    '745c51fe41e0dba1dd1c5a68cf289072e7527c3340a0edf960889e08ea543d8e',
+  );
   assert.equal(connections.length, 478);
   for (const [a, b, type] of connections) {
     assert(lookup.people.has(a) && lookup.people.has(b) && a !== b);
@@ -208,8 +235,11 @@ test('the new readings cover every author, with source locations and working com
   const additions = catalog.views.filter((v) => v.edition === 3);
   assert.equal(additions.length, 372);
   assert.equal(new Set(additions.map((v) => v.author)).size, 234);
-  assert.equal(new Set(catalog.views.map((v) => v.author + '/' + v.title)).size, catalog.views.length);
-  assert.equal(debates.length, 76);
+  assert.equal(
+    new Set(catalog.views.map((v) => v.author + '/' + v.title)).size,
+    catalog.views.length,
+  );
+  assert.equal(debates.length, 84);
   for (const v of additions) {
     assert(v.passage.trim(), v.id);
     if (v.reading) {
@@ -218,10 +248,12 @@ test('the new readings cover every author, with source locations and working com
     }
   }
   const subjects = new Set(
-    debates.flatMap((t) => t.positions.flatMap((p) => [...p.support, ...p.oppose].map((e) => e.view))),
+    debates.flatMap((t) =>
+      t.positions.flatMap((p) => [...p.support, ...p.oppose].map((e) => e.view)),
+    ),
   );
   assert.equal(additions.filter((v) => subjects.has(v.id)).length, 42);
-  assert.equal(subjects.size, 218);
+  assert.equal(subjects.size, 257);
   const latest = catalog.views.filter((v) => v.edition === 4);
   assert.equal(latest.length, 5);
   assert(latest.every((v) => subjects.has(v.id) && v.book && v.passage && v.ask));
@@ -401,8 +433,8 @@ test('supplementary works and people are mapped without changing upstream record
   assert(quote.hits[0].segment.reported);
   assert.equal(quote.hits[0].reasoning.id, 'necessary');
   assert.equal(
-    (await findReadings('《某未收录文集》写道，只有认识自己才会爱别人。', index)).hits[0].segment.books
-      .length,
+    (await findReadings('《某未收录文集》写道，只有认识自己才会爱别人。', index)).hits[0].segment
+      .books.length,
     0,
   );
 });

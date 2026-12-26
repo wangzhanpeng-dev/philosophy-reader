@@ -131,7 +131,7 @@ test('the expanded directory keeps filters and pages, and connects a view to bot
   const { q, w, d, navigate, fill, errors, submit } = open('#/ideas');
   try {
     assert.equal(q('nav [aria-current=page]').dataset.tab, 'ideas');
-    assert.match(q('#list-count').textContent, /1261 条观点/);
+    assert.match(q('#list-count').textContent, /1300 条观点/);
     assert.equal(d.querySelectorAll('.idea-card').length, 24);
     assert.equal(q('#catalog-group').options.length, 15);
     assert.match(q('#philosophy-web-license').textContent, /Copyright \(c\) 2026 Jakub/);
@@ -162,7 +162,7 @@ test('the expanded directory keeps filters and pages, and connects a view to bot
     q('[data-side="1"]').click();
     assert.match(q('.lane.support').textContent, /诺齐克/);
     await navigate('#/compare');
-    assert.match(q('.hero-meta').textContent, /235 位思想家.*1261 条观点.*423 条书目/);
+    assert.match(q('.hero-meta').textContent, /235 位思想家.*1300 条观点.*424 条书目/);
     await submit('服从不等于忠诚。');
     assert.match(q('.lane.support').textContent, /黑格尔/);
     assert.match(q('.lane.oppose').textContent, /韩非/);
@@ -212,8 +212,8 @@ test('oral traditions, works with coauthors and supplementary book readings have
 test('recent views open by hash, survive detail navigation and lead to direct sources and debates', async () => {
   const { q, d, w, fill, navigate, submit, errors } = open('#/ideas/new');
   try {
-    assert.match(q('#list-count').textContent, /385 条观点/);
-    assert.equal(q('[data-filter="本次新增"]').getAttribute('aria-pressed'), 'true');
+    assert.match(q('#list-count').textContent, /424 条观点/);
+    assert.equal(q('[data-filter="历次新增"]').getAttribute('aria-pressed'), 'true');
     fill('#catalog-search', '弗洛伊德 移情');
     const card = q('.idea-card a[href="#/view/freud-transference"]');
     assert(card);
@@ -225,16 +225,20 @@ test('recent views open by hash, survive detail navigation and lead to direct so
     assert.equal(q('#catalog-search').value, '弗洛伊德 移情');
     fill('#catalog-search', '');
     q('[data-filter="全部"]').click();
-    assert.match(q('#list-count').textContent, /1261 条观点/);
+    assert.match(q('#list-count').textContent, /1300 条观点/);
     assert.equal(w.location.hash, '#/ideas');
     q('[data-filter="有同题对读"]').click();
-    assert.match(q('#list-count').textContent, /218 条观点/);
+    assert.match(q('#list-count').textContent, /257 条观点/);
     assert.equal(w.location.hash, '#/ideas/paired');
-    q('[data-filter="本次新增"]').click();
+    q('[data-filter="历次新增"]').click();
     assert.equal(w.location.hash, '#/ideas/new');
+    q('[data-filter="最新一辑"]').click();
+    assert.equal(w.location.hash, '#/ideas/latest');
+    assert.match(q('#list-count').textContent, /39 条观点/);
+    assert(q('.idea-card a[href="#/view/fromm-beginning"]'));
     await navigate('#/thinker/lacan');
-    assert.equal(d.querySelectorAll('.view-summary').length, 8);
-    assert.equal(d.querySelectorAll('.new-label').length, 4);
+    assert.equal(d.querySelectorAll('.view-summary').length, 10);
+    assert.equal(d.querySelectorAll('.new-label').length, 6);
     await navigate('#/compare');
     await submit('拉康的客体小a');
     assert.equal(q('.resource-list a').hash, '#/view/lacan-object-a');
@@ -310,7 +314,7 @@ test('citations, reading checks, adjacent navigation and evidence warnings work 
     await navigate(q('.mentioned-books a[href^="#/book/"]').hash);
     assert.equal(q('h1').textContent, '《爱的艺术》');
     await navigate('#/thinker/fromm');
-    assert.equal(d.querySelectorAll('.view-summary').length, 6);
+    assert.equal(d.querySelectorAll('.view-summary').length, 10);
     assert(q('a[href="#/book/art-of-loving"]'));
     assert(!q('.network'));
     await navigate('#/compare');

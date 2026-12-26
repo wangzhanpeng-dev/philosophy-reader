@@ -82,10 +82,12 @@ for (const topic of debates) {
 }
 const topicsFor = (v) => debatesByView.get(v.id) ?? [];
 const isNew = (v) => v.edition >= 3;
-const addedCount = views.filter(isNew).length;
+const isLatest = (v) => v.edition === 6;
+const latestCount = views.filter(isLatest).length;
 const ideaFilters = new Map([
   ['全部', ''],
-  ['本次新增', 'new'],
+  ['最新一辑', 'latest'],
+  ['历次新增', 'new'],
   ['有同题对读', 'paired'],
 ]);
 const ideaRoute = () => ideaFilters.get(state.lists.ideas.filter);
@@ -111,7 +113,21 @@ const lab = workbench({
   journal,
   resultLabel,
 });
-const library = corpusPage({ h, link, ext, reader, catalog, debates, main, downloadText, state });
+const library = corpusPage({
+  h,
+  link,
+  ext,
+  reader,
+  catalog,
+  debates,
+  main,
+  downloadText,
+  state,
+  lookup,
+  topicsFor,
+  topicItems,
+  latestCount,
+});
 const corpusButton = (mode, label) =>
   '<button type="button" class="text-link search-corpus" data-search-corpus="' +
   mode +
@@ -131,7 +147,7 @@ function hero() {
     '<div class="hero-actions">' +
     action('focus-input', '开始文本对读', 'button ivory') +
     link('topics', null, '探索哲学辩论', 'hero-link') +
-    link('corpus', null, '检索 14.5 万段语料', 'hero-link') +
+    link('corpus', null, '查中文观点与原文', 'hero-link') +
     '</div></div>' +
     '<figure><img src="' +
     cover +
@@ -238,8 +254,8 @@ const directory = {
     label: '搜索观点、哲学家或关键词',
     example: '例如：无知之幕、存在先于本质、无为',
     intro:
-      '本次新增 ' +
-      addedCount +
+      '最新一辑收录 ' +
+      latestCount +
       ' 条。点开观点读解释和出处，或选「有同题对读」比较不同哲学家的理由。',
     filters: [...ideaFilters.keys()],
     card: ideaCard,
@@ -373,7 +389,8 @@ function filteredSection(kind) {
   const filtered = directoryIndex(kind).filter(({ item, group, labels }) => {
     if (cfg.group && group !== cfg.group) return false;
     if (cfg.filter !== '全部') {
-      if (cfg.filter === '本次新增' && !isNew(item)) return false;
+      if (cfg.filter === '最新一辑' && !isLatest(item)) return false;
+      if (cfg.filter === '历次新增' && !isNew(item)) return false;
       if (cfg.filter === '有同题对读' && !topicsFor(item).length) return false;
       if (kind !== 'ideas' && cfg.filter !== (kind === 'books' ? item.level : item.era))
         return false;
@@ -1128,7 +1145,7 @@ function renderMatches() {
       lab.logicSummary(report) +
       factNote(report.facts) +
       '<p>没有足够依据匹配正反观点。可以打开逻辑审查逐句核对，或补充你对这件事的判断。</p>' +
-      corpusButton('text', '用原文检索 14.5 万段语料') +
+      corpusButton('text', '用这段话查中文观点与原文') +
       lab.suggestions(state.input.slice(0, 400), true) +
       link('topics', null, '浏览哲学问题') +
       '</div>';
@@ -1168,7 +1185,7 @@ function renderMatches() {
     '<div id="reading-detail">' +
     readingPicker(report, options) +
     (hit.related ? '' : excerpt(hit) + reasoningGuide(hit)) +
-    corpusButton('selected', '用这段话检索 14.5 万段语料') +
+    corpusButton('selected', '用这段话查中文观点与原文') +
     (hit.semantic
       ? '<p class="match-note">这条线索来自语义检索。' +
         (side == null ? '相近不代表立场相同。' : '当前主张为建议，请对照原句核对方向。') +
@@ -1382,7 +1399,7 @@ main.addEventListener('click', (event) => {
       selected: selectedResult().hit?.segment.text,
       person: lookup.people.get(id)?.name,
       view: lookup.views.get(id)?.claim,
-      book: lookup.books.get(id)?.title,
+      book: lookup.books.has(id) ? '《' + lookup.books.get(id).title + '》' : '',
       topic: t?.positions[choice]?.claim ?? t?.question,
       search: document.getElementById('meaning-query')?.value,
     };
@@ -1631,7 +1648,7 @@ document.querySelector('.skip').addEventListener('click', (event) => {
 });
 window.addEventListener('hashchange', () => {
   // A filter button already updated the results in place. Keep its focus and scroll position.
-  if (location.hash === url('ideas', ideaRoute()) && main.querySelector('[data-filter="本次新增"]'))
+  if (location.hash === url('ideas', ideaRoute()) && main.querySelector('[data-filter="历次新增"]'))
     return;
   render(true);
 });

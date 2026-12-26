@@ -1,3 +1,5 @@
+import { localizeSources, pairChinese, excerptTranslator } from './corpus-chinese.js';
+import { chineseResults } from './chinese-results.js';
 import { providers, quickQuery, rankCorpus, snapshot } from './corpus-index.js';
 import {
   openIndex,
@@ -9,6 +11,7 @@ import {
 } from './corpus-assets.js';
 import { weightsUrl } from './corpus-encoder.js';
 
+const cnExamples = ['爱是占有吗？', '《爱的艺术》', '无知之幕', '人有自由意志吗？'];
 const examples = ['人有自由意志吗？', '爱情是占有吗？', '美德可以教吗？', 'What is knowledge?'];
 const number = (n) => n.toLocaleString('en-US');
 const perPage = 8;
@@ -18,9 +21,30 @@ const byline = (doc) => doc.author + (doc.translator ? ' · ' + doc.translator +
 const range = (p) => '文本块 ' + (p.first + 1) + (p.first === p.last ? '' : '–' + (p.last + 1));
 const title = (p) => [p.doc.title, ...p.parts].join(' / ');
 
-export function corpusPage({ h, link, ext, reader, catalog, debates, main, downloadText, state }) {
+export function corpusPage({
+  h,
+  link,
+  ext,
+  reader,
+  catalog,
+  debates,
+  main,
+  downloadText,
+  state,
+  lookup,
+  topicsFor,
+  topicItems,
+  latestCount,
+}) {
   const s = {
-    browse: false,
+    mode: 'ideas',
+    get browse() {
+      return this.mode === 'catalog';
+    },
+    get chinese() {
+      return this.mode === 'ideas';
+    },
+    found: null,
     query: '',
     filter: '',
     source: '',
@@ -37,6 +61,9 @@ export function corpusPage({ h, link, ext, reader, catalog, debates, main, downl
     modelLabel: '',
     modelError: '',
   };
+  const translator = excerptTranslator();
+  let paired = new Map(),
+    activeViews = [];
   let index,
     excerpts,
     model,
@@ -48,10 +75,12 @@ export function corpusPage({ h, link, ext, reader, catalog, debates, main, downl
   const get = (id) => document.getElementById(id);
   const btn = (op, label, cls = 'text-link') =>
     `<button type="button" class="${cls}" data-library="${op}">${h(label)}</button>`;
+  const renderChinese = chineseResults({ h, link, lookup, topicsFor, btn, perPage });
   function open(text) {
     const value = text.trim();
     Object.assign(s, {
-      browse: false,
+      mode: 'ideas',
+      found: null,
       query: value,
       source: '',
       doc: -1,
@@ -69,7 +98,8 @@ export function corpusPage({ h, link, ext, reader, catalog, debates, main, downl
   }
   function modes() {
     return `<div class="corpus-modes">
-    <button type="button" data-library="passages" aria-pressed="${!s.browse}">找段落</button>
+    <button type="button" data-library="ideas" aria-pressed="${s.chinese}">中文观点</button>
+    <button type="button" data-library="passages" aria-pressed="${s.mode === 'passages'}">原文段落</button>
     <button type="button" data-library="catalog" aria-pressed="${s.browse}">来源目录</button></div>`;
   }
   function modelControls() {
@@ -89,28 +119,33 @@ export function corpusPage({ h, link, ext, reader, catalog, debates, main, downl
   }
   function panel() {
     const doc = index?.docs[s.doc];
+    const qs = s.chinese ? cnExamples : examples;
+    const placeholder = s.chinese
+      ? '输入问题、哲学家或书名，例如“人为什么有了钱还想要更多？”'
+      : '输入一句话或一个哲学问题，查找讨论它的英文段落';
     return `<form id="corpus-form">
-      <div class="corpus-tools">${modes()}<select id="corpus-provider" aria-label="筛选语料来源">${options()}</select></div>
+      <div class="corpus-tools">${modes()}${s.chinese ? `<span class="cn-count">${number(catalog.views.length)} 条观点 · ${debates.length} 个辩题</span>` : `<select id="corpus-provider" aria-label="筛选语料来源">${options()}</select>`}</div>
       ${
         s.browse
-          ? `<label class="sr-only" for="corpus-query">英文标题或作者</label><input id="corpus-query" type="search" placeholder="搜索英文标题或作者，如 John Stuart Mill" value="${h(s.filter)}">`
-          : `${doc ? `<div class="corpus-scope">在《${h(doc.title)}》的 ${number(doc.size)} 段中检索　${btn('reset', '取消限定')}</div>` : ''}
-        <label class="sr-only" for="corpus-query">要检索的问题或原句</label><textarea id="corpus-query" rows="2" placeholder="输入一句话或一个哲学问题，查找讨论它的英文段落">${h(s.query)}</textarea>`
+          ? `<label class="sr-only" for="corpus-query">中英文标题或作者</label><input id="corpus-query" type="search" placeholder="查中英文书名、作者或主题，如柏拉图、自由意志" value="${h(s.filter)}">`
+          : `${doc ? `<div class="corpus-scope">在《${h(doc.zhTitle || doc.title)}》的 ${number(doc.size)} 段中检索　${btn('reset', '取消限定')}</div>` : ''}
+        <label class="sr-only" for="corpus-query">要检索的问题或原句</label><textarea id="corpus-query" rows="2" placeholder="${placeholder}">${h(s.query)}</textarea>`
       }
-      <div class="corpus-submit"><div>${s.browse ? '目录含 6,586 个来源，其中 5 项仅有书目信息。' : examples.map((q, i) => btn('eg-' + i, q, 'corpus-eg')).join('')}</div>
-        <button class="button primary" type="submit">${s.browse ? '查目录' : '检索段落'}</button></div>
+      <div class="corpus-submit"><div>${s.browse ? '目录含 6,586 个来源，其中 5 项仅有书目信息。' : qs.map((q, i) => btn('eg-' + i, q, 'corpus-eg')).join('')}</div>
+        <button class="button primary" type="submit">${s.browse ? '查目录' : s.chinese ? '查观点' : '检索段落'}</button></div>
     </form>
-    <div id="corpus-model-controls" ${s.browse ? 'hidden' : ''}>${modelControls()}</div>`;
+    <div id="corpus-model-controls" ${s.mode !== 'passages' ? 'hidden' : ''}>${s.mode === 'passages' ? modelControls() : ''}</div>`;
   }
   function page() {
     return `<section class="list-page corpus">
     <div class="page-heading corpus-heading"><div>
     <p class="overline">PHILOSOPHICAL SEARCH</p><h1>语料检索</h1>
-    <p class="intro">从一句话出发，找到讨论同一问题的原典和百科条目。</p></div>
+    <p class="intro">先读中文观点与理由，再对照原典和百科条目。</p></div>
     <div class="corpus-stats"><div><strong>145,574</strong>文本段落</div><div><strong>6,586</strong>来源目录</div></div></div>
     ${state.report ? `<button class="text-link back-result" data-back-to-text>回到我的分析</button>` : ''}
     <div class="corpus-panel">${panel()}</div>
-    <div class="corpus-privacy"><p>${embedded('index.bin') ? '已内嵌全库索引和摘录。' : '首次检索约 20.8 MB，英文摘录另需约 7 MB。'}输入只在本机处理。</p>
+    <p class="small-note" id="cn-privacy" ${s.chinese ? '' : 'hidden'}>中文观点可离线检索。按回车查询，Shift + 回车换行。输入只在本机处理。</p>
+    <div class="corpus-privacy" ${s.chinese ? 'hidden' : ''}><p>${embedded('index.bin') ? '已内嵌全库索引和摘录。' : '首次检索约 20.8 MB，英文摘录另需约 7 MB。'}输入只在本机处理。</p>
     <details ${needsFiles() ? 'open' : ''}><summary>本地文件</summary>
     <p>直接打开仓库的 HTML 时，在此选取 dist/corpus 内的 index.bin、excerpts.bin 和 encoder.bin。整合离线版已内嵌这些文件。</p>
     <input id="corpus-pack" type="file" multiple accept=".bin" aria-label="本机索引文件">
@@ -136,16 +171,22 @@ export function corpusPage({ h, link, ext, reader, catalog, debates, main, downl
     const source = providers[doc.source];
     const terms = p?.terms.slice(-6);
     const text = p && excerpts?.[p.row];
+    const pairedView = p && paired.get(p.row);
+    const zh = text && translator.get(p.row);
+    const other = pairedView && lookup.people.get(pairedView.author);
+
     return `<article class="corpus-card">
       <div class="corpus-n">${String(i + 1).padStart(2, '0')}</div><div>
       <div class="category">${source} <span>·</span> ${p ? range(p) : doc.size ? number(doc.size) + ' 段' : '仅目录'}</div>
-      <h3 lang="en"><a rel="noreferrer noopener" target="_blank" href="${h(url)}">${h(doc.title)}</a></h3>
-      <p class="corpus-author" lang="en">${h(byline(doc))}</p>
+      <h3><a rel="noreferrer noopener" target="_blank" href="${h(url)}">${doc.zhTitle ? `<span class="zh-title">${h(doc.zhTitle)}</span> ` : ''}<span lang="en">${h(doc.title)}</span></a></h3>
+      <p class="corpus-author">${doc.zhAuthor ? h(doc.zhAuthor) + ' · ' : ''}<span lang="en">${h(byline(doc))}</span></p>
       ${p?.parts.length ? `<p class="corpus-path" lang="en">${h(p.parts.join('　›　'))}</p>` : ''}
-      ${text ? `<blockquote lang="en">${h(text)}</blockquote>` : ''}
+      ${pairedView ? `<aside class="cn-companion"><span>中文对读 · 另见 ${link('thinker', other.id, other.name)}</span><p>${h(pairedView.claim)}</p>${link('view', pairedView.id, pairedView.title + ' →')}</aside>` : ''}
+      ${text ? `<blockquote lang="en">${h(text)}</blockquote><div class="cn-translation" role="status">${zh ? '本机试译 · ' + h(zh) : ''}</div>` : ''}
       ${p && isRestricted(doc.source) ? `<p class="corpus-terms">${terms.length ? '索引词　<span lang="en">' + h(terms.join(' · ')) + '</span>' : ''}</p>` : ''}
       <div class="source-row">
       ${ext(url, p?.parts.length ? '前往原文章节' : '打开来源')}
+      ${text && !zh && translator.supported() ? btn('translate-' + p.row, '翻译摘录') : ''}
       ${p ? btn('like-' + p.row, '找相似段落') : ''}
       ${doc.size && s.doc !== doc.number ? btn('doc-' + doc.number, '在此来源中查找') : ''}
       ${p && localText ? btn('text-' + p.row, '展开本机原文') : ''}
@@ -157,8 +198,32 @@ export function corpusPage({ h, link, ext, reader, catalog, debates, main, downl
   function results() {
     if (s.busy) return `<div class="corpus-notice" role="status">${h(s.busy)}</div>`;
     if (s.error) return `<p class="corpus-error" role="alert">${h(s.error)}</p>`;
-    if (!index || !s.searched) return '';
+    if (!s.searched) {
+      if (!s.chinese || s.query.trim()) return '';
+      const featured = [
+        'wealth',
+        'guilt',
+        'devotion',
+        'teach-virtue',
+        'forgiveness',
+        'jealousy',
+        'solitude',
+        'choice',
+      ].map((id) => lookup.topics.get(id));
+      return `<section class="cn-latest"><div class="corpus-summary"><h2>从一个问题读起</h2>
+      ${link('ideas', 'latest', '最新一辑 · ' + latestCount + ' 条观点 →', 'text-link')}</div>
+      ${topicItems(featured)}</section>`;
+    }
+    if (s.chinese) return renderChinese(s, pager);
+    if (!index) return '';
     const n = s.rows.length;
+    if (!s.browse)
+      paired = pairChinese(
+        index,
+        s.rows.slice(s.page * perPage, (s.page + 1) * perPage),
+        activeViews,
+        lookup.books,
+      );
     const start = s.page * perPage;
     const docMode = s.doc >= 0 && !s.query.trim() && s.seed === null;
     const hint = s.browse
@@ -170,15 +235,21 @@ export function corpusPage({ h, link, ext, reader, catalog, debates, main, downl
     return `<div class="corpus-summary"><div><h2>${s.browse ? number(n) + ' 个来源' : docMode ? '按原文顺序阅读' : '相关段落'}</h2>
       <p>${h(hint + labels)}${s.seed !== null ? '　' + btn('original', '回到原检索') : ''}</p></div>
       ${!s.browse && n ? btn('download', '导出本页出处', 'outline') : ''}</div>
-      ${!s.browse && n ? '<p class="small-note">相关只表示讨论了相近的问题。请结合原文判断立场。' + (docMode ? '' : '首屏优先列出不同来源，最多展示 120 段。') + '</p>' : ''}
+      ${!s.browse && n ? '<p class="small-note">“中文对读”推荐同题观点，与英文摘录的作者和立场可能不同。' + (docMode ? '' : '首屏优先列出不同来源，最多展示 120 段。') + '</p>' : ''}
       ${s.topics?.length ? '<div class="source-row corpus-related"><b>比较正反观点</b>' + s.topics.map(({ item: t }) => link('topic', t.id, t.question)).join('') + '</div>' : ''}
+      ${!s.browse && n && translator.supported() ? '<p class="small-note">可用浏览器在本机翻译英文摘录。首次使用可能需要下载语言包，译文仅供参考。</p>' : ''}
       ${s.message ? `<p class="small-note">${h(s.message)} ${s.message.includes('暂不可用') ? btn('retry', '重试加载摘录') : ''}</p>` : ''}
-      ${!n ? `<div role="status" class="corpus-notice">${s.browse ? '当前来源下没有符合条件的标题或作者。可以使用英文检索，或取消来源限制。' : model ? '没有相关结果，请换个问法或取消筛选。' : '没有找到可靠的检索线索。可换用英文术语、在来源目录查找，或' + btn('explain', '启用多语原句检索') + '。'}</div>` : ''}
+      ${!n ? `<div role="status" class="corpus-notice">${s.browse ? '当前来源下没有符合条件的标题或作者。部分标题暂只收录英文，可换用英文或取消筛选。' : model ? '没有相关结果，请换个问法或取消筛选。' : '没有找到可靠的检索线索。可换用英文术语、在来源目录查找，或' + btn('explain', '启用多语原句检索') + '。'}</div>` : ''}
       <div class="corpus-list">${s.rows
         .slice(start, start + perPage)
         .map((row, i) => (s.browse ? card(row, start + i) : card(row.doc, start + i, row)))
         .join('')}</div>
-      ${n > perPage ? `<div class="corpus-pages">${s.page ? btn('prev', '上一页') : ''}<span>第 ${s.page + 1} / ${Math.ceil(n / perPage)} 页</span>${start + perPage < n ? btn('next', '下一页') : ''}</div>` : ''}`;
+      ${pager(n)}`;
+  }
+  function pager(n) {
+    return n > perPage
+      ? `<div class="corpus-pages">${s.page ? btn('prev', '上一页') : ''}<span>第 ${s.page + 1} / ${Math.ceil(n / perPage)} 页</span>${(s.page + 1) * perPage < n ? btn('next', '下一页') : ''}</div>`
+      : '';
   }
 
   function paint(move = false) {
@@ -192,7 +263,11 @@ export function corpusPage({ h, link, ext, reader, catalog, debates, main, downl
   }
   function updateForm() {
     const el = main.querySelector('.corpus-panel');
-    if (el) el.innerHTML = panel();
+    if (el) {
+      el.innerHTML = panel();
+      get('cn-privacy').hidden = !s.chinese;
+      main.querySelector('.corpus-privacy').hidden = s.chinese;
+    }
   }
   function reset() {
     ticket++;
@@ -216,7 +291,9 @@ export function corpusPage({ h, link, ext, reader, catalog, debates, main, downl
       .trim();
     const terms = q.split(/\s+/u);
     return index.docs.filter(
-      (d) => (!s.source || s.source === d.source) && terms.every((t) => d.search.includes(t)),
+      (d) =>
+        (!s.source || s.source === d.source) &&
+        terms.every((t) => d.search.includes(t) || d.zhSearch.includes(t)),
     );
   }
   async function snippets(id, move) {
@@ -244,6 +321,7 @@ export function corpusPage({ h, link, ext, reader, catalog, debates, main, downl
     s.page = 0;
     s.hints = [];
     s.topics = [];
+    activeViews = [];
     s.message = '';
     s.error = '';
     s.rows = [];
@@ -261,6 +339,13 @@ export function corpusPage({ h, link, ext, reader, catalog, debates, main, downl
       paint();
       return;
     }
+    if (s.chinese) {
+      s.busy = '';
+      s.found = reader.chinese(text);
+      s.searched = true;
+      paint(move);
+      return;
+    }
     const progress = (label) => {
       if (id === ticket) {
         s.busy = label;
@@ -269,13 +354,16 @@ export function corpusPage({ h, link, ext, reader, catalog, debates, main, downl
     };
     progress(index ? '正在检索…' : '正在载入语料索引…');
     try {
-      index ??= await openIndex((p) => progress('正在载入语料索引 ' + p + '%'));
+      if (!index) {
+        index = await openIndex((p) => progress('正在载入语料索引 ' + p + '%'));
+        localizeSources(index, catalog);
+      }
       if (id !== ticket) return;
       if (s.browse) {
         s.rows = catalogRows();
       } else if (s.doc >= 0 && !text && s.seed === null) {
         const d = index.docs[s.doc];
-        s.caption = d.title;
+        s.caption = d.zhTitle || d.title;
         s.rows = Array.from({ length: d.size }, (_, i) => index.passage(d.start + i));
       } else {
         progress('正在比较段落向量…');
@@ -299,12 +387,9 @@ export function corpusPage({ h, link, ext, reader, catalog, debates, main, downl
         }
         if (id !== ticket) return;
         s.rows = rankCorpus(index, { ...q, source: s.source, document: s.doc });
-        if (s.seed === null && /\p{Script=Han}/u.test(text)) {
-          const near = q.topics ?? reader.explore(text).topics;
-          s.topics = near
-            .filter((t) => t.score >= 0.5 && t.score >= near[0].score * 0.8)
-            .slice(0, 2);
-        }
+        const cn = s.seed === null ? reader.chinese(text) : null;
+        activeViews = cn?.views ?? [];
+        s.topics = (cn?.topics ?? []).slice(0, 2);
       }
       if (page * perPage < s.rows.length) s.page = page;
       s.searched = true;
@@ -324,13 +409,13 @@ export function corpusPage({ h, link, ext, reader, catalog, debates, main, downl
       run();
     }
   }
-  function switchPanel(browse, doc = -1) {
+  function switchPanel(mode, doc = -1) {
     reset();
-    s.browse = browse;
+    s.mode = mode;
     s.doc = doc;
     updateForm();
     paint();
-    if (browse || doc >= 0 || s.query.trim()) run();
+    if (s.browse || doc >= 0 || s.query.trim()) run();
     get('corpus-query')?.focus({ preventScroll: true });
   }
   function refreshModel() {
@@ -353,7 +438,7 @@ export function corpusPage({ h, link, ext, reader, catalog, debates, main, downl
       installed ??= await loadModel(file, progress, controller.signal);
       if (controller.signal.aborted) return;
       model = installed;
-      if (get('corpus-form') && !s.browse && s.query.trim()) {
+      if (get('corpus-form') && s.mode === 'passages' && s.query.trim()) {
         s.seed = null;
         run();
       }
@@ -394,15 +479,29 @@ export function corpusPage({ h, link, ext, reader, catalog, debates, main, downl
     const rows = s.rows.slice(s.page * perPage, (s.page + 1) * perPage);
     const entries = rows.map((p) =>
       [
+        [p.doc.zhTitle, p.doc.zhAuthor].filter(Boolean).join(' · '),
         byline(p.doc),
         title(p),
         providers[p.doc.source] + ' · ' + range(p),
         p.url,
         'Philosophical Search ' + snapshot + ' · ' + p.doc.id + ' · #' + (p.row + 1),
-      ].join('\n'),
+      ]
+        .filter(Boolean)
+        .join('\n'),
     );
     downloadText('哲学语料出处.txt', entries.join('\n\n'));
   }
+  main.addEventListener('keydown', (event) => {
+    if (
+      event.target.id === 'corpus-query' &&
+      event.key === 'Enter' &&
+      !event.shiftKey &&
+      !event.isComposing
+    ) {
+      event.preventDefault();
+      get('corpus-form').requestSubmit();
+    }
+  });
   main.addEventListener('submit', (event) => {
     if (event.target.id !== 'corpus-form') return;
     event.preventDefault();
@@ -451,17 +550,26 @@ export function corpusPage({ h, link, ext, reader, catalog, debates, main, downl
     if (!button) return;
     const op = button.dataset.library;
     const id = Number(op.split('-')[1]);
-    if (op === 'catalog' || op === 'passages')
-      switchPanel(op === 'catalog', op === 'passages' ? s.doc : -1);
-    if (op === 'reset') switchPanel(false);
+    if (['ideas', 'catalog', 'passages'].includes(op)) {
+      if (s.mode === op) return;
+      if (s.chinese) s.source = '';
+      switchPanel(op);
+    }
+    if (op.startsWith('lookup-')) {
+      s.query = lookup.views.get(op.slice(7)).claim;
+      s.source = '';
+      switchPanel('passages');
+      get('corpus-form').scrollIntoView({ block: 'start' });
+    }
+    if (op === 'reset') switchPanel('passages');
     if (op.startsWith('doc-')) {
       s.source = '';
       if (s.browse) s.query = '';
-      switchPanel(false, id);
+      switchPanel('passages', id);
       get('corpus-form')?.scrollIntoView({ block: 'start' });
     }
     if (op.startsWith('eg-')) {
-      s.query = examples[id];
+      s.query = (s.chinese ? cnExamples : examples)[id];
       s.seed = null;
       updateForm();
       run();
@@ -491,7 +599,8 @@ export function corpusPage({ h, link, ext, reader, catalog, debates, main, downl
     if (op === 'prev' || op === 'next') {
       s.page += op === 'next' ? 1 : -1;
       s.message = '';
-      snippets(++ticket, true);
+      if (s.chinese) paint(true);
+      else snippets(++ticket, true);
     }
     if (op === 'download') exportPage();
     if (op === 'retry') snippets(++ticket, false);
@@ -509,6 +618,21 @@ export function corpusPage({ h, link, ext, reader, catalog, debates, main, downl
         s.seed = null;
         run();
       }
+    }
+    if (op.startsWith('translate-')) {
+      const status = button.closest('article').querySelector('.cn-translation');
+      button.disabled = true;
+      status.textContent = '准备在本机翻译…';
+      translator
+        .translate(id, excerpts[id])
+        .then((zh) => {
+          status.textContent = '本机试译 · ' + zh;
+          button.remove();
+        })
+        .catch(() => {
+          status.textContent = '当前浏览器无法完成本机翻译。可切换到中文观点继续阅读。';
+          button.disabled = false;
+        });
     }
     if (op.startsWith('text-')) toggleText(id);
   });

@@ -55,6 +55,7 @@ export function makeIndex(catalog, debates) {
   const vocabulary = new Map();
   const titles = new Map();
   const wholeClaims = new Map();
+  const wholePositions = new Map();
   function add(text, type, item, side = null) {
     const row = { ...signature(text), type, item, side };
     if (row.flat.length < 2) return;
@@ -107,7 +108,10 @@ export function makeIndex(catalog, debates) {
       [...clues].sort((a, b) => b.length - a.length),
     );
     for (const [side, pos] of topic.positions.entries()) {
-      for (const phrase of [pos.claim, ...pos.phrases]) add(phrase, 'stance', topic, side);
+      for (const phrase of [pos.claim, ...pos.phrases]) {
+        add(phrase, 'stance', topic, side);
+        wholePositions.set(titleKey(phrase), topic.id);
+      }
     }
     for (const word of [...topic.terms, topic.question]) add(word, 'topic', topic);
   }
@@ -142,6 +146,7 @@ export function makeIndex(catalog, debates) {
     vocabulary,
     titles,
     wholeClaims,
+    wholePositions,
     related: buildRelatedIndex(catalog.views),
   };
 }
@@ -495,10 +500,14 @@ function* passageSegments(passage, index) {
 function readSegment(part, lookup, index) {
   const hit = lookup(part);
   if (part.exact || hit?.kind === 'view') return hit ? [{ ...hit, segment: part }] : [];
+  // A full curated paraphrase can also match a broader pattern within it.
+  // Keep that pattern as a reading option, not a second independent claim.
+  const whole = index.wholePositions.get(titleKey(part.value));
   const found = new Map();
   function collect(segment, result, full) {
     if (result?.kind !== 'topic') return;
     for (const candidate of [result, ...(result.parallel ?? [])]) {
+      if (whole && whole !== candidate.item.id) continue;
       if (!full && (!candidate.certain || candidate.score < 0.95)) continue;
       const old = found.get(candidate.item.id);
       if (old?.certain) {

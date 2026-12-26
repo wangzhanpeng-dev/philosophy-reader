@@ -1,3 +1,4 @@
+import { createChineseSearch } from './chinese.js';
 import { findReadings, splitPassage, rankFragment } from './search.js';
 import { makeSemanticIndex } from './semantic.js';
 import { mapArgument } from './argument.js';
@@ -70,9 +71,9 @@ function strong(r) {
 }
 export function makeReader(index, catalog, debates, passages) {
   let semantic;
-  function search(s) {
+  function search(s, limit) {
     semantic ??= makeSemanticIndex(catalog.views, debates, passages);
-    return semantic.search(s);
+    return semantic.search(s, limit);
   }
   async function analyze(text, current = () => true) {
     const report = await findReadings(text, index, current);
@@ -216,8 +217,8 @@ export function makeReader(index, catalog, debates, passages) {
     }
     return { ...report, graph };
   }
-  function explore(s) {
-    const r = search(s);
+  function explore(s, limit = 5) {
+    const r = search(s, limit);
     const parts = splitPassage(s);
     const direct = parts.length === 1 && rankFragment(parts[0], index);
     if (direct?.kind === 'topic' && (direct.certain || direct.score > 0.85)) {
@@ -230,9 +231,10 @@ export function makeReader(index, catalog, debates, passages) {
       r.views = [
         { item: direct.item, score: 1 },
         ...r.views.filter((v) => v.item !== direct.item),
-      ].slice(0, 5);
+      ].slice(0, limit);
     }
     return r;
   }
-  return { search, analyze, explore };
+  const chinese = createChineseSearch(index, catalog, debates, explore);
+  return { search, analyze, explore, chinese };
 }

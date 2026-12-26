@@ -60,11 +60,9 @@ export function workbench({
   }
   function searchResults(query, full = false) {
     if (!query.trim()) return '';
-    const r = reader.explore(query.slice(0, 400));
+    const r = reader.chinese(query.slice(0, 400));
     const near = r.topics.filter((t) => t.score >= 0.395 && t.score > r.topics[0].score * 0.69);
-    const views = r.views
-      .filter((v) => v.score >= 0.385 && v.score > r.views[0].score * 0.72)
-      .slice(0, full ? 5 : 3);
+    const views = r.views.filter((v) => v.score >= 0.385).slice(0, full ? 5 : 3);
     const originals = r.sources
       .filter((v) => v.score > 0.385 && v.score > r.sources[0].score * 0.76)
       .slice(0, full ? 4 : 2);
@@ -151,7 +149,7 @@ export function workbench({
       '<section class="search-desk"><form id="meaning-search"><label for="meaning-query">语义检索</label><div><input id="meaning-query" required type="search" maxlength="400" value="' +
       h(state.query) +
       '" placeholder="例如，我为什么害怕生命终结？"><button class="button primary">检索</button></div></form>' +
-      '<p class="small-note">用日常语言找相关议题、观点和原典选段。 <button type="button" class="text-link" data-search-corpus="search">用这句话检索 14.5 万段语料</button></p>' +
+      '<p class="small-note">用日常语言找相关议题、观点和原典选段。 <button type="button" class="text-link" data-search-corpus="search">查看中文观点与原文</button></p>' +
       '<div id="meaning-results" aria-live="polite">' +
       searchResults(state.query, true) +
       '</div></section>'

@@ -144,3 +144,33 @@ test('all curated directions survive complete argument and semantic processing',
       }
     }
 });
+
+test('ordinary phrasing distinguishes both readings of the eight new questions without forcing a side', async () => {
+  const cases = [
+    ['teach-virtue', '讲清善的理由有助于学生学会判断。', '光靠讲道理教不出美德。'],
+    ['guilt', '内疚提醒我回头看看自己的做法。', '就算我感到愧疚，也不代表我做错了。'],
+    ['devotion', '愿意为对方付出时间，能体现对他的关心。', '付出得越多不代表爱得越深。'],
+    ['wealth', '赚的钱够用就好。', '钱越多，人就越想赚更多的钱。'],
+    ['forgiveness', '宽恕可以打破相互报复的循环。', '即使原谅了对方，我仍然可以要求赔偿。'],
+    ['jealousy', '他吃醋可能是害怕失去这段关系。', '吃醋的程度不能证明爱有多深。'],
+    ['choice', '面对两难，应该先看能否成为普遍规则。', '两种责任冲突时，抽象原则无法替我作决定。'],
+    ['solitude', '一个人能独处，才有能力与别人亲近。', '一段感情得靠长期相处来培养。'],
+  ];
+  for (const [topic, ...examples] of cases) {
+    for (const [side, phrase] of examples.entries()) {
+      const hit = (await reader.analyze(phrase)).hits.find((h) => h.item?.id === topic);
+      assert.equal(hit?.side, side, phrase);
+    }
+  }
+  const report = await reader.analyze(
+    '为爱付出得越多，爱就越深。感到内疚就说明我做错了。嫉妒是爱的证明。',
+  );
+  assert.deepEqual(
+    report.hits.map((h) => [h.item?.id, h.side]),
+    [
+      ['devotion', null],
+      ['guilt', null],
+      ['jealousy', null],
+    ],
+  );
+});
