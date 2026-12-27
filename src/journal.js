@@ -168,7 +168,7 @@ export function createJournal({ h, link, lookup }) {
       })
       .join('');
     return (
-      '<section class="list-page notebook"><div class="page-heading"><p class="overline">个人笔记</p><h1>我的思想</h1>' +
+      '<section class="list-page notebook"><div class="page-heading"><h2>我的思想</h2>' +
       '<p class="intro">为同一个问题留下不同时刻的回答。比较前后的理由，看看哪些前提变了。</p></div>' +
       '<div class="journal-actions"><button type="button" class="outline" data-notes="export" ' +
       (!rows.length ? 'disabled' : '') +

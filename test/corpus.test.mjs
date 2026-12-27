@@ -411,6 +411,22 @@ test('file: reader accepts local packs and runs without network or a web origin'
     q('[data-library^="lookup-"]').click();
     await until(() => q('.corpus-list'));
     assert.equal(q('#corpus-query').value, claim);
+    q('[data-library="ideas"]').click();
+    assert(q('.cn-pair a[href="#/topic/freewill/0"]'));
+    q('[data-library="eg-1"]').click();
+    const bookQuery = q('#corpus-query').value;
+    q('[data-library="next"]').click();
+    const second = q('.cn-title').hash;
+    q('.cn-view details').open = true;
+    q('[data-library^="lookup-"]').click();
+    await until(() => q('.corpus-list'));
+    q('[data-library="back-cn"]').click();
+    assert.equal(q('#corpus-query').value, bookQuery);
+    assert.equal(q('.cn-title').hash, second);
+    assert(q('.cn-view details').open);
+    assert.equal(w.document.querySelectorAll('.cn-view').length, 2);
+    q('[data-library^="lookup-"]').click();
+    await until(() => q('.corpus-list'));
     if (process.env.JINA_WEIGHTS) {
       q('#corpus-query').value = '美德可以教吗？';
       q('#corpus-query').dispatchEvent(new w.Event('input', { bubbles: true }));

@@ -1,3 +1,4 @@
+import { isPassage } from './entry.js';
 import { localizeSources, pairChinese, excerptTranslator } from './corpus-chinese.js';
 import { chineseResults } from './chinese-results.js';
 import { providers, quickQuery, rankCorpus, snapshot } from './corpus-index.js';
@@ -35,6 +36,7 @@ export function corpusPage({
   topicsFor,
   topicItems,
   latestCount,
+  analyzeText,
 }) {
   const s = {
     mode: 'ideas',
@@ -76,7 +78,59 @@ export function corpusPage({
   const btn = (op, label, cls = 'text-link') =>
     `<button type="button" class="${cls}" data-library="${op}">${h(label)}</button>`;
   const renderChinese = chineseResults({ h, link, lookup, topicsFor, btn, perPage });
+  // Navigation state lives only in this page. Save the result list before
+  // replacing a book or a question with the text of an individual claim.
+  let savedIdeas, returnPoint;
+  function capture() {
+    const expanded = Array.from(main.querySelectorAll('.cn-view details')).map((d) => d.open);
+    return { scroll: window.scrollY, expanded };
+  }
+  function restore(point) {
+    if (!point) return;
+    main.querySelectorAll('.cn-view details').forEach((d, i) => (d.open = !!point.expanded[i]));
+    window.scrollTo(0, point.scroll);
+  }
+  function saveIdeas() {
+    if (!s.chinese) return;
+    savedIdeas = s.searched
+      ? { query: s.query, found: s.found, page: s.page, point: capture() }
+      : null;
+  }
+  function goBack() {
+    const previous = savedIdeas;
+    if (!previous) return;
+    savedIdeas = null;
+    reset();
+    Object.assign(s, {
+      mode: 'ideas',
+      query: previous.query,
+      found: previous.found,
+      page: previous.page,
+      searched: true,
+      doc: -1,
+      source: '',
+      topics: [],
+    });
+    updateForm();
+    paint();
+    restore(previous.point);
+    get('corpus-results')?.focus({ preventScroll: true });
+  }
+  main.addEventListener('click', (e) => {
+    if (e.target.closest('.corpus a[href^="#/"]')) returnPoint = capture();
+  });
+  function returnLink() {
+    return returnPoint
+      ? link(
+          'corpus',
+          null,
+          '← 返回检索结果' + (s.page ? ' · 第 ' + (s.page + 1) + ' 页' : ''),
+          'text-link back-result',
+        )
+      : '';
+  }
   function open(text) {
+    savedIdeas = returnPoint = null;
     const value = text.trim();
     Object.assign(s, {
       mode: 'ideas',
@@ -134,13 +188,14 @@ export function corpusPage({
       <div class="corpus-submit"><div>${s.browse ? '目录含 6,586 个来源，其中 5 项仅有书目信息。' : qs.map((q, i) => btn('eg-' + i, q, 'corpus-eg')).join('')}</div>
         <button class="button primary" type="submit">${s.browse ? '查目录' : s.chinese ? '查观点' : '检索段落'}</button></div>
     </form>
-    <div id="corpus-model-controls" ${s.mode !== 'passages' ? 'hidden' : ''}>${s.mode === 'passages' ? modelControls() : ''}</div>`;
+    ${savedIdeas && !s.chinese ? `<div class="return-cn">${btn('back-cn', '← 返回中文观点 · 第 ' + (savedIdeas.page + 1) + ' 页')}<span>${h(savedIdeas.query.slice(0, 68))}</span></div>` : ''}
+    <div id="corpus-model-controls"  ${s.mode !== 'passages' ? 'hidden' : ''}>${s.mode === 'passages' ? modelControls() : ''}</div>`;
   }
   function page() {
     return `<section class="list-page corpus">
     <div class="page-heading corpus-heading"><div>
     <p class="overline">PHILOSOPHICAL SEARCH</p><h1>语料检索</h1>
-    <p class="intro">先读中文观点与理由，再对照原典和百科条目。</p></div>
+    <p class="intro">输入问题查观点，粘贴多句文字自动逐句分析。</p></div>
     <div class="corpus-stats"><div><strong>145,574</strong>文本段落</div><div><strong>6,586</strong>来源目录</div></div></div>
     ${state.report ? `<button class="text-link back-result" data-back-to-text>回到我的分析</button>` : ''}
     <div class="corpus-panel">${panel()}</div>
@@ -408,6 +463,12 @@ export function corpusPage({
       pending = false;
       run();
     }
+    if (returnPoint) {
+      restore(returnPoint);
+      returnPoint = null;
+      return true;
+    }
+    return false;
   }
   function switchPanel(mode, doc = -1) {
     reset();
@@ -507,6 +568,10 @@ export function corpusPage({
     event.preventDefault();
     s[s.browse ? 'filter' : 'query'] = get('corpus-query').value;
     s.seed = null;
+    if (s.chinese && s.query.trim() && isPassage(s.query)) {
+      analyzeText(s.query);
+      return;
+    }
     run();
   });
   main.addEventListener('input', (event) => {
@@ -550,12 +615,17 @@ export function corpusPage({
     if (!button) return;
     const op = button.dataset.library;
     const id = Number(op.split('-')[1]);
+    if (op === 'back-cn' || (op === 'ideas' && savedIdeas)) return goBack();
     if (['ideas', 'catalog', 'passages'].includes(op)) {
       if (s.mode === op) return;
-      if (s.chinese) s.source = '';
+      if (s.chinese) {
+        saveIdeas();
+        s.source = '';
+      }
       switchPanel(op);
     }
     if (op.startsWith('lookup-')) {
+      saveIdeas();
       s.query = lookup.views.get(op.slice(7)).claim;
       s.source = '';
       switchPanel('passages');
@@ -636,5 +706,13 @@ export function corpusPage({
     }
     if (op.startsWith('text-')) toggleText(id);
   });
-  return { page, mount, open };
+  return {
+    page,
+    mount,
+    open,
+    returnLink,
+    leave() {
+      returnPoint = null;
+    },
+  };
 }

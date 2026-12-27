@@ -130,7 +130,7 @@ test('people and books share canonical authors and aliases; topic and detail lin
 test('the expanded directory keeps filters and pages, and connects a view to both sides of a dispute', async () => {
   const { q, w, d, navigate, fill, errors, submit } = open('#/ideas');
   try {
-    assert.equal(q('nav [aria-current=page]').dataset.tab, 'ideas');
+    assert.equal(q('nav [aria-current=page]').dataset.tab, 'explore');
     assert.match(q('#list-count').textContent, /1300 条观点/);
     assert.equal(d.querySelectorAll('.idea-card').length, 24);
     assert.equal(q('#catalog-group').options.length, 15);
@@ -458,6 +458,199 @@ test('journal restores only valid records, imports once, and never runs note mar
     await restore(JSON.stringify(input));
     assert.match(q('#notes-message').textContent, /无法导入/);
     assert.equal(d.querySelectorAll('.revision').length, 1);
+    assert.deepEqual(errors, []);
+  } finally {
+    w.close();
+  }
+});
+
+async function waitForPage(ready) {
+  const end = Date.now() + 4000;
+  while (!ready() && Date.now() < end) await new Promise((r) => setTimeout(r, 10));
+  assert(ready(), 'expected the requested page or result to render');
+}
+
+test('one entry opens people, books or a question and points at the selected reason', async () => {
+  const { w, d, q, fill, navigate, errors } = open('', 'https://atlas.example/');
+  try {
+    assert.equal(d.querySelectorAll('nav [data-tab]').length, 5);
+    assert.equal(q('[data-tab][aria-current=page]').dataset.tab, 'explore');
+    q('#read-form').requestSubmit();
+    assert.equal(q('#passage').getAttribute('aria-invalid'), 'true');
+    for (const [term, target] of [
+      ['弗洛伊德', '#/thinker/freud'],
+      ['爱的艺术', '#/book/art-of-loving'],
+      ['《爱的艺术》', '#/book/art-of-loving'],
+    ]) {
+      fill('#passage', term);
+      q('#read-form').requestSubmit();
+      await waitForPage(() => q('.detail-title'));
+      assert.equal(w.location.hash, target);
+      await navigate('#/explore');
+    }
+    q('[data-try="爱是占有吗？"]').click();
+    await waitForPage(() => q('.cn-views'));
+    assert.equal(w.location.hash, '#/corpus');
+    const reason = q('[data-cn="kant-study-1"] .source-row a[href^="#/topic/"]');
+    assert.equal(reason.hash, '#/topic/possession/1/kant-study-1');
+    const originalY = 438;
+    let restored;
+    w.scrollY = originalY;
+    w.scrollTo = (_, y) => {
+      restored = y;
+    };
+    reason.click();
+    await waitForPage(() => q('.edge-selected'));
+    assert.equal(q('.edge-selected').dataset.edgeView, 'kant-study-1');
+    assert.equal(q('[data-side="1"]').getAttribute('aria-pressed'), 'true');
+    assert.equal(d.activeElement, q('.edge-selected'));
+    q('.chosen-nav a[href="#/corpus"]').click();
+    await waitForPage(() => q('.cn-views'));
+    assert.equal(restored, originalY);
+    assert.equal(q('#corpus-query').value, '爱是占有吗？');
+    q('[data-cn="kant-study-1"] .cn-title').click();
+    await waitForPage(() => q('.reading-example'));
+    assert(q('.reading-example a[href^="#/topic/"][href$="/kant-study-1"]'));
+    await navigate('#/explore');
+    fill('#passage', '《忏悔录》');
+    q('#read-form').requestSubmit();
+    await waitForPage(() => q('.cn-also'));
+    assert(q('a[href="#/book/augustine-b1"]'));
+    assert(q('a[href="#/book/tolstoy-b1"]'));
+    assert.equal(w.localStorage.length, 0);
+    assert.deepEqual(errors, []);
+  } finally {
+    w.close();
+  }
+});
+
+test('long paragraphs keep exact evidence and the selected reading while browsing other subjects', async () => {
+  const { w, q, d, navigate, fill, errors } = open('#/explore', 'https://atlas.example/');
+  try {
+    const input =
+      '他有了很多钱，却还想拥有更多。她把恋人当成自己的财产。\n\n<img src=x onerror=alert(1)>恋爱是荷尔蒙在起作用。心动只不过是脑内的化学反应。调查显示，这种感觉平均持续1.75年。爱可以压过求生本能。';
+    fill('#passage', input);
+    q('#read-form').requestSubmit();
+    await waitForPage(() => q('.source-text'));
+    assert.equal(w.location.hash, '#/compare');
+    assert.equal(q('.source-text').textContent, input);
+    assert(!q('.source-text img'));
+    assert.equal(q('#piece').options.length, 4);
+    assert.equal(q('[data-span][aria-pressed=true]').dataset.span, '0');
+    q('[data-span="2"]').dispatchEvent(
+      new w.KeyboardEvent('keydown', { key: 'Enter', bubbles: true }),
+    );
+    assert.equal(q('#piece').value, '2');
+    assert.equal(d.querySelectorAll('[data-span="2"][aria-pressed=true]').length, 2);
+    assert.match(q('.lane.support').textContent, /塞尔/);
+    q('[data-pane=list]').click();
+    assert(q('#source-panel-text').hidden);
+    assert(!q('#source-panel-list').hidden);
+    q('[data-reading="3"]').click();
+    q('[data-pane=source]').click();
+    assert.equal(q('[data-span][aria-pressed=true]').dataset.span, '3');
+    assert.match(q('.lane.support').textContent, /孟子/);
+    q('.source-fact').click();
+    assert(q('.fact-note').open);
+    assert.match(q('.fact-note').textContent, /1\.75年/);
+    await navigate('#/explore');
+    fill('#passage', '萨特');
+    q('#read-form').requestSubmit();
+    await waitForPage(() => q('.detail-title'));
+    await navigate('#/compare');
+    assert.equal(q('#piece').value, '3');
+    assert.equal(q('.source-text').textContent, input);
+    await navigate('#/corpus');
+    const another = '人性本善。知识都来自经验吗？';
+    fill('#corpus-query', another);
+    q('#corpus-form').requestSubmit();
+    await waitForPage(() => q('.source-text'));
+    assert.equal(q('.source-text').textContent, another);
+    assert.equal(q('#piece').options.length, 2);
+    assert.equal(w.localStorage.length, 0);
+    assert.deepEqual(errors, []);
+  } finally {
+    w.close();
+  }
+});
+
+test('every debate link names a position containing the selected view and keeps the current question when applicable', () => {
+  const { w, d, q, fill, errors } = open('#/corpus');
+  const topics = JSON.parse(readFileSync(new URL('../data/debates.json', import.meta.url), 'utf8'));
+  let count = 0,
+    cards = 0;
+  try {
+    for (const t of topics) {
+      const own = new Set(
+        t.positions.flatMap((p) => [...p.support, ...p.oppose].map((e) => e.view)),
+      );
+      fill('#corpus-query', t.question);
+      q('#corpus-form').requestSubmit();
+      assert.equal(q('.cn-debate h3').textContent, t.question);
+      for (const el of d.querySelectorAll('.cn-view')) {
+        cards++;
+        const id = el.dataset.cn;
+        assert.equal(el.querySelector('.cn-title').hash, '#/view/' + id);
+        const links = el.querySelectorAll('.source-row a[href^="#/topic/"]');
+        if (own.has(id)) {
+          count++;
+          assert.equal(links[0].hash.split('/')[2], t.id, t.question + ' · ' + id);
+        }
+        for (const a of links) {
+          const [, , topic, side, view] = a.hash.split('/');
+          assert.equal(view, id);
+          const position = topics.find((x) => x.id === topic)?.positions[side];
+          assert(
+            position && [...position.support, ...position.oppose].some((e) => e.view === id),
+            a.hash,
+          );
+        }
+      }
+    }
+    assert.equal(topics.length, 84);
+    assert(cards >= 440 && count >= 344);
+    assert.deepEqual(errors, []);
+  } finally {
+    w.close();
+  }
+});
+
+test('22 guided readings connect books, questions and notes, storing only explicitly completed view ids', async () => {
+  const { w, d, q, navigate, errors } = open('#/paths', 'https://atlas.example/');
+  try {
+    assert.equal(d.querySelectorAll('.path-card').length, 5);
+    const addresses = Array.from(d.querySelectorAll('.path-outline a'), (a) => a.hash);
+    assert.equal(new Set(addresses).size, 22);
+    const views = new Set();
+    for (const hash of addresses) {
+      await navigate(hash);
+      assert.equal(q('.lesson-map [aria-current=step]').hash, hash);
+      assert(q('.lesson-source a[href^="#/book/"]'));
+      assert(q('.lesson-ask a[href^="#/topic/"]'));
+      assert(q('.journal-form'));
+      assert(!q('.lesson').textContent.includes('undefined'));
+      const id = q('[data-complete]').dataset.complete;
+      assert.equal(q('.lesson-source a[href^="#/view/"]').hash, '#/view/' + id);
+      views.add(id);
+    }
+    assert.equal(views.size, 22);
+    assert.equal(w.localStorage.length, 0);
+    await navigate('#/path/love/1');
+    q('[data-complete]').click();
+    assert.equal(q('[data-progress]').textContent, '1');
+    assert.deepEqual(JSON.parse(w.localStorage.getItem('philosophy-atlas.reading.v1')), [
+      'plato-ladder',
+    ]);
+    await navigate(q('.lesson-source a[href^="#/book/"]').hash);
+    assert.equal(q('.return-links a[href^="#/path/"]').hash, '#/path/love/1');
+    await navigate('#/explore');
+    assert.equal(q('.resume-path').hash, '#/path/love/2');
+    await navigate('#/journal');
+    assert.equal(q('.resume-path').hash, '#/path/love/2');
+    assert.equal(d.querySelectorAll('h1').length, 1);
+    await navigate('#/path/love/1');
+    q('[data-complete]').click();
+    assert.equal(q('[data-progress]').textContent, '0');
     assert.deepEqual(errors, []);
   } finally {
     w.close();

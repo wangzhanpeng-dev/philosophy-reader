@@ -201,8 +201,8 @@ export function workbench({
       (c) => c.kind !== 'evidence' && c.note !== hit.check?.note,
     );
     return checks.length
-      ? '<details class="assumption"><summary>可能的隐含前提 · ' +
-          h(checks[0].label) +
+      ? '<details class="assumption"><summary>可能的隐含前提' +
+          (checks[0].label === '隐含前提' ? '' : ' · ' + h(checks[0].label)) +
           '</summary>' +
           checks.map((c) => '<p>' + h(c.note) + '</p>').join('') +
           '</details>'

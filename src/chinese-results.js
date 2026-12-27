@@ -1,3 +1,4 @@
+import { comparison } from './comparison.js';
 // Render the authored readings separately from any translated foreign sources.
 export function chineseResults({ h, link, lookup, topicsFor, btn, perPage }) {
   const keyLabels = {
@@ -9,7 +10,24 @@ export function chineseResults({ h, link, lookup, topicsFor, btn, perPage }) {
     debate: '同题对读',
     near: '语义相近',
   };
-  function viewCard({ item: v, kind }, order) {
+  function comparisons(v, topics) {
+    const related = topicsFor(v);
+    if (!related.length) return '';
+    const current = topics[0]?.item;
+    const active = related.includes(current) ? current : null;
+    function topicLink(t, label) {
+      return `<a class="text-link" href="${comparison(t, v.id).href}">${h(label)}</a>`;
+    }
+    const others = related.filter((t) => t !== active);
+    const primary = active ? topicLink(active, '比较正反理由') : '';
+    if (!others.length) return primary;
+    if (!active && others.length === 1) return topicLink(others[0], '对读 · ' + others[0].question);
+    return (
+      primary +
+      `<details class="other-topics"><summary>${active ? '还可比较' : '相关辩题'} · ${others.length}</summary>${others.map((t) => topicLink(t, t.question)).join('')}</details>`
+    );
+  }
+  function viewCard({ item: v, kind }, order, topics) {
     const p = lookup.people.get(v.author);
     const b = lookup.books.get(v.book);
     const details = [
@@ -17,8 +35,8 @@ export function chineseResults({ h, link, lookup, topicsFor, btn, perPage }) {
       ['适用范围', v.limit],
       ['想一想', v.ask],
     ].filter(([, value]) => value);
-    const related = topicsFor(v);
-    return `<article class="cn-view">
+
+    return `<article class="cn-view" data-cn="${v.id}">
       <div class="cn-meta"><span>${String(order + 1).padStart(2, '0')}　${link('thinker', p.id, p.name, 'cn-author')}</span>
         <span>${kind === 'scope' ? h(p.school) : keyLabels[kind]}</span></div>
       <h3>${link('view', v.id, v.title, 'cn-title')}</h3>
@@ -26,7 +44,7 @@ export function chineseResults({ h, link, lookup, topicsFor, btn, perPage }) {
       <p class="cn-reason">${h(v.reason)}</p>
       ${details.length ? `<details><summary>${details.map(([key]) => key).join(' · ')}</summary>${details.map(([key, value]) => `<p><b>${key}</b>　${h(value)}</p>`).join('')}</details>` : ''}
       <div class="cn-source">${b ? link('book', b.id, '《' + b.title + '》') : ''}${h(v.passage || (!b ? p.start : ''))}</div>
-      <div class="source-row">${link('view', v.id, '细读观点')}${related.length ? link('topic', related[0].id, '比较正反理由') : ''}${btn('lookup-' + v.id, '用这条主张查原文')}</div>
+      <div class="source-row">${link('view', v.id, '细读观点')}${comparisons(v, topics)}${btn('lookup-' + v.id, '用这条主张查原文')}</div>
     </article>`;
   }
 
@@ -53,7 +71,7 @@ export function chineseResults({ h, link, lookup, topicsFor, btn, perPage }) {
       <p>以下是中文导读。相近的观点可能得出不同结论。</p></div>
       ${btn('passages', '同题查原文', 'outline')}</div>
       ${works.length > 1 ? `<div class="source-row cn-also"><span>按作者区分</span>${works.map((b) => link('book', b.id, lookup.people.get(b.author).name + '《' + b.title + '》')).join('')}</div>` : ''}
-      ${topics.length && !start ? debate(topics[0].item) : ''}
+      ${topics.length ? debate(topics[0].item) : ''}
       ${
         topics.length > 1 && !start
           ? `<div class="source-row cn-also"><span>也可以问</span>${topics
@@ -64,7 +82,7 @@ export function chineseResults({ h, link, lookup, topicsFor, btn, perPage }) {
       }
       <div class="cn-views">${views
         .slice(start, start + perPage)
-        .map((v, i) => viewCard(v, start + i))
+        .map((v, i) => viewCard(v, start + i, topics))
         .join('')}</div>
       ${pager(views.length)}`;
   }
