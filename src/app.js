@@ -1,6 +1,15 @@
 import { comparison } from './comparison.js';
 import { destination } from './entry.js';
-import { originalPane, revealSelection, classify } from './reading-map.js';
+import { createStudy } from './study.js';
+import { createOverview, groupArguments } from './overview.js';
+import {
+  originalPane,
+  revealSelection,
+  classify,
+  makeSourceMap,
+  activeRun,
+  nearbyReadings,
+} from './reading-map.js';
 import { createLearning } from './learning.js';
 import passages from '../data/passages.json';
 import { makeReader } from './interpret.js';
@@ -37,6 +46,12 @@ const state = {
   jump: false,
   report: null,
   selection: 0,
+  overview: false,
+  resumeOverview: false,
+  overviewFilter: 'all',
+  overviewQuery: '',
+  sourceMap: null,
+  sourceOffset: null,
   searchError: '',
   ticket: 0,
   lists: Object.fromEntries(
@@ -109,7 +124,10 @@ const parts = () => location.hash.replace(/^#\/?/, '').split('/').filter(Boolean
 const page = () => parts()[0] || 'explore';
 
 const journal = createJournal({ h, link, lookup });
-const learning = createLearning({ h, link, lookup, journal });
+const study = createStudy({ lookup, h, journal, announce, main });
+const { bookmark } = study;
+const learning = createLearning({ h, link, lookup, journal, study });
+const overview = createOverview({ h, lookup, state, choiceAt, labelAt });
 const lab = workbench({
   reader,
   lookup,
@@ -123,6 +141,7 @@ const lab = workbench({
   resultLabel,
 });
 const library = corpusPage({
+  bookmark,
   h,
   link,
   ext,
@@ -218,10 +237,20 @@ function desk(logic = false) {
  <h2 id="desk-title">${logic ? '输入文本' : '逐句对读'}</h2>${logic ? link('compare', null, '文本分析') : link('logic', null, '逻辑审查')}</div>${editor(logic ? 'logic' : 'compare')}</div>${samples}</div><div id="matches"></div></section>`;
 }
 
+function resetReadout() {
+  state.sourceMap = null;
+  state.sourceOffset = null;
+  state.overview = false;
+  state.resumeOverview = false;
+  state.overviewQuery = '';
+  state.overviewFilter = 'all';
+  overview.clear();
+}
 function analyzeText(text) {
   state.input = text;
   state.ticket++;
   state.report = null;
+  resetReadout();
   state.searchError = '';
   state.selection = 0;
   state.matchChoices.clear();
@@ -268,7 +297,9 @@ function authorCard(p) {
       .slice(0, 2)
       .map((v) => h(v.title))
       .join(' · ') +
-    '</p></article>'
+    '</p>' +
+    bookmark('thinker/' + p.id, true) +
+    '</article>'
   );
 }
 function bookAuthors(book) {
@@ -380,7 +411,9 @@ function bookCard(b) {
     h(b.intro) +
     '</p><p class="card-foot">' +
     h(b.date) +
-    '</p></article>'
+    '</p>' +
+    bookmark('book/' + b.id, true) +
+    '</article>'
   );
 }
 
@@ -396,7 +429,9 @@ function ideaCard(v) {
     h(v.claim) +
     '</p><p class="card-foot">' +
     h(viewCitation(v)) +
-    '</p></article>'
+    '</p>' +
+    bookmark('view/' + v.id, true) +
+    '</article>'
   );
 }
 
@@ -578,7 +613,9 @@ function viewSummary(v) {
     h(v.claim) +
     '</p><small>' +
     h(viewCitation(v)) +
-    '</small></article>'
+    '</small>' +
+    bookmark('view/' + v.id, true) +
+    '</article>'
   );
 }
 
@@ -639,7 +676,10 @@ function authorPage(p) {
     '</p><p>' +
     h(p.intro) +
     '</p>' +
+    '<div class="detail-actions">' +
+    bookmark('thinker/' + p.id) +
     corpusButton('person', '在语料库查找这位哲学家') +
+    '</div>' +
     '</header><div class="detail-layout"><div><h2>主要观点 <small>' +
     ideas.length +
     '</small></h2>' +
@@ -680,7 +720,10 @@ function bookPage(b) {
     '</p><p>' +
     h(b.intro) +
     '</p>' +
+    '<div class="detail-actions">' +
+    bookmark('book/' + b.id) +
     corpusButton('book', '在语料库查找这部作品') +
+    '</div>' +
     '</header>' +
     '<div class="detail-layout"><div>' +
     (b.first ? detailBlock('从这里读起', b.first) : '') +
@@ -742,7 +785,10 @@ function viewPage(v) {
     '<p class="lead-question">' +
     h(v.claim) +
     '</p>' +
+    '<div class="detail-actions">' +
+    bookmark('view/' + v.id) +
     corpusButton('view', '用这条观点查找语料') +
+    '</div>' +
     '</header><div class="detail-layout"><div>' +
     detailBlock('怎样理解', v.reason) +
     lab.citation(v) +
@@ -810,24 +856,22 @@ function edgeCard(edge, stance) {
     h(v.passage || (!b ? p.start : '')) +
     '</span></div>' +
     lab.citation(v) +
+    bookmark('view/' + v.id) +
     '</article>'
   );
 }
 function lanes(support, oppose) {
-  const partial = (e) => e.part === '适用范围';
-  const limited = [
-    ...support.filter(partial).map((e) => [e, 'support']),
-    ...oppose.filter(partial).map((e) => [e, 'oppose']),
-  ];
+  const groups = groupArguments(support, oppose);
+  const limited = groups.qualify;
   const cols = [
     [support, '赞同的理由', 'support', '＋'],
     [oppose, '反对的理由', 'oppose', '−'],
   ];
   const sides = cols
     .map(([items, title, cls, sign]) => {
-      const direct = items.filter((e) => !partial(e));
+      const direct = groups[cls];
       const names = items
-        .filter(partial)
+        .filter((e) => e.part === '适用范围')
         .map((e) => lookup.people.get(lookup.views.get(e.view).author).name);
       const note = names.length
         ? h([...new Set(names)].join('、')) + '只讨论了主张的部分条件，见「补充与限定」。'
@@ -893,6 +937,7 @@ function topicAnalysis(t, side, context) {
     (entry
       ? '<p class="small-note stance-key">以下是将哲学观点用于当前主张的解读。标有版本的选段可以展开核对。</p>' +
         lanes(entry.support, entry.oppose) +
+        bookmark('topic/' + t.id + '/' + side) +
         journal.form({ topic: t.id, side }) +
         '<div class="analysis-foot">' +
         action('export', '下载 Argdown 论证文件', 'outline') +
@@ -1099,16 +1144,22 @@ function factNote(facts) {
     facts.length +
     ' 处说法需要另行核实</summary>' +
     facts
-      .map((s) => {
+      .map((s, i) => {
         const check = evidenceCheck(s);
         return (
-          '<article><strong>' +
+          '<article tabindex="-1" data-fact-row="' +
+          i +
+          '"><strong>' +
           h(check.label) +
           '</strong><blockquote>' +
           h(s) +
           '</blockquote><p>' +
           h(check.note) +
-          '</p></article>'
+          '</p>' +
+          (state.report.hits.length
+            ? `<button type="button" class="text-link" data-locate-fact="${i}">回看这句原文 ↑</button>`
+            : '') +
+          '</article>'
         );
       })
       .join('') +
@@ -1165,8 +1216,13 @@ function outline(report) {
   if (report.hits.length < 2) return '';
   const cards = report.hits
     .map((m, i) => {
-      const thesis = m.kind === 'topic' ? m.item.positions[m.side]?.claim : null;
-      const hint = readingHint(m);
+      const { topic, side } = choiceAt(i);
+      const thesis = topic?.positions[side]?.claim;
+      const hint = state.matchChoices.has(i)
+        ? side == null
+          ? '待选主张'
+          : '手动选择'
+        : readingHint(m);
       const info = thesis ?? m.segment.text;
       return (
         '<button type="button" data-reading="' +
@@ -1179,7 +1235,7 @@ function outline(report) {
         h(hint) +
         (m.evidence?.length > 1 ? ' · ' + m.evidence.length + ' 处原文' : '') +
         '</span><strong>' +
-        h(resultLabel(m)) +
+        h(labelAt(i)) +
         '</strong><span>' +
         h(info.length > 64 ? info.slice(0, 64) + '…' : info) +
         '</span></button>'
@@ -1194,9 +1250,16 @@ function outline(report) {
   );
 }
 function selectedResult() {
-  const hit = state.report?.hits[state.selection];
+  return choiceAt(state.selection);
+}
+function labelAt(i) {
+  const { topic, side, hit } = choiceAt(i);
+  return topic ? (topic.positions[side]?.heading ?? topic.question) : resultLabel(hit);
+}
+function choiceAt(i) {
+  const hit = state.report?.hits[i];
   if (!hit || hit.kind !== 'topic') return { hit };
-  const manual = state.matchChoices.get(state.selection);
+  const manual = state.matchChoices.get(i);
   return { hit, topic: manual?.topic ?? hit.item, side: manual ? manual.side : hit.side };
 }
 function renderMatches() {
@@ -1219,20 +1282,30 @@ function renderMatches() {
       '</div>';
     return;
   }
+  const head = `<div id="result-head" class="results-head" tabindex="-1"><h2>对读结果</h2><span>${report.distinct} 个不同片段 · ${report.hits.length} 条线索</span>${overview.header()}</div>`;
+  const showFacts = box.querySelector('.fact-note')?.open;
+  const expandedComparisons = box.querySelector('.together')?.open;
+  const common = head + (state.overview ? '' : lab.logicSummary(report)) + factNote(report.facts);
+  const exportAction = `<div class="report-export"><button class="text-link" type="button" data-download-report>导出全文对读 ↓</button><span>TXT 包含全部线索、相关原句、理由和出处。</span></div>`;
+  if (state.overview) {
+    box.innerHTML = common + overview.page() + lab.logicSummary(report) + exportAction;
+    if (showFacts && box.querySelector('.fact-note')) box.querySelector('.fact-note').open = true;
+    if (expandedComparisons && box.querySelector('.together'))
+      box.querySelector('.together').open = true;
+    return;
+  }
   const { hit, topic, side } = selectedResult();
   const savedScroll = box.querySelector('.reading-map')?.scrollTop;
   const savedTextScroll = box.querySelector('.source-text')?.scrollTop;
   const pane = originalPane({
-    text: state.input,
+    sourceMap: state.sourceMap,
     report,
     selected: state.selection,
     h,
-    label: resultLabel,
+    label: labelAt,
     outline: outline(report),
     mode: state.pane,
   });
-  const expandedComparisons = box.querySelector('.together')?.open;
-  const showFacts = box.querySelector('.fact-note')?.open;
   const options = report.hits
     .map(
       (m, i) =>
@@ -1243,7 +1316,7 @@ function renderMatches() {
         '>' +
         (i + 1) +
         '　' +
-        h(resultLabel(m)) +
+        h(labelAt(i)) +
         '</option>',
     )
     .join('');
@@ -1251,21 +1324,27 @@ function renderMatches() {
     hit.kind === 'topic'
       ? [hit.item, ...hit.alternatives.map((a) => a.item)].filter((t) => t.id !== topic.id)
       : [];
+  const peerLinks = nearbyReadings({
+    source: state.sourceMap,
+    selected: state.selection,
+    offset: state.sourceOffset,
+    label: labelAt,
+    h,
+  });
   box.innerHTML =
-    '<div id="result-head" class="results-head" tabindex="-1"><h2>对读结果</h2><span>分析了 ' +
-    report.distinct +
-    ' 个片段 · ' +
-    report.hits.length +
-    ' 条线索</span></div>' +
-    lab.logicSummary(report) +
-    factNote(report.facts) +
+    common +
     '<div class="parallel-reading">' +
     pane +
     '<div id="reading-detail" tabindex="-1">' +
     readingPicker(report, options) +
-    '<div class="reading-type">' +
+    '<div class="reading-caption"><span class="reading-type">' +
     h(classify(hit)) +
-    '</div>' +
+    '</span>' +
+    (state.resumeOverview
+      ? '<button type="button" class="text-link" data-mode="overview" data-resume-overview>回到总览</button>'
+      : '') +
+    '<button type="button" class="text-link" data-locate>定位原句 ↑</button></div>' +
+    peerLinks +
     (hit.related ? '' : excerpt(hit) + reasoningGuide(hit)) +
     corpusButton('selected', '用这段话查中文观点与原文') +
     (hit.semantic
@@ -1297,13 +1376,17 @@ function renderMatches() {
       : '') +
     lab.suggestions(hit.segment.text, hit.kind === 'argument' || hit.kind === 'resources') +
     relatedReadings(report.related) +
-    '</div></div>';
+    `<div class="reading-return"><button type="button" data-locate>↑ 回看原句</button>
+    <button type="button" data-mode="overview" data-resume-overview>全文总览</button>
+    ${state.selection + 1 < report.hits.length ? '<button type="button" data-step="1">下一条 →</button>' : ''}
+    </div></div></div>` +
+    exportAction;
   if (savedTextScroll) box.querySelector('.source-text').scrollTop = savedTextScroll;
   if (savedScroll) box.querySelector('.reading-map').scrollTop = savedScroll;
   if (showFacts && box.querySelector('.fact-note')) box.querySelector('.fact-note').open = true;
   if (expandedComparisons && box.querySelector('.together'))
     box.querySelector('.together').open = true;
-  revealSelection();
+  revealSelection(state.sourceOffset);
 }
 function setActiveTab(type) {
   const tab =
@@ -1353,7 +1436,7 @@ function render(move = false) {
     html = state.report ? lab.logicPage(state.report) : desk(true);
     title = '逻辑审查';
   } else if (type === 'journal') {
-    html = learning.summary() + journal.page();
+    html = learning.summary() + study.collection() + journal.page();
     title = '我的学习';
   } else if (type === 'corpus') {
     html = library.page();
@@ -1404,6 +1487,13 @@ function render(move = false) {
     (back.length ? '<div class="return-links">' + back.join('') + '</div>' : '') + html;
   document.title = title + ' · 哲思图谱';
   setActiveTab(type);
+  document.getElementById('study-toast')?.remove();
+  if (type === 'journal' && id === 'saved') {
+    const target = document.getElementById('saved');
+    target.focus({ preventScroll: true });
+    target.scrollIntoView({ block: 'start' });
+    return;
+  }
   if (type === 'compare') renderMatches();
   if (type === 'path') {
     const map = main.querySelector('.lesson-map'),
@@ -1440,7 +1530,7 @@ function render(move = false) {
     const target =
       (state.jump === 'edit'
         ? document.querySelector('#passage')
-        : document.querySelector('#reading-detail, .no-matches')) ??
+        : document.querySelector('#reading-detail, .no-matches, .overview')) ??
       document.querySelector('#passage');
     state.jump = false;
     if (target?.id === 'reading-detail') target.setAttribute('tabindex', '-1');
@@ -1517,11 +1607,13 @@ main.addEventListener('change', async (event) => {
   try {
     if (file.size > 8 * 1024 * 1024) throw new Error('too large');
     const raw = await file.text();
-    const count = journal.merge(raw);
+    const imported = study.merge(raw, learning.progress);
     if (page() === 'journal') {
       render(true);
-      announce.textContent = '已导入 ' + count + ' 条新记录。';
-      document.getElementById('notes-message').prepend(announce.textContent);
+      announce.textContent = imported;
+      const message = document.getElementById('notes-message');
+      message.prepend(announce.textContent);
+      message.scrollIntoView({ block: 'center' });
     }
   } catch {
     status.textContent = '无法导入。请使用本站导出的 JSON 备份（不超过 8 MB）。';
@@ -1531,6 +1623,7 @@ main.addEventListener('change', async (event) => {
 main.addEventListener('click', (event) => {
   const b = event.target.closest('button');
   if (!b) return;
+  if (study.act(b)) return;
   if (b.dataset.searchCorpus) {
     const id = parts()[1],
       t = lookup.topics.get(id);
@@ -1548,7 +1641,7 @@ main.addEventListener('click', (event) => {
     return;
   }
   if (b.dataset.notes === 'export')
-    downloadText('我的思想.json', journal.serialize(), 'application/json');
+    downloadText('哲思图谱-我的学习.json', study.serialize(learning.progress), 'application/json');
   if (b.dataset.notes === 'import') document.getElementById('notes-file').click();
   if (b.dataset.remove) {
     if (b.dataset.confirm) {
@@ -1601,7 +1694,11 @@ main.addEventListener('click', (event) => {
     }
   }
   if (b.hasAttribute('data-back-to-text') || b.dataset.returnReading !== undefined) {
-    if (b.dataset.returnReading !== undefined) state.selection = Number(b.dataset.returnReading);
+    if (b.dataset.returnReading !== undefined) {
+      state.selection = Number(b.dataset.returnReading);
+      state.overview = false;
+      state.sourceOffset = null;
+    }
     state.jump = true;
     location.hash = '#/compare';
   }
@@ -1616,6 +1713,7 @@ async function submitPassage() {
   state.pane = 'source';
   state.selection = 0;
   state.report = null;
+  resetReadout();
   state.matchChoices.clear();
   renderMatches();
   if (!state.input.trim()) {
@@ -1642,6 +1740,7 @@ async function submitPassage() {
   }
   if (ticket !== state.ticket || !report) return;
   state.report = report;
+  state.sourceMap = makeSourceMap(state.input, report);
   state.node = report.graph.edges[0]?.to ?? report.graph.checks[0]?.ids.at(-1) ?? 0;
   if (page() === 'logic') {
     render(true);
@@ -1665,6 +1764,17 @@ function refreshList(pageNumber = 1) {
   document.getElementById('directory-results').innerHTML = filteredSection(kind);
 }
 main.addEventListener('input', (event) => {
+  const note = event.target.closest('.journal-form');
+  if (note) {
+    journal.remember(note);
+    return;
+  }
+  if (event.target.id === 'saved-search') return study.search(event.target.value);
+  if (event.target.id === 'overview-search') {
+    state.overviewQuery = event.target.value;
+    document.getElementById('overview-list').innerHTML = overview.list();
+    return;
+  }
   if (event.target.id === 'meaning-query') {
     state.query = event.target.value;
     document.getElementById('meaning-results').innerHTML = '';
@@ -1683,6 +1793,7 @@ main.addEventListener('input', (event) => {
     state.input = event.target.value;
     state.ticket++;
     state.report = null;
+    resetReadout();
     state.searchError = '';
     state.matchChoices.clear();
     event.target.removeAttribute('aria-invalid');
@@ -1727,6 +1838,7 @@ main.addEventListener('change', (event) => {
   }
   if (event.target.id === 'piece') {
     state.selection = Number(event.target.value);
+    state.sourceOffset = null;
     renderMatches();
     document.getElementById('piece')?.focus({ preventScroll: true });
   }
@@ -1741,34 +1853,101 @@ main.addEventListener('click', (event) => {
     exploreInput();
     return;
   }
+  if (b.hasAttribute('data-download-report')) {
+    downloadText('哲思图谱-全文对读.txt', overview.exportReport());
+    return;
+  }
+  if (b.dataset.mode) {
+    state.overview = b.dataset.mode === 'overview';
+    renderMatches();
+    const line =
+      b.hasAttribute('data-resume-overview') && main.querySelector('.overview-row[aria-current]');
+    if (line) {
+      line.querySelector('[data-open-reading]').focus({ preventScroll: true });
+      line.scrollIntoView({ block: 'center' });
+      return;
+    }
+    const target = document.getElementById('result-head');
+    target.querySelector('[aria-pressed=true]').focus({ preventScroll: true });
+    target.scrollIntoView({ block: 'start' });
+    return;
+  }
+  if (b.dataset.overviewFilter || b.hasAttribute('data-reset-overview')) {
+    state.overviewFilter = b.dataset.overviewFilter ?? 'all';
+    if (!b.dataset.overviewFilter) {
+      state.overviewQuery = '';
+      document.getElementById('overview-search').value = '';
+      document.getElementById('overview-search').focus({ preventScroll: true });
+    }
+    for (const btn of main.querySelectorAll('[data-overview-filter]'))
+      btn.setAttribute('aria-pressed', String(btn.dataset.overviewFilter === state.overviewFilter));
+    document.getElementById('overview-list').innerHTML = overview.list();
+    return;
+  }
+  if (b.hasAttribute('data-locate') || b.hasAttribute('data-locate-fact')) {
+    const i = Number(b.dataset.locateFact);
+    const back = Number(b.closest('[data-fact-row]')?.dataset.returnOffset);
+    const offset = Number.isInteger(back)
+      ? back
+      : Number.isInteger(i)
+        ? state.sourceMap.runs.find((r) => r.matches.includes(-1 - i) && r.text.trim())?.start
+        : activeRun(state.sourceMap, state.selection, state.sourceOffset)?.start;
+    if (state.overview || state.pane !== 'source') {
+      state.overview = false;
+      state.pane = 'source';
+      renderMatches();
+    }
+    const elem = main.querySelector('.source-text [data-offset="' + offset + '"]');
+    if (elem) {
+      elem.focus({ preventScroll: true });
+      elem.scrollIntoView({ block: 'center' });
+    } else main.querySelector('.source-panel').scrollIntoView({ block: 'start' });
+    return;
+  }
   if (b.dataset.pane) {
     state.pane = b.dataset.pane;
     for (const btn of main.querySelectorAll('[data-pane]'))
       btn.setAttribute('aria-pressed', String(btn === b));
     document.getElementById('source-panel-text').hidden = state.pane !== 'source';
     document.getElementById('source-panel-list').hidden = state.pane !== 'list';
-    revealSelection();
+    revealSelection(state.sourceOffset);
     return;
   }
   if (b.hasAttribute('data-fact')) {
     const fact = main.querySelector('.fact-note');
     if (fact) {
       fact.open = true;
-      fact.querySelector('summary').focus();
-      fact.scrollIntoView({ block: 'center' });
+      const row = fact.querySelector('[data-fact-row="' + b.dataset.fact + '"]');
+      for (const item of fact.querySelectorAll('article'))
+        item.classList.toggle('fact-current', item === row);
+      const target = row ?? fact.querySelector('summary');
+      if (row) row.dataset.returnOffset = b.dataset.offset;
+      target.focus({ preventScroll: true });
+      target.scrollIntoView({ block: 'center' });
     }
     return;
   }
   if (learning.act(b)) return;
   if (
+    b.dataset.peer !== undefined ||
+    b.dataset.openReading !== undefined ||
     b.dataset.span !== undefined ||
     b.dataset.reading !== undefined ||
     b.dataset.pairReading !== undefined ||
     b.dataset.step
   ) {
+    if (b.dataset.openReading !== undefined) state.resumeOverview = true;
     state.selection = b.dataset.step
       ? state.selection + Number(b.dataset.step)
-      : Number(b.dataset.span ?? b.dataset.reading ?? b.dataset.pairReading);
+      : Number(
+          b.dataset.openReading ??
+            b.dataset.peer ??
+            b.dataset.span ??
+            b.dataset.reading ??
+            b.dataset.pairReading,
+        );
+    state.overview = false;
+    state.sourceOffset = b.hasAttribute('data-offset') ? Number(b.dataset.offset) : null;
     renderMatches();
     const target =
       (b.dataset.step && document.querySelector('[data-step="' + b.dataset.step + '"]:enabled')) ||
@@ -1778,7 +1957,7 @@ main.addEventListener('click', (event) => {
     const panel = document.getElementById('reading-detail');
     const top = panel?.getBoundingClientRect().top;
     if (top < 0 || top > window.innerHeight * 0.52) panel.scrollIntoView({ block: 'start' });
-    announce.textContent = resultLabel(state.report.hits[state.selection]);
+    announce.textContent = labelAt(state.selection);
     return;
   }
   if (b.dataset.example) {

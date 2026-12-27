@@ -516,3 +516,27 @@ test('unfamiliar subjects get an argument check without invented stances', async
   );
   assert.equal(irrelevant.hits.length, 0);
 });
+
+test('one sentence can present opposing speakers without assigning a stance to a question', async () => {
+  for (const sentence of [
+    '有人说人性本善，另一些人说人性本恶。',
+    '一方主张人性本恶，另一方主张人性本善。',
+  ]) {
+    const { hits } = await findReadings(sentence, index);
+    const first = sentence.indexOf('本善') < sentence.indexOf('本恶') ? 0 : 1;
+    assert.deepEqual(
+      hits.map((x) => [x.item.id, x.side]),
+      [
+        ['nature', first],
+        ['nature', 1 - first],
+      ],
+    );
+    assert(hits.every((x) => x.segment.reported));
+    assert(hits[0].segment.end <= hits[1].segment.start);
+    for (const hit of hits)
+      assert.equal(sentence.slice(hit.segment.start, hit.segment.end), hit.segment.text);
+  }
+  const question = await findReadings('人性本善，还是人性本恶？', index);
+  assert.equal(question.hits.length, 1);
+  assert.equal(question.hits[0].side, null);
+});

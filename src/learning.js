@@ -1,3 +1,4 @@
+import { localIds } from './study.js';
 // A sequence of reading questions, not a claim of historical influence.
 export const paths = [
   {
@@ -63,18 +64,12 @@ export const paths = [
     ],
   },
 ];
-export function createLearning({ h, link, lookup, journal }) {
+export function createLearning({ h, link, lookup, journal, study }) {
   const key = 'philosophy-atlas.reading.v1';
-  const completed = new Set(),
-    allowed = new Set(paths.flatMap((p) => p.steps.map(([id]) => id)));
-  let persistent = true,
-    origin = null;
-  try {
-    const stored = JSON.parse(localStorage.getItem(key) ?? '[]');
-    if (Array.isArray(stored)) for (const id of stored) if (allowed.has(id)) completed.add(id);
-  } catch {
-    persistent = false;
-  }
+  const allowed = new Set(paths.flatMap((p) => p.steps.map(([id]) => id)));
+  const progress = localIds(key, (id) => allowed.has(id));
+  const completed = progress.ids;
+  let origin = null;
   const number = (n) => String(n).padStart(2, '0');
   const count = (p) => p.steps.filter(([id]) => completed.has(id)).length;
   const next = (p) =>
@@ -111,8 +106,9 @@ export function createLearning({ h, link, lookup, journal }) {
   }
   function summary() {
     return `<section class="learning-summary"><div class="section-top"><h1>我的学习</h1>${link('paths', null, '浏览全部路径 →')}</div>
-      <p class="small-note">已读 ${completed.size} / ${allowed.size} 讲 · ${persistent ? '标为已读的进度保存在当前浏览器。' : '进度只在当前页面保留。'}</p>
-      ${resume()}${indexCards()}</section>`;
+      ${study.toolbar(progress)}
+      <section id="reading-progress" tabindex="-1"><div class="section-top"><h2>专题进度</h2><span>已读 ${completed.size} / ${allowed.size} 讲</span></div>
+      ${resume()}${indexCards()}</section></section>`;
   }
   function page(id, step) {
     const path = paths.find((p) => p.id === id);
@@ -147,7 +143,7 @@ export function createLearning({ h, link, lookup, journal }) {
         .join('')}</nav>
       <article class="lesson"><div class="category">第 ${i + 1} 讲　${link('thinker', author.id, author.name)}</div><h2>${h(v.title)}</h2>
       <p class="lead-question">${h(v.claim)}</p><p>${h(v.reason)}</p>
-      <div class="lesson-source">${link('book', b.id, '《' + b.title + '》')} ${h(v.passage ?? '')}　${link('view', v.id, '细读观点')}</div>
+      <div class="lesson-source">${link('book', b.id, '《' + b.title + '》')} ${h(v.passage ?? '')}　${link('view', v.id, '细读观点')} ${study.bookmark('view/' + v.id)}</div>
       ${v.limit ? `<p><b>适用范围</b>　${h(v.limit)}</p>` : ''}
       <section class="lesson-ask"><h3>想一想</h3><p>${ask}</p>${link('topic', topic.id, '同题对读 · ' + topic.question)}</section>
       ${journal.form({ view })}
@@ -155,26 +151,20 @@ export function createLearning({ h, link, lookup, journal }) {
       ${i ? `<a href="${address(path, i - 1)}">上一讲</a>` : ''}
       <button class="outline" data-complete="${view}" aria-pressed="${finished}">${finished ? '已读 ✓' : '标为已读'}</button>
       ${i + 1 < path.steps.length ? `<a class="button primary" href="${address(path, i + 1)}">下一讲 →</a>` : link('journal', null, '回顾学习', 'button primary')}</div>
-      <p class="small-note" role="status" data-lesson-save>${persistent ? '仅手动标记的进度会保存在当前浏览器。' : '浏览器无法保存进度，关闭页面后会清除。'}</p>
+      <p class="small-note" role="status" data-lesson-save>${progress.persistent ? '仅手动标记的进度会保存在当前浏览器。' : '浏览器无法保存进度，关闭页面后会清除。'}</p>
       </article></div></section>`,
     };
   }
   function act(b) {
     const id = b.dataset.complete;
     if (!allowed.has(id) || !origin) return false;
-    if (completed.has(id)) completed.delete(id);
-    else completed.add(id);
-    try {
-      localStorage.setItem(key, JSON.stringify([...completed]));
-    } catch {
-      persistent = false;
-    }
+    progress.toggle(id);
     const read = completed.has(id);
     b.textContent = read ? '已读 ✓' : '标为已读';
     b.setAttribute('aria-pressed', String(read));
     document.querySelector('[data-progress]').textContent = count(origin.path);
     document.querySelector('[data-check="' + id + '"]').textContent = read ? '✓' : '';
-    document.querySelector('[data-lesson-save]').textContent = persistent
+    document.querySelector('[data-lesson-save]').textContent = progress.persistent
       ? read
         ? '已保存本讲进度。'
         : '已取消已读标记。'
@@ -193,6 +183,7 @@ export function createLearning({ h, link, lookup, journal }) {
     return `<p><a class="text-link" href="${address(path, i)}">专题 · ${path.title} · 第 ${i + 1} 讲 →</a></p>`;
   }
   return {
+    progress,
     home,
     summary,
     page,

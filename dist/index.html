@@ -3333,6 +3333,518 @@ textarea#corpus-query {
     max-width: 5.5rem;
   }
 }
+/* Read the full passage, then drill into a particular argument. */
+.result-modes,
+.reading-caption,
+.reading-return,
+.report-export,
+.overview-tools,
+.other-readings {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem 1rem;
+  flex-wrap: wrap;
+}
+.result-modes {
+  background: var(--mint);
+  margin-left: auto;
+  border-radius: 0.65rem;
+  padding: 4px;
+  gap: 0.25rem;
+}
+.result-modes button {
+  color: var(--sub);
+  font-size: 0.93rem;
+  font-weight: 600;
+  border-radius: 7px;
+  padding: 0.45rem 1rem;
+  min-height: 38px;
+}
+.result-modes [aria-pressed='true'] {
+  background: var(--green);
+  color: var(--panel);
+}
+.overview {
+  scroll-margin-top: 1rem;
+}
+.overview-tools {
+  justify-content: space-between;
+  margin: 1.25rem 0 0.65rem;
+}
+.overview-tools input,
+#saved-search {
+  padding: 0.58rem 0.8rem;
+  min-height: 44px;
+  min-width: 0;
+  max-width: 100%;
+  width: 19rem;
+}
+.overview-total {
+  margin: 1rem 0 0.6rem;
+  color: var(--sub);
+  font-size: 0.89rem;
+}
+.overview-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr) minmax(0, 1.19fr);
+  gap: clamp(1rem, 2.4vw, 2rem);
+  padding: 1.3rem 1.45rem;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  margin-bottom: 0.8rem;
+  border-radius: 0.8rem;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+.overview-row[aria-current] {
+  box-shadow: inset 4px 0 var(--green);
+}
+.overview-quote > div {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.68rem;
+  font-size: 0.86rem;
+  color: var(--sub);
+  margin-bottom: 0.55rem;
+}
+.overview-quote b {
+  color: var(--green);
+  font-size: 1rem;
+  font-variant-numeric: tabular-nums;
+}
+.overview-quote span,
+.check-inline {
+  color: var(--terracotta);
+}
+.overview-quote blockquote {
+  white-space: pre-wrap;
+  line-height: 1.75;
+}
+.overview-quote small {
+  color: var(--sub);
+}
+.overview-thesis h3 {
+  font-family: var(--serif);
+  font-size: 1.15rem;
+  line-height: 1.55;
+  color: var(--green);
+}
+.overview-thesis p {
+  font-size: 0.95rem;
+  color: var(--sub);
+  margin-top: 0.4rem;
+}
+.overview-people {
+  font-size: 0.93rem;
+}
+.overview-people dl,
+.overview-people dd {
+  margin: 0;
+}
+.overview-people dl > div {
+  display: grid;
+  grid-template-columns: 5.3rem 1fr;
+  align-items: baseline;
+  margin-bottom: 0.35rem;
+}
+.overview-people dt {
+  font-size: 0.84rem;
+  font-weight: 650;
+  color: var(--green);
+}
+.overview-people dd span {
+  color: var(--sub);
+  font-size: 0.86rem;
+}
+.overview-people .names-oppose dt {
+  color: var(--terracotta);
+}
+.overview-people .names-qualify dt {
+  color: #765623;
+}
+.overview-people button {
+  padding: 0.5rem 0 0.15rem;
+  display: block;
+}
+.reading-caption {
+  justify-content: space-between;
+  margin-bottom: 0.7rem;
+  font-size: 0.9rem;
+}
+.reading-caption .reading-type {
+  margin: 0;
+}
+.reading-return,
+.report-export {
+  border-top: 1px solid var(--line);
+  padding: 1rem 0;
+  margin-top: 1.25rem;
+  font-size: 0.95rem;
+}
+.reading-return button {
+  color: var(--green);
+  font-weight: 650;
+  min-height: 42px;
+  padding: 0;
+}
+.reading-return button:hover,
+.other-readings button:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.22rem;
+}
+.reading-return [data-step] {
+  margin-left: auto;
+}
+.report-export {
+  margin: 0.75rem 0 0;
+  justify-content: flex-end;
+}
+.report-export span {
+  color: var(--sub);
+  font-size: 0.86rem;
+}
+.other-readings {
+  background: var(--mint);
+  color: var(--green);
+  font-size: 0.91rem;
+  gap: 0.3rem 0.85rem;
+  border-radius: 0.5rem;
+  margin-bottom: 0.75rem;
+  padding: 0.55rem 1rem;
+}
+.other-readings button {
+  padding: 0.25rem 0;
+  text-align: left;
+  line-height: 1.65;
+}
+.source-text .source-check,
+.source-text .source-fact {
+  text-decoration: underline dashed #9a533c;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.31rem;
+}
+.source-text .source-check[aria-pressed='true'] {
+  text-decoration-color: #f7bc98;
+}
+.fact-note article .text-link {
+  margin-top: 0.5rem;
+  padding-inline: 0;
+  font-size: 0.9rem;
+}
+.fact-note .fact-current {
+  padding-inline: 0.7rem;
+  border-left: 3px solid var(--terracotta);
+  background: #fffaf5;
+}
+.source-text [role='button']:focus-visible {
+  outline-offset: 2px;
+}
+@media (max-width: 900px) {
+  .overview-row {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .overview-quote {
+    grid-column: 1/-1;
+    background: var(--paper);
+    padding: 0.75rem 1rem;
+    border-radius: 0.4rem;
+  }
+  .overview-tools input {
+    width: 100%;
+  }
+}
+@media (max-width: 650px) {
+  .overview-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.9rem;
+    padding: 1rem 1.05rem;
+  }
+  .overview-thesis h3 {
+    font-size: 1.1rem;
+  }
+  .result-modes {
+    width: 100%;
+    margin-top: 0.55rem;
+  }
+  .result-modes button {
+    flex: 1;
+  }
+  .report-export {
+    justify-content: flex-start;
+  }
+  .overview-quote {
+    font-size: 0.95rem;
+  }
+  .overview-tools .chips {
+    gap: 0.3rem;
+  }
+  .overview-tools .chips button {
+    font-size: 0.85rem;
+    padding-inline: 0.6rem;
+  }
+  .reading-return {
+    column-gap: 0.8rem;
+  }
+}
+
+/* Keep the action next to its source. */
+.bookmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 40px;
+  min-width: 40px;
+  font-size: 0.91rem;
+  color: var(--green);
+  font-weight: 550;
+  line-height: 1.4;
+  vertical-align: middle;
+  padding: 0.35rem 0.55rem;
+  border-radius: 7px;
+}
+.bookmark svg {
+  flex-shrink: 0;
+}
+.bookmark[aria-pressed='true'] svg path {
+  fill: currentColor;
+}
+.bookmark:hover,
+.bookmark[aria-pressed='true'] {
+  background: var(--mint);
+}
+.compact-bookmark {
+  padding: 0;
+  justify-content: center;
+}
+.catalog-card .bookmark,
+.view-summary .bookmark {
+  position: absolute;
+  top: 0.48rem;
+  right: 0.6rem;
+  z-index: 1;
+}
+.catalog-card .catalog-meta,
+.view-summary h3 {
+  padding-right: 2.35rem;
+}
+.detail-actions,
+.study-toolbar,
+.study-toolbar nav,
+.saved-item > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 1.2rem;
+}
+.detail-actions {
+  margin-top: 0.75rem;
+}
+.detail-actions .bookmark {
+  border: 1px solid #b9c7bb;
+  padding: 0.55rem 1rem;
+}
+.lesson-source .bookmark {
+  margin-left: 0.3rem;
+}
+.analysis > .bookmark {
+  margin: 0.75rem 0 0;
+}
+.edge .bookmark {
+  margin: 0.6rem 0 0 -0.35rem;
+}
+#study-toast {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  background: #193f34;
+  color: #fffef6;
+  position: fixed;
+  bottom: max(1.2rem, env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  border-radius: 0.8rem;
+  padding: 0.8rem 1.25rem;
+  box-shadow: 0 8px 24px #173d3526;
+  z-index: 5;
+  max-width: 90vw;
+  width: max-content;
+}
+#study-toast a {
+  color: #f4ddb0;
+  text-decoration: underline;
+  text-underline-offset: 0.25rem;
+  white-space: nowrap;
+}
+.study-toolbar {
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin: 1rem 0 0.5rem;
+}
+.study-toolbar nav {
+  gap: 0.5rem 0.9rem;
+}
+.study-toolbar nav button {
+  padding: 0.3rem 0.6rem;
+  background: var(--mint);
+  color: var(--green);
+  min-height: 42px;
+  font-weight: 580;
+  font-size: 0.94rem;
+  border-radius: 0.45rem;
+}
+.study-toolbar nav button:hover {
+  background: #dbe8db;
+}
+.study-toolbar .journal-actions {
+  margin: 0;
+}
+#reading-progress,
+#saved,
+#notebook {
+  scroll-margin: 1rem;
+  outline: 0;
+}
+#reading-progress,
+#saved {
+  margin-top: 2rem;
+}
+#reading-progress .section-top span,
+#saved .category {
+  font-size: 0.92rem;
+  color: var(--sub);
+}
+#saved .chips {
+  margin: 0.7rem 0;
+}
+#saved + .notebook {
+  padding-top: 2rem;
+}
+.saved-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  margin: 1rem 0;
+}
+.saved-item {
+  border: 1px solid var(--line);
+  border-radius: 0.8rem;
+  position: relative;
+  line-height: 1.75;
+  padding: 1rem 1.3rem 1.25rem;
+  background: var(--panel);
+  overflow-wrap: anywhere;
+}
+.saved-item > div {
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.saved-item .category {
+  flex: 1;
+}
+.saved-item h3 {
+  font-family: var(--serif);
+  margin: 0.5rem 0 0.65rem;
+  font-size: 1.24rem;
+}
+.saved-item > p {
+  font-size: 0.97rem;
+  color: var(--sub);
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.saved-item a:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.saved-item .bookmark {
+  position: relative;
+  z-index: 1;
+}
+.removed-item {
+  margin: 0.75rem 0;
+  color: var(--green);
+  background: var(--mint);
+  padding: 0.55rem 1rem;
+  border-radius: 0.5rem;
+}
+.removed-item button {
+  margin-left: 0.7rem;
+}
+@media (max-width: 910px) {
+  .saved-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 650px) {
+  .saved-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #saved-search {
+    width: 100%;
+  }
+  .study-toolbar nav,
+  .study-toolbar .journal-actions {
+    width: 100%;
+    gap: 0.42rem;
+  }
+  .study-toolbar nav button,
+  .study-toolbar .outline {
+    flex: 1;
+    padding: 0.4rem 0.12rem;
+    font-size: 0.87rem;
+  }
+  #saved .chips {
+    gap: 0.1rem;
+  }
+  #saved .chips button {
+    padding-inline: 0.55rem;
+  }
+  .detail-actions {
+    gap: 0.35rem 0.6rem;
+  }
+  .lesson-source .bookmark {
+    margin-left: 0;
+  }
+}
+
+.overview-note {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.35rem 1rem;
+  justify-content: space-between;
+}
+.overview-note button {
+  font-size: 0.93rem;
+  min-height: 38px;
+  padding: 0;
+}
+.overview + .route-summary {
+  margin-top: 1.3rem;
+}
+.reading-caption [data-resume-overview] {
+  margin-left: auto;
+}
+#reading-detail,
+.overview-row {
+  scroll-margin-top: 1.25rem;
+}
+@media (max-width: 420px) {
+  .reading-caption {
+    gap: 0.4rem 0.65rem;
+  }
+  .reading-caption button {
+    font-size: 0.87rem;
+    padding: 0.3rem 0;
+  }
+  .reading-caption .reading-type {
+    padding: 0.2rem 0.45rem;
+  }
+}
 </style>
 </head>
 <body>
@@ -6576,9 +7088,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         postings.get(gram).push(row);
       }
     }
-    function addTitles(item, type, labels2) {
+    function addTitles(item, type, labels3) {
       const found = /* @__PURE__ */ new Set();
-      for (const label of labels2.filter(Boolean)) {
+      for (const label of labels3.filter(Boolean)) {
         const key3 = titleKey(label);
         if (!key3 || found.has(key3)) continue;
         found.add(key3);
@@ -6680,7 +7192,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   }
   var rejectPrefix = /^(?:对此[，, ]*)?(?:(?:我|我们)(?:不赞成|不同意|不赞同|不认同|不认可|不认为|不觉得|不相信|反对|否认)|(?:我|我们)?(?:并不|并非|绝不)(?:认同|认可|同意|赞同|赞成|认为|觉得|相信)|不能说)\s*[：:“「『"]*/u;
   var rejectSuffix = /[，,\s]*(?:(?:但|但我|但是|可是|然而|不过)[，,\s]*)?(?:我|我们)?(?:却)?(?:(?:并不|不)(?:赞成|同意|赞同|认同|认可|这么认为|这样认为|这么想)|反对)(?:这一?种?说法|这[一个种]?看法|这个观点|这种观点)?[。！!]?$/u;
-  var reportedOpinion = /(?:有的?人|一些人|有些人|不少人|他们|有人却|他|她)(?:说|认为|主张|觉得|相信|以为)|书里(?:说|写道)|文章(?:说|提到)|据说/u;
+  var reportedOpinion = /(?:有的?人|一些人|有些人|不少人|他们|有人却|他|她|一方|另一方)(?:说|认为|主张|觉得|相信|以为)|书里(?:说|写道)|文章(?:说|提到)|据说/u;
   var reportPrefix = new RegExp("^(?:" + reportedOpinion.source + ')[：:“「『",，\\s]*', "u");
   function describe(text) {
     let value = text.trim();
@@ -6886,7 +7398,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     for (let i = 0; i < chunks.length; i++) {
       for (let j = i; j < Math.min(i + 3, chunks.length); j++) {
         const value = text.slice(chunks[i][0], chunks[j][1]).trim();
-        if (value.length >= 4 && value.length < text.length) yield value;
+        if (value.length >= 4 && value.length < text.length) {
+          yield { text: value, offset: text.indexOf(value, chunks[i][0]), single: i === j };
+        }
       }
     }
   }
@@ -6941,11 +7455,21 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     if (part.exact || hit?.kind === "view") return hit ? [{ ...hit, segment: part }] : [];
     const whole = index.wholePositions.get(titleKey(part.value));
     const found = /* @__PURE__ */ new Map();
-    function collect(segment, result, full) {
+    const voices = /* @__PURE__ */ new Map();
+    const independent = !whole && !part.question && !/^(?:假如|假设|如果|倘若|要是|假定|设想|是否)/u.test(part.value);
+    function collect(segment, result, full, single = false) {
       if (result?.kind !== "topic") return;
       for (const candidate of [result, ...result.parallel ?? []]) {
         if (whole && whole !== candidate.item.id) continue;
         if (!full && (!candidate.certain || candidate.score < 0.95)) continue;
+        if (independent && single && candidate.certain && candidate.score >= 1 && candidate.side != null && !segment.question) {
+          const id = candidate.item.id;
+          if (!voices.has(id)) voices.set(id, /* @__PURE__ */ new Map());
+          const sides = voices.get(id);
+          if (!sides.has(candidate.side))
+            sides.set(candidate.side, { alternatives: [], ...candidate, sources: [] });
+          sides.get(candidate.side).sources.push(segment);
+        }
         const old = found.get(candidate.item.id);
         if (old?.certain) {
           if (candidate.certain && (old.side === candidate.side || segment.question))
@@ -6961,21 +7485,26 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     }
     collect(part, hit, true);
     if (!part.reverse && !rejectSuffix.test(part.text)) {
-      for (const text of clauseWindows(part.text)) {
+      for (const { text, offset, single } of clauseWindows(part.text)) {
         const slice = describe(text);
-        slice.start = part.start + part.text.indexOf(text);
+        slice.start = part.start + offset;
         slice.end = slice.start + text.length;
         slice.question || (slice.question = part.question);
-        slice.reported || (slice.reported = part.reported);
-        collect(slice, lookup3(slice), false);
+        if (!/^(?:而|但)?我(?:们)?(?:说|认为|主张)/u.test(text)) slice.reported || (slice.reported = part.reported);
+        collect(slice, lookup3(slice), false, single);
       }
     }
     if (found.size) {
-      const candidates = [...found.values()];
+      const candidates = [...found.values()].flatMap((m) => {
+        const sides = voices.get(m.item.id);
+        return sides?.size === 2 ? [...sides.values()] : [m];
+      });
       const hits = candidates.some((h2) => h2.certain) ? candidates.filter((h2) => h2.certain) : candidates;
       for (const m of hits) {
         const sources = hits.length === 1 ? [part] : m.sources.filter(
-          (a, i, all) => !all.some((b, j) => a.text.includes(b.text) && (a.text !== b.text || j < i))
+          (a, i, all) => !all.some(
+            (b, j) => a.start <= b.start && a.end >= b.end && (a.start !== b.start || a.end !== b.end || j < i)
+          )
         );
         m.evidence = sources.map((s) => evidence(s, m, index));
         m.segment = m.evidence[0];
@@ -6986,7 +7515,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         delete m.sources;
         m.alternatives = m.alternatives.filter((a) => !found.has(a.item.id));
       }
-      const at = (m) => part.text.indexOf(m.segment.text) + Math.min(
+      const at = (m) => m.segment.start - part.start + Math.min(
         m.segment.text.length,
         ...m.segment.clues.map((c) => m.segment.text.toLowerCase().indexOf(c.toLowerCase()))
       );
@@ -6995,7 +7524,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     return hit ? [{ ...hit, segment: part }] : [];
   }
   async function findReadings(passage, index, isCurrent = () => true) {
-    const hits = [], facts = [], seen = /* @__PURE__ */ new Set();
+    const hits = [], facts = [], seen = /* @__PURE__ */ new Map(), places = [];
     const grouped = /* @__PURE__ */ new Map(), suggestions = /* @__PURE__ */ new Map();
     let previous = null, i = 0;
     for (const part of passageSegments(passage, index)) {
@@ -7003,10 +7532,21 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       if (!isCurrent()) return null;
       const prior = previous;
       previous = part;
-      if (seen.has(part.text)) continue;
-      seen.add(part.text);
+      const first = seen.get(part.text);
+      const place = {
+        start: part.start,
+        end: part.end,
+        origin: first?.start ?? part.start,
+        fact: first?.fact
+      };
+      places.push(place);
+      if (first) continue;
+      seen.set(part.text, place);
       const check = evidenceCheck(part.text);
-      if (check) facts.push(part.text);
+      if (check) {
+        place.fact = facts.length;
+        facts.push(part.text);
+      }
       const cache = /* @__PURE__ */ new Map();
       const lookup3 = (segment) => {
         const key3 = [segment.value, segment.question, segment.reverse].join("");
@@ -7072,10 +7612,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         const segment = evidence(items[0].segment, { items }, index);
         results.push({ kind: "resources", items, segment, related: true });
       } else {
-        return { hits: results, distinct: seen.size, facts, related: items };
+        return { hits: results, distinct: seen.size, facts, places, related: items };
       }
     }
-    return { hits: results, distinct: seen.size, facts, related: [] };
+    return { hits: results, distinct: seen.size, facts, places, related: [] };
   }
   function argText(value) {
     return value.replace(/[\r\n]+/g, " ").replace(/[\\[\]<>#*_~]/g, "\\$&");
@@ -7128,32 +7668,316 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     return "#/compare";
   }
 
+  // src/study.js
+  init_define_CORPUS_FILES();
+  function localIds(key3, valid) {
+    const ids = /* @__PURE__ */ new Set();
+    let persistent = true;
+    try {
+      const stored = JSON.parse(localStorage.getItem(key3) ?? "[]");
+      if (!Array.isArray(stored)) throw Error("Unexpected local format");
+      for (const id of stored) if (valid(id)) ids.add(id);
+    } catch {
+      persistent = false;
+    }
+    function save() {
+      if (!persistent) return;
+      try {
+        localStorage.setItem(key3, JSON.stringify([...ids]));
+      } catch {
+        persistent = false;
+      }
+    }
+    return {
+      ids,
+      get persistent() {
+        return persistent;
+      },
+      validate(values) {
+        if (!Array.isArray(values) || !values.every((v) => typeof v === "string" && valid(v)))
+          throw Error("Unknown item");
+      },
+      merge(values) {
+        const before = ids.size;
+        for (const id of values) ids.add(id);
+        if (ids.size !== before) save();
+        return ids.size - before;
+      },
+      toggle(id) {
+        if (!valid(id)) return;
+        if (ids.has(id)) ids.delete(id);
+        else ids.add(id);
+        save();
+      }
+    };
+  }
+  var labels = /* @__PURE__ */ new Map([
+    ["all", "全部"],
+    ["view", "观点"],
+    ["book", "书目"],
+    ["thinker", "思想家"],
+    ["topic", "主张"]
+  ]);
+  var icon = '<svg aria-hidden="true" width="16" height="19" viewBox="0 0 16 20"><path d="M2 3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v15l-6-4-6 4Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>';
+  function createStudy({ lookup: lookup3, h: h2, journal: journal2, announce: announce2, main: main2 }) {
+    const types = /* @__PURE__ */ new Map([
+      ["thinker", lookup3.people],
+      ["book", lookup3.books],
+      ["view", lookup3.views],
+      ["topic", lookup3.topics]
+    ]);
+    const valid = (key3) => {
+      if (typeof key3 !== "string") return false;
+      const [kind, id, side, ...rest] = key3.split("/");
+      return !rest.length && types.get(kind)?.has(id) && (kind === "topic" ? ["0", "1"].includes(side) : side === void 0);
+    };
+    const saved = localIds("philosophy-atlas.saved.v1", valid);
+    let filter = "all", query = "", limit = 6, undo = null, timer;
+    function describe2(key3) {
+      const [kind, id, side] = key3.split("/");
+      const item = types.get(kind).get(id);
+      const author = lookup3.people.get(item.author);
+      const title2 = kind === "thinker" ? item.name : kind === "topic" ? item.question : kind === "book" ? "《" + item.title + "》" : item.title;
+      const line = kind === "topic" ? item.positions[side].claim : kind === "thinker" ? item.question : kind === "book" ? item.intro : item.claim;
+      const by = kind === "topic" ? item.field : kind === "thinker" ? item.school : author?.name;
+      const book = kind === "view" ? lookup3.books.get(item.book) : null;
+      const words2 = [
+        title2,
+        line,
+        by,
+        book?.title,
+        item.original,
+        item.latin,
+        item.reason,
+        author?.latin
+      ].join(" ");
+      return { kind, title: title2, line, by, words: fold(words2) };
+    }
+    function bookmark2(key3, short = false) {
+      if (!valid(key3)) return "";
+      const on = saved.ids.has(key3);
+      const info = describe2(key3);
+      const label = (on ? "取消收藏" : "收藏") + " · " + (info.kind === "topic" ? info.line : info.title);
+      return `<button type="button" class="bookmark${short ? " compact-bookmark" : ""}" data-save="${h2(key3)}" aria-label="${h2(label)}" title="${h2(label)}" aria-pressed="${on}">${icon}${short ? "" : "<span>" + (on ? "已收藏" : "收藏" + labels.get(info.kind)) + "</span>"}</button>`;
+    }
+    let reading;
+    function toolbar(progress) {
+      reading = progress;
+      const hasItems = !!(saved.ids.size || progress.ids.size || journal2.size);
+      const warning = journal2.problem || (!saved.persistent || !progress.persistent ? "浏览器无法保存全部记录，关闭前请导出备份。" : "仅保存在当前浏览器。备份含笔记、收藏和已读进度。");
+      return `<div class="study-toolbar">
+      <nav aria-label="我的学习分区">
+      <button type="button" data-study-jump="reading-progress">已读 ${progress.ids.size} 讲</button>
+      <button type="button" data-study-jump="saved"><span data-saved-count>收藏 ${saved.ids.size} 项</span></button>
+      <button type="button" data-study-jump="notebook">笔记 ${journal2.size} 篇</button>
+      </nav><div class="journal-actions">
+      <button type="button" class="outline" data-notes="export" ${hasItems ? "" : "disabled"}>导出学习备份</button>
+      <button type="button" class="outline" data-notes="import">导入备份</button><input hidden id="notes-file" type="file" accept=".json,application/json">
+      </div></div><p class="small-note" id="notes-message" role="status">${h2(warning)}</p>`;
+    }
+    function collection() {
+      return `<section id="saved" tabindex="-1" aria-labelledby="saved-heading">
+      <div class="section-top"><h2 id="saved-heading">我的收藏</h2>
+      <input id="saved-search" type="search" aria-label="在收藏中检索" placeholder="搜索收藏的作者、观点或书目" value="${h2(query)}"></div>
+      <div class="chips" aria-label="收藏类别" role="group">${[...labels].map(([k2, v]) => `<button type="button" data-saved-kind="${k2}" aria-pressed="${filter === k2}">${v}</button>`).join("")}</div>
+      <div id="saved-results">${list()}</div></section>`;
+    }
+    function list() {
+      const terms = fold(query.trim()).split(/\s+/u);
+      const rows = [];
+      for (const key3 of [...saved.ids].reverse()) {
+        const info = describe2(key3);
+        if (filter !== "all" && filter !== info.kind || !terms.every((t) => info.words.includes(t)))
+          continue;
+        rows.push({ key: key3, ...info });
+      }
+      const removal = undo ? `<p role="status" class="removed-item">已取消收藏「${h2(describe2(undo).title)}」<button type="button" class="text-link" data-undo-save>撤销</button></p>` : "";
+      if (!rows.length)
+        return removal + (saved.ids.size ? `<p class="small-note">没有匹配的收藏。<button type="button" class="text-link" data-reset-saved>显示全部</button></p>` : `<p class="small-note">在对读理由、书目或人物旁点收藏，就能在这里继续读。<a href="#/ideas" class="text-link">浏览观点 →</a></p>`);
+      return removal + `<p role="status" class="small-note">显示 ${Math.min(limit, rows.length)} / ${rows.length} 项</p><div class="saved-grid">${rows.slice(0, limit).map(
+        ({ key: key3, kind, title: title2, by, line }) => `<article class="saved-item">
+      <div><p class="category">${labels.get(kind)} · ${h2(by)}</p>${bookmark2(key3, true)}</div>
+      <h3><a href="#/${h2(key3)}" class="cover-link">${h2(title2)}</a></h3><p>${h2(line)}</p>
+      </article>`
+      ).join(
+        ""
+      )}</div>${rows.length > limit ? '<button class="outline" data-saved-more>显示更多</button>' : ""}`;
+    }
+    function refresh() {
+      const results = document.getElementById("saved-results");
+      if (!results) return;
+      results.innerHTML = list();
+      for (const el of main2.querySelectorAll("[data-saved-kind]"))
+        el.setAttribute("aria-pressed", String(el.dataset.savedKind === filter));
+      main2.querySelector("[data-saved-count]").textContent = "收藏 " + saved.ids.size + " 项";
+      main2.querySelector('[data-notes="export"]').disabled = !(saved.ids.size || journal2.size || reading.ids.size);
+    }
+    function notify(message, on) {
+      announce2.textContent = message;
+      let toast = document.getElementById("study-toast");
+      if (!toast) {
+        toast = document.createElement("div");
+        toast.id = "study-toast";
+        document.body.append(toast);
+      }
+      toast.innerHTML = h2(message) + (on ? '<a href="#/journal/saved">查看收藏</a>' : "");
+      clearTimeout(timer);
+      timer = setTimeout(() => toast.remove(), 4e3);
+    }
+    function act(b) {
+      if (b.dataset.studyJump) {
+        const target = document.getElementById(b.dataset.studyJump);
+        target.focus({ preventScroll: true });
+        target.scrollIntoView({ block: "start" });
+        return true;
+      }
+      if (b.dataset.savedKind || b.hasAttribute("data-reset-saved")) {
+        if (!b.dataset.savedKind) {
+          query = "";
+          document.getElementById("saved-search").value = "";
+          document.getElementById("saved-search").focus({ preventScroll: true });
+        }
+        filter = b.dataset.savedKind ?? "all";
+        limit = 6;
+        refresh();
+        return true;
+      }
+      if (b.hasAttribute("data-saved-more")) {
+        const before = limit;
+        limit += 6;
+        refresh();
+        main2.querySelectorAll(".saved-item a")[before]?.focus();
+        return true;
+      }
+      const key3 = b.hasAttribute("data-undo-save") ? undo : b.dataset.save;
+      if (!valid(key3)) return false;
+      const inSaved = b.closest("#saved");
+      saved.toggle(key3);
+      const on = saved.ids.has(key3);
+      undo = inSaved && !on ? key3 : null;
+      if (inSaved) {
+        refresh();
+        (main2.querySelector("[data-undo-save]") ?? inSaved).focus({ preventScroll: true });
+      } else {
+        for (const btn of main2.querySelectorAll("[data-save]")) {
+          if (btn.dataset.save !== key3) continue;
+          const label = (on ? "取消收藏" : "收藏") + btn.title.slice(btn.title.indexOf(" · "));
+          btn.setAttribute("aria-pressed", String(on));
+          btn.setAttribute("aria-label", label);
+          btn.title = label;
+          const text = btn.querySelector("span");
+          if (text) text.textContent = on ? "已收藏" : "收藏" + labels.get(key3.split("/")[0]);
+        }
+      }
+      const message = (on ? "已收藏" : "已取消收藏") + (saved.persistent ? "" : "，仅本页有效");
+      if (inSaved) announce2.textContent = message;
+      else notify(message, on);
+      return true;
+    }
+    function serialize(progress) {
+      return JSON.stringify(
+        { ...JSON.parse(journal2.serialize()), saved: [...saved.ids], completed: [...progress.ids] },
+        null,
+        2
+      );
+    }
+    function merge(raw, progress) {
+      const { saved: bookmarks = [], completed = [] } = JSON.parse(raw);
+      saved.validate(bookmarks);
+      progress.validate(completed);
+      const notes = journal2.merge(raw);
+      const newSaved = saved.merge(bookmarks);
+      const newProgress = progress.merge(completed);
+      undo = null;
+      query = "";
+      filter = "all";
+      limit = 6;
+      return `已导入 ${notes} 篇笔记、${newSaved} 项收藏、${newProgress} 讲进度。`;
+    }
+    return {
+      bookmark: bookmark2,
+      act,
+      toolbar,
+      collection,
+      serialize,
+      merge,
+      search(text) {
+        query = text;
+        limit = 6;
+        refresh();
+      }
+    };
+  }
+
+  // src/overview.js
+  init_define_CORPUS_FILES();
+
   // src/reading-map.js
   init_define_CORPUS_FILES();
-  function intervals(text, report) {
+  function makeSourceMap(text, report) {
+    const places = report.places.map((p) => ({ ...p, readings: /* @__PURE__ */ new Set() }));
+    const copies = /* @__PURE__ */ new Map();
     const events = /* @__PURE__ */ new Map();
-    function edge(pos, tag, shift) {
+    const byHit = report.hits.map(() => []);
+    function edge(pos, tag, delta) {
       if (!events.has(pos)) events.set(pos, []);
-      events.get(pos).push([tag, shift]);
+      events.get(pos).push([tag, delta]);
     }
-    function range2(start, phrase, tag) {
-      if (start < 0 || !phrase || !text.startsWith(phrase, start)) return;
+    function add2(start, end, tag) {
+      if (start < 0 || end <= start || end > text.length) return;
       edge(start, tag, 1);
-      edge(start + phrase.length, tag, -1);
+      edge(end, tag, -1);
     }
-    const facts = new Set(report.facts);
+    for (const place of places) {
+      if (place.fact !== void 0) add2(place.start, place.end, -1 - place.fact);
+      if (place.origin === place.start) continue;
+      if (!copies.has(place.origin)) copies.set(place.origin, []);
+      copies.get(place.origin).push(place);
+    }
+    function firstAt(pos) {
+      let lo2 = 0, hi = places.length;
+      while (lo2 < hi) {
+        const mid = lo2 + hi >>> 1;
+        if (places[mid].end <= pos) lo2 = mid + 1;
+        else hi = mid;
+      }
+      return lo2;
+    }
     report.hits.forEach((hit, i) => {
       for (const s of hit.evidence ?? [hit.segment]) {
-        const pos = s.start ?? text.indexOf(s.text);
-        range2(pos, s.text, i);
-        facts.delete(s.text);
+        const start = s.start ?? text.indexOf(s.text), end = start + s.text.length;
+        if (start < 0 || !s.text || !text.startsWith(s.text, start)) continue;
+        add2(start, end, i);
+        const first = firstAt(start);
+        for (let j = first; j < places.length && places[j].start < end; j++) {
+          const place = places[j];
+          if (place.end <= start) continue;
+          place.readings.add(i);
+          if (place.start <= start && place.end >= end) {
+            for (const copy of copies.get(place.start) ?? []) {
+              const offset = copy.start - place.start;
+              add2(start + offset, end + offset, i);
+              copy.readings.add(i);
+            }
+          }
+        }
       }
     });
-    for (const phrase of facts) range2(text.indexOf(phrase), phrase, -1);
     const active = /* @__PURE__ */ new Map(), runs = [];
     let prev = 0;
+    function append(end) {
+      if (prev >= end) return;
+      const matches = [...active.keys()];
+      const content = text.slice(prev, end);
+      const place = places[firstAt(prev)];
+      const run = { text: content, start: prev, matches, place };
+      if (content.trim()) {
+        for (const n of matches) if (n >= 0) byHit[n].push(run);
+      }
+      runs.push(run);
+    }
     for (const pos of [...events.keys()].sort((a, b) => a - b)) {
-      if (prev < pos) runs.push({ text: text.slice(prev, pos), matches: [...active.keys()] });
+      append(pos);
       for (const [tag, delta] of events.get(pos)) {
         const n = (active.get(tag) ?? 0) + delta;
         if (!n) active.delete(tag);
@@ -7161,8 +7985,28 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       }
       prev = pos;
     }
-    if (prev < text.length) runs.push({ text: text.slice(prev), matches: [] });
-    return runs;
+    append(text.length);
+    return { runs, byHit };
+  }
+  function activeRun(source, selected, offset) {
+    const choices = source.byHit[selected] ?? [];
+    return choices.find((r) => r.start === offset) ?? choices[0];
+  }
+  function nearbyReadings({ source, selected, offset, label, h: h2 }) {
+    const current = activeRun(source, selected, offset);
+    if (!current) return "";
+    const siblings = /* @__PURE__ */ new Set([
+      ...current.place?.readings ?? [],
+      ...current.matches.filter((i) => i >= 0)
+    ]);
+    const fact = current.matches.find((i) => i < 0);
+    const alternatives = [...siblings].filter((i) => i !== selected).map((i) => {
+      const other = source.byHit[i].find((r) => r === current) ?? source.byHit[i].find((r) => r.place === current.place);
+      if (!other) return "";
+      return `<button type="button" data-peer="${i}" data-offset="${other.start}">${i + 1} · ${h2(label(i))}</button>`;
+    }).join("");
+    if (!alternatives && fact === void 0) return "";
+    return `<div class="other-readings">${alternatives ? "<b>同一句还可以读</b>" + alternatives : ""}${fact !== void 0 ? `<button type="button" class="check-inline" data-fact="${-1 - fact}" data-offset="${current.start}">核实这句的经验依据 →</button>` : ""}</div>`;
   }
   function classify(hit) {
     if (hit.check) return "经验事实 · 待核实";
@@ -7175,19 +8019,22 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     if (hit.reasoning) return "逻辑推断";
     return "哲学判断";
   }
-  function originalPane({ text, report, selected, h: h2, label, outline: outline2, mode }) {
+  function originalPane({ sourceMap, report, selected, h: h2, label, outline: outline2, mode }) {
     const multiple = report.hits.length > 1;
-    const runs = intervals(text, report);
-    const hasFact = runs.some((run) => run.matches.includes(-1) && run.matches.length === 1);
+    const { runs } = sourceMap;
+    const hasFact = report.facts.length > 0;
     const source = runs.map((run) => {
-      const owners = run.matches.filter((n2) => n2 >= 0);
+      if (!run.text.trim()) return h2(run.text);
+      const owners = run.matches.filter((i) => i >= 0);
+      const fact = run.matches.find((i) => i < 0);
+      const attrs = `role="button" tabindex="0" data-offset="${run.start}"`;
       if (!owners.length) {
-        return run.matches.includes(-1) ? `<span class="source-fact" role="button" tabindex="0" data-fact title="查看核实提示">${h2(run.text)}</span>` : h2(run.text);
+        return fact === void 0 ? h2(run.text) : `<span class="source-fact" ${attrs} data-fact="${-1 - fact}" title="查看核实提示">${h2(run.text)}</span>`;
       }
       const active = owners.includes(selected);
       const n = active ? selected : owners[0];
-      const hint = owners.map((i) => i + 1 + " · " + label(report.hits[i])).join(" / ");
-      return `<span class="source-hit" role="button" tabindex="0" data-span="${n}" aria-pressed="${active}" aria-controls="reading-detail" title="${h2(hint)}">${h2(run.text)}</span>`;
+      const hint = owners.map((i) => i + 1 + " · " + label(i)).join(" / ") + (fact === void 0 ? "" : " · 有待核实的说法");
+      return `<span class="source-hit${fact === void 0 ? "" : " source-check"}" ${attrs} data-span="${n}" aria-pressed="${active}" aria-controls="reading-detail" title="${h2(hint)}">${h2(run.text)}</span>`;
     }).join("");
     return `<aside class="source-panel" aria-label="原文与线索">
     <div class="source-head"><div role="group" aria-label="原文显示方式">
@@ -7196,23 +8043,191 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       </div><button type="button" data-act="focus-input" class="text-link">编辑原文</button>
     </div>
     <div id="source-panel-text" ${mode !== "source" ? "hidden" : ""}>
-      <p class="source-legend">选中标注文字，查看对应理由。${hasFact ? "棕色标注需核实。" : ""}</p>
+      <p class="source-legend">选中标注文字，查看对应理由。${hasFact ? "棕色虚线标出待核实的说法。" : ""}</p>
       <div class="source-text">${source}</div>
     </div>
     ${multiple ? `<div id="source-panel-list" ${mode !== "list" ? "hidden" : ""}>${outline2}</div>` : ""}
   </aside>`;
   }
-  function revealSelection() {
+  function revealSelection(offset) {
     const panel = document.querySelector(".source-panel");
     if (!panel) return;
     const container = panel.querySelector(
       "#source-panel-text:not([hidden]) .source-text,#source-panel-list:not([hidden]) .reading-map"
     );
-    const item = container?.querySelector('[aria-pressed="true"]');
+    const item = Number.isInteger(offset) && container?.querySelector('[data-offset="' + offset + '"][aria-pressed=true]') || container?.querySelector('[aria-pressed="true"]');
     if (!item) return;
     const box = container.getBoundingClientRect(), pos = item.getBoundingClientRect();
     if (pos.top < box.top || pos.bottom > box.bottom)
       container.scrollTop += pos.top - box.top - box.height * 0.24;
+  }
+
+  // src/overview.js
+  function groupArguments(support, oppose) {
+    const groups2 = { support: [], oppose: [], qualify: [] };
+    for (const [key3, edges] of [
+      ["support", support],
+      ["oppose", oppose]
+    ]) {
+      for (const e of edges) {
+        if (e.part === "适用范围") groups2.qualify.push([e, key3]);
+        else groups2[key3].push(e);
+      }
+    }
+    return groups2;
+  }
+  var columns = [
+    ["support", "赞同"],
+    ["oppose", "反对"],
+    ["qualify", "补充与限定"]
+  ];
+  var number = (n) => String(n + 1).padStart(2, "0");
+  var filters = [
+    ["all", "全部"],
+    ["paired", "已选主张"],
+    ["open", "待选主张"],
+    ["check", "待核实"]
+  ];
+  var compact = (s) => s.length > 90 ? s.slice(0, 90) + "…" : s;
+  function createOverview({ h: h2, lookup: lookup3, state: state2, choiceAt: choiceAt2, labelAt: labelAt2 }) {
+    function explain(edge) {
+      const view = lookup3.views.get(edge.view), person = lookup3.people.get(view.author), book = lookup3.books.get(view.book);
+      const ref = [book ? "《" + book.title + "》" : "", view.passage || ""].filter(Boolean).join(" ");
+      return { name: person.name, title: view.title, why: edge.why, ref, aka: person.latin };
+    }
+    function row(i) {
+      const { hit, topic, side } = choiceAt2(i);
+      const entry = topic?.positions[side];
+      const sources = (hit.evidence ?? [hit.segment]).map((s) => s.text);
+      const title2 = labelAt2(i);
+      const pending = !!topic && !entry;
+      const manual = state2.matchChoices.has(i);
+      const disputed = state2.sourceMap.byHit[i].some((run) => run.matches.some((k2) => k2 < 0));
+      const caution = hit.check || disputed;
+      const groups2 = entry ? groupArguments(entry.support, entry.oppose) : null;
+      const lanes2 = groups2 ? columns.map(([key3, label]) => ({
+        key: key3,
+        label,
+        items: groups2[key3].map((e) => explain(key3 === "qualify" ? e[0] : e))
+      })) : [];
+      let related = [];
+      if (hit.kind === "view") related = [hit.item];
+      if (hit.kind === "argument") related = hit.reasoning.views.map((id) => lookup3.views.get(id));
+      if (hit.kind === "resources") related = hit.items.map((x) => x.item);
+      const extra = related.map((r) => {
+        const author = lookup3.people.get(r.author);
+        return [author?.name, r.name ?? r.title].filter(Boolean).join(" · ");
+      });
+      const caption = entry?.claim ?? (pending ? "打开对读后，可分别检验两种主张。" : hit.reasoning?.test ?? hit.item?.claim ?? "仅提供相关条目。");
+      const status = pending ? "待选主张" : entry ? manual ? "手动选择" : hit.semantic ? "语义建议" : classify(hit) : classify(hit);
+      const haystack = fold(
+        [
+          title2,
+          topic?.question,
+          caption,
+          ...sources,
+          ...extra,
+          ...lanes2.flatMap((l) => l.items.flatMap((e) => [e.name, e.aka, e.title, e.why, e.ref]))
+        ].join(" ")
+      );
+      return {
+        i,
+        title: title2,
+        status,
+        caption,
+        sources,
+        extra,
+        lanes: lanes2,
+        haystack,
+        open: pending,
+        paired: !!entry,
+        check: !!caution
+      };
+    }
+    const rows = () => state2.report.hits.map((_, i) => row(i));
+    function header() {
+      return `<div class="result-modes" role="group" aria-label="对读方式">
+    <button type="button" data-mode="detail" aria-pressed="${!state2.overview}">逐条对读</button>
+    <button type="button" data-mode="overview" aria-pressed="${state2.overview}">全文总览</button></div>`;
+    }
+    function card(r) {
+      const reasons = r.lanes.map(({ key: key3, label, items }) => {
+        const names2 = [...new Set(items.map((x) => x.name))];
+        return `<div class="names-${key3}"><dt>${label}</dt><dd>${names2.length ? h2(names2.join("、")) : "<span>暂未收录</span>"}</dd></div>`;
+      }).join("");
+      return `<article class="overview-row" data-line="${r.i}" ${r.i === state2.selection ? 'aria-current="true"' : ""}>
+    <div class="overview-quote"><div><b>${number(r.i)}</b> ${h2(r.status)}${r.check && !r.status.includes("待核实") ? " <span>待核实</span>" : ""}</div>
+    <blockquote>${h2(compact(r.sources[0]))}</blockquote>${r.sources.length > 1 ? `<small>另有 ${r.sources.length - 1} 处依据</small>` : ""}</div>
+    <div class="overview-thesis"><h3>${h2(r.title)}</h3><p>${h2(r.caption)}</p></div>
+    <div class="overview-people">${reasons ? "<dl>" + reasons + "</dl>" : r.extra.length ? "<p>延伸阅读</p>" + h2(r.extra.join("、")) : ""}
+    <button class="text-link" type="button" data-open-reading="${r.i}">${r.open ? "选择主张" : "查看理由"} →</button></div>
+    </article>`;
+    }
+    let snapshot2 = [];
+    function list() {
+      const terms = fold(state2.overviewQuery.trim()).split(/\s+/u);
+      const visible = snapshot2.filter(
+        (r) => (state2.overviewFilter === "all" || r[state2.overviewFilter]) && terms.every((t) => r.haystack.includes(t))
+      );
+      return `<p role="status" class="overview-total">显示 ${visible.length} / ${snapshot2.length} 条线索</p>` + (visible.length ? visible.map(card).join("") : `<div class="blank-state"><p>没有符合筛选条件的线索。</p><button type="button" class="text-link" data-reset-overview>显示全部线索</button></div>`);
+    }
+    function page2() {
+      snapshot2 = rows();
+      if (state2.overviewFilter !== "all" && !snapshot2.some((r) => r[state2.overviewFilter]))
+        state2.overviewFilter = "all";
+      const chips = filters.map(([key3, name]) => {
+        const count2 = key3 === "all" ? snapshot2.length : snapshot2.filter((r) => r[key3]).length;
+        return count2 ? `<button type="button" data-overview-filter="${key3}" aria-pressed="${state2.overviewFilter === key3}">${name} ${count2}</button>` : "";
+      }).join("");
+      return `<section class="overview" aria-label="全文总览">
+    <div class="overview-tools"><div class="chips" role="group" aria-label="筛选线索">${chips}</div>
+    <input type="search" id="overview-search" aria-label="在总览中搜索" placeholder="搜原句、哲学家、观点或书名" value="${h2(state2.overviewQuery)}"></div>
+    <div class="overview-note"><p class="small-note">赞同、反对和限定都针对所列主张。打开理由可核对原文和出处。</p>
+    <button type="button" class="text-link" data-download-report title="包含所有线索和相关原句">导出全文对读 ↓</button></div>
+    <div id="overview-list">${list()}</div></section>`;
+    }
+    function exportReport() {
+      const lines = [
+        "哲思图谱 · 全文对读",
+        state2.report.hits.length + " 条线索 · " + state2.report.facts.length + " 项经验说法待核实",
+        "以下是基于原文片段的哲学导读。各方理由针对选定的主张，语义匹配与立场建议请对照原文核实。"
+      ];
+      for (const r of rows()) {
+        lines.push(
+          "",
+          number(r.i) + "　" + r.title + "　·　" + r.status,
+          ...r.sources.map((s) => "原文　" + s),
+          (r.paired ? "检验主张　" : "") + r.caption
+        );
+        if (r.check) lines.push("这条线索含有待核实的经验说法。");
+        for (const lane of r.lanes) {
+          lines.push("【" + lane.label + "】");
+          if (!lane.items.length) lines.push("暂未收录。");
+          for (const item of lane.items) {
+            lines.push(item.name + " · " + item.title, item.why);
+            if (item.ref) lines.push("阅读线索　" + item.ref);
+          }
+        }
+        if (r.extra.length) lines.push("相关阅读　" + r.extra.join("、"));
+      }
+      if (state2.report.facts.length) {
+        lines.push("", "待核实的说法");
+        for (const s of state2.report.facts) {
+          const check = evidenceCheck(s);
+          lines.push("", check.label, "原文　" + s, check.note);
+        }
+      }
+      return lines.join("\n");
+    }
+    return {
+      header,
+      page: page2,
+      list,
+      exportReport,
+      clear() {
+        snapshot2 = [];
+      }
+    };
   }
 
   // src/learning.js
@@ -7281,19 +8296,13 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       ]
     }
   ];
-  function createLearning({ h: h2, link: link2, lookup: lookup3, journal: journal2 }) {
+  function createLearning({ h: h2, link: link2, lookup: lookup3, journal: journal2, study: study2 }) {
     const key3 = "philosophy-atlas.reading.v1";
-    const completed = /* @__PURE__ */ new Set(), allowed = new Set(paths.flatMap((p) => p.steps.map(([id]) => id)));
-    let persistent = true, origin = null;
-    try {
-      const stored = JSON.parse(localStorage.getItem(key3) ?? "[]");
-      if (Array.isArray(stored)) {
-        for (const id of stored) if (allowed.has(id)) completed.add(id);
-      }
-    } catch {
-      persistent = false;
-    }
-    const number2 = (n) => String(n).padStart(2, "0");
+    const allowed = new Set(paths.flatMap((p) => p.steps.map(([id]) => id)));
+    const progress = localIds(key3, (id) => allowed.has(id));
+    const completed = progress.ids;
+    let origin = null;
+    const number3 = (n) => String(n).padStart(2, "0");
     const count2 = (p) => p.steps.filter(([id]) => completed.has(id)).length;
     const next = (p) => Math.max(
       0,
@@ -7302,10 +8311,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     const address = (p, i) => "#/path/" + p.id + "/" + (i + 1);
     function indexCards() {
       return `<div class="path-grid">${paths.map((p, i) => {
-        const progress = count2(p);
-        return `<a class="path-card" href="${address(p, next(p))}"><span>${number2(i + 1)}　${progress ? p.steps.length === progress ? "已读完" : "继续阅读" : p.steps.length + " 讲"}</span>
+        const progress2 = count2(p);
+        return `<a class="path-card" href="${address(p, next(p))}"><span>${number3(i + 1)}　${progress2 ? p.steps.length === progress2 ? "已读完" : "继续阅读" : p.steps.length + " 讲"}</span>
       <h3>${p.title}</h3><p>${p.question}</p>
-      <div>${progress ? `<progress aria-label="${p.title}" value="${progress}" max="${p.steps.length}"></progress> ${progress}/${p.steps.length}` : "开始阅读"} <b aria-hidden="true">→</b></div></a>`;
+      <div>${progress2 ? `<progress aria-label="${p.title}" value="${progress2}" max="${p.steps.length}"></progress> ${progress2}/${p.steps.length}` : "开始阅读"} <b aria-hidden="true">→</b></div></a>`;
       }).join("")}</div>`;
     }
     function resume() {
@@ -7322,8 +8331,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     }
     function summary() {
       return `<section class="learning-summary"><div class="section-top"><h1>我的学习</h1>${link2("paths", null, "浏览全部路径 →")}</div>
-      <p class="small-note">已读 ${completed.size} / ${allowed.size} 讲 · ${persistent ? "标为已读的进度保存在当前浏览器。" : "进度只在当前页面保留。"}</p>
-      ${resume()}${indexCards()}</section>`;
+      ${study2.toolbar(progress)}
+      <section id="reading-progress" tabindex="-1"><div class="section-top"><h2>专题进度</h2><span>已读 ${completed.size} / ${allowed.size} 讲</span></div>
+      ${resume()}${indexCards()}</section></section>`;
     }
     function page2(id, step) {
       const path = paths.find((p) => p.id === id);
@@ -7346,11 +8356,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       <h1>${path.title}</h1><p class="intro">${path.question}</p>
       <div class="path-layout"><nav class="lesson-map" aria-label="阅读顺序"><div class="lesson-n">阅读进度　<b data-progress>${count2(path)}</b> / ${path.steps.length}</div>${path.steps.map(([vId], j) => {
           const item = lookup3.views.get(vId);
-          return `<a href="${address(path, j)}" ${j === i ? 'aria-current="step"' : ""}><span>${number2(j + 1)}　${h2(lookup3.people.get(item.author).name)} <i data-check="${vId}">${completed.has(vId) ? "✓" : ""}</i></span>${h2(item.title)}</a>`;
+          return `<a href="${address(path, j)}" ${j === i ? 'aria-current="step"' : ""}><span>${number3(j + 1)}　${h2(lookup3.people.get(item.author).name)} <i data-check="${vId}">${completed.has(vId) ? "✓" : ""}</i></span>${h2(item.title)}</a>`;
         }).join("")}</nav>
       <article class="lesson"><div class="category">第 ${i + 1} 讲　${link2("thinker", author.id, author.name)}</div><h2>${h2(v.title)}</h2>
       <p class="lead-question">${h2(v.claim)}</p><p>${h2(v.reason)}</p>
-      <div class="lesson-source">${link2("book", b.id, "《" + b.title + "》")} ${h2(v.passage ?? "")}　${link2("view", v.id, "细读观点")}</div>
+      <div class="lesson-source">${link2("book", b.id, "《" + b.title + "》")} ${h2(v.passage ?? "")}　${link2("view", v.id, "细读观点")} ${study2.bookmark("view/" + v.id)}</div>
       ${v.limit ? `<p><b>适用范围</b>　${h2(v.limit)}</p>` : ""}
       <section class="lesson-ask"><h3>想一想</h3><p>${ask}</p>${link2("topic", topic.id, "同题对读 · " + topic.question)}</section>
       ${journal2.form({ view })}
@@ -7358,26 +8368,20 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       ${i ? `<a href="${address(path, i - 1)}">上一讲</a>` : ""}
       <button class="outline" data-complete="${view}" aria-pressed="${finished}">${finished ? "已读 ✓" : "标为已读"}</button>
       ${i + 1 < path.steps.length ? `<a class="button primary" href="${address(path, i + 1)}">下一讲 →</a>` : link2("journal", null, "回顾学习", "button primary")}</div>
-      <p class="small-note" role="status" data-lesson-save>${persistent ? "仅手动标记的进度会保存在当前浏览器。" : "浏览器无法保存进度，关闭页面后会清除。"}</p>
+      <p class="small-note" role="status" data-lesson-save>${progress.persistent ? "仅手动标记的进度会保存在当前浏览器。" : "浏览器无法保存进度，关闭页面后会清除。"}</p>
       </article></div></section>`
       };
     }
     function act(b) {
       const id = b.dataset.complete;
       if (!allowed.has(id) || !origin) return false;
-      if (completed.has(id)) completed.delete(id);
-      else completed.add(id);
-      try {
-        localStorage.setItem(key3, JSON.stringify([...completed]));
-      } catch {
-        persistent = false;
-      }
+      progress.toggle(id);
       const read = completed.has(id);
       b.textContent = read ? "已读 ✓" : "标为已读";
       b.setAttribute("aria-pressed", String(read));
       document.querySelector("[data-progress]").textContent = count2(origin.path);
       document.querySelector('[data-check="' + id + '"]').textContent = read ? "✓" : "";
-      document.querySelector("[data-lesson-save]").textContent = persistent ? read ? "已保存本讲进度。" : "已取消已读标记。" : "进度只在当前页面保留。";
+      document.querySelector("[data-lesson-save]").textContent = progress.persistent ? read ? "已保存本讲进度。" : "已取消已读标记。" : "进度只在当前页面保留。";
       return true;
     }
     function returnLink() {
@@ -7390,6 +8394,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       return `<p><a class="text-link" href="${address(path, i)}">专题 · ${path.title} · 第 ${i + 1} 讲 →</a></p>`;
     }
     return {
+      progress,
       home,
       summary,
       page: page2,
@@ -7886,12 +8891,12 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       });
       const hits = [];
       for (const row of rows) {
-        const { item: v, labels: labels2, claim, text } = row;
+        const { item: v, labels: labels3, claim, text } = row;
         const sim = semantic.get(v.id) ?? 0;
         const topic = cited.get(v.id) ?? 0;
-        const literal = term.length >= 2 && labels2.some((x) => x.includes(term));
+        const literal = term.length >= 2 && labels3.some((x) => x.includes(term));
         const inClaim = term.length >= 2 && claim.includes(term);
-        const mention = labels2.some((x) => x.length >= 3 && term.includes(x));
+        const mention = labels3.some((x) => x.length >= 3 && term.includes(x));
         const inNotes = term.length >= 2 && text.includes(term);
         const lexical2 = related.get(v.id) ?? 0;
         let score = 0, kind = "near";
@@ -8190,7 +9195,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     contrast: "对照",
     alternative: "解释"
   };
-  var labels = {
+  var labels2 = {
     support: "支持",
     challenge: "质疑",
     example: "举例说明",
@@ -8261,7 +9266,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     const sentences = /* @__PURE__ */ new Map();
     let previous = null, enumerating = null, alternative = null;
     function connect(from, to2, kind) {
-      edges.push({ from: from.id, to: to2.id, kind, label: labels[kind] });
+      edges.push({ from: from.id, to: to2.id, kind, label: labels2[kind] });
     }
     for (const part of clauses(passage)) {
       const { text: s, paragraph, sentence } = part;
@@ -8504,14 +9509,14 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       const offsets = /* @__PURE__ */ new Map();
       for (const [a, , h2] of spans) if (!offsets.has(h2)) offsets.set(h2, a);
       report.hits.sort((a, b) => offsets.get(a) - offsets.get(b));
-      const number2 = new Map(report.hits.map((h2, i2) => [h2, i2]));
+      const number3 = new Map(report.hits.map((h2, i2) => [h2, i2]));
       spans.sort((a, b) => a[0] - b[0]);
       let i = 0;
       for (const node of graph.nodes) {
         while (i < spans.length && spans[i][1] <= node.start) i++;
         node.matches = [];
         for (let j = i; j < spans.length && spans[j][0] < node.end; j++)
-          if (spans[j][1] > node.start) node.matches.push(number2.get(spans[j][2]));
+          if (spans[j][1] > node.start) node.matches.push(number3.get(spans[j][2]));
         if (node.role === "description" && node.text.length >= 5 && !/感谢|谢谢|比如|例如|的时候|做出|接下来|提醒|优化|两个人对|从前|登上/u.test(node.text) && node.matches.some((x) => report.hits[x].kind === "topic")) {
           node.role = "claim";
           node.label = "主张";
@@ -8606,12 +9611,23 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       }
     }
     const title2 = (r) => r.topic ? lookup3.topics.get(r.topic).question : r.view ? lookup3.views.get(r.view).title : r.claim;
+    const drafts = /* @__PURE__ */ new Map();
+    const draftKey = (r) => r.topic ? "topic/" + r.topic + "/" + r.side : r.view ? "view/" + r.view : null;
+    function remember(f) {
+      const id = draftKey(f.dataset);
+      if (!id) return;
+      const data = new FormData(f);
+      const note = data.get("note"), position = data.get("position");
+      if (note || position) drafts.set(id, { note, position });
+      else drafts.delete(id);
+    }
     function form(ref = {}) {
+      const draft = drafts.get(draftKey(ref));
       const prior = rows.find((r) => key3(r) === key3(ref));
       const attrs = ref.topic ? ' data-topic="' + h2(ref.topic) + '" data-side="' + ref.side + '"' : ref.view ? ' data-view="' + h2(ref.view) + '"' : "";
-      return '<details class="write-note"><summary>记入我的思想</summary><form class="journal-form"' + attrs + ">" + (attrs ? '<p class="note-claim">' + h2(thesis(ref)) + "</p>" : '<label>我想讨论的判断<input name="claim" maxlength="500" required value="' + h2(ref.claim ?? "") + '"></label>') + (prior ? '<p class="earlier">上次对「' + h2(thesis(prior)) + "」的态度是" + h2(prior.position) + "。" + h2(prior.note) + "</p>" : "") + "<fieldset><legend>我对这句话的态度</legend>" + options.map(
-        (x) => '<label><input type="radio" name="position" value="' + x + '" required> ' + x + "</label>"
-      ).join("") + '</fieldset><label>理由或疑问（选填）<textarea rows="3" name="note" maxlength="2000" placeholder="哪一条理由使你坚持或改变判断？"></textarea></label><p class="small-note">' + h2(problem || "仅在本浏览器保存这项判断、态度与笔记。不会自动保存整篇输入。") + '</p><div class="form-actions"><button class="button primary">保存这次思考</button><span role="status"></span></div></form></details>';
+      return '<details class="write-note"' + (draft ? " open" : "") + '><summary>记入我的思想</summary><form class="journal-form"' + attrs + ">" + (attrs ? '<p class="note-claim">' + h2(thesis(ref)) + "</p>" : '<label>我想讨论的判断<input name="claim" maxlength="500" required value="' + h2(ref.claim ?? "") + '"></label>') + (prior ? '<p class="earlier">上次对「' + h2(thesis(prior)) + "」的态度是" + h2(prior.position) + "。" + h2(prior.note) + "</p>" : "") + "<fieldset><legend>我对这句话的态度</legend>" + options.map(
+        (x) => '<label><input type="radio" name="position" value="' + x + '" required' + (draft?.position === x ? " checked" : "") + "> " + x + "</label>"
+      ).join("") + '</fieldset><label>理由或疑问（选填）<textarea rows="3" name="note" maxlength="2000" placeholder="哪一条理由使你坚持或改变判断？">' + h2(draft?.note ?? "") + '</textarea></label><p class="small-note">' + h2(problem || "仅在本浏览器保存这项判断、态度与笔记。不会自动保存整篇输入。") + '</p><div class="form-actions"><button class="button primary">保存这次思考</button><span role="status"></span></div></form></details>';
     }
     function record(f) {
       const data = new FormData(f);
@@ -8628,9 +9644,12 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         status.textContent = "请填写判断并选择态度。";
         return false;
       }
+      drafts.delete(draftKey(dest));
       save([r, ...rows]);
       status.innerHTML = h2(problem || "已保存。") + " " + link2("journal", null, "查看我的思想");
       f.reset();
+      f.elements.note.value = "";
+      f.elements.position.value = "";
       return true;
     }
     const topicLink = (r, label) => '<a class="text-link" href="#/topic/' + encodeURIComponent(r.topic) + "/" + r.side + '">' + h2(label) + "</a>";
@@ -8657,7 +9676,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         }).join("");
         return "<article><h3>" + h2(q) + "</h3>" + texts + "</article>";
       }).join("");
-      return '<section class="list-page notebook"><div class="page-heading"><h2>我的思想</h2><p class="intro">为同一个问题留下不同时刻的回答。比较前后的理由，看看哪些前提变了。</p></div><div class="journal-actions"><button type="button" class="outline" data-notes="export" ' + (!rows.length ? "disabled" : "") + '>导出备份</button><button class="outline" data-notes="import">导入备份</button><input hidden id="notes-file" type="file" accept=".json,application/json"><span class="small-note" id="notes-message" role="status">' + h2(problem || "只保存在当前浏览器。清除网站数据或更换设备前请导出。") + "</span></div>" + form() + '<div class="journal-summary"><strong>' + rows.length + " 篇记录</strong><span>" + groups2.size + " 个问题</span><span>" + shifts.length + " 个问题有不同回答</span></div>" + (lens.size ? '<section class="lens"><h2>我常思考的问题</h2>' + [...lens].sort((a, b) => b[1] - a[1]).map(
+      return '<section class="list-page notebook" id="notebook" tabindex="-1"><div class="page-heading"><h2>我的思想</h2><p class="intro">为同一个问题留下不同时刻的回答。比较前后的理由，看看哪些前提变了。</p></div>' + form() + '<div class="journal-summary"><strong>' + rows.length + " 篇记录</strong><span>" + groups2.size + " 个问题</span><span>" + shifts.length + " 个问题有不同回答</span></div>" + (lens.size ? '<section class="lens"><h2>我常思考的问题</h2>' + [...lens].sort((a, b) => b[1] - a[1]).map(
         ([label, n]) => "<div><span>" + h2(label) + '</span><meter min="0" max="' + groups2.size + '" value="' + n + '"></meter><b>' + n + "</b></div>"
       ).join("") + "</section>" : "") + (compare ? '<section class="thought together"><h2>把两次思考放在一起</h2><p>这里并列的是相关问题的最近记录，可以回头检查两次判断的理由。</p>' + compare + "</section>" : "") + (groups2.size ? [...groups2.values()].map((items) => {
         const r = items[0];
@@ -8687,7 +9706,14 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       return added.length;
     }
     return {
+      get size() {
+        return rows.length;
+      },
+      get problem() {
+        return problem;
+      },
       form,
+      remember,
       page: page2,
       record,
       merge,
@@ -9131,7 +10157,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
   // src/chinese-results.js
   init_define_CORPUS_FILES();
-  function chineseResults({ h: h2, link: link2, lookup: lookup3, topicsFor: topicsFor2, btn, perPage: perPage2 }) {
+  function chineseResults({ bookmark: bookmark2, h: h2, link: link2, lookup: lookup3, topicsFor: topicsFor2, btn, perPage: perPage2 }) {
     const keyLabels = {
       exact: "直接匹配",
       scope: "相关著作",
@@ -9171,7 +10197,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       <p class="cn-reason">${h2(v.reason)}</p>
       ${details.length ? `<details><summary>${details.map(([key3]) => key3).join(" · ")}</summary>${details.map(([key3, value]) => `<p><b>${key3}</b>　${h2(value)}</p>`).join("")}</details>` : ""}
       <div class="cn-source">${b ? link2("book", b.id, "《" + b.title + "》") : ""}${h2(v.passage || (!b ? p.start : ""))}</div>
-      <div class="source-row">${link2("view", v.id, "细读观点")}${comparisons2(v, topics)}${btn("lookup-" + v.id, "用这条主张查原文")}</div>
+      <div class="source-row">${link2("view", v.id, "细读观点")}${bookmark2("view/" + v.id)}${comparisons2(v, topics)}${btn("lookup-" + v.id, "用这条主张查原文")}</div>
     </article>`;
     }
     function debate(t) {
@@ -9325,7 +10351,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       vectors2.set(key3, anchors2.subarray(i * dims, (i + 1) * dims));
     }
     let start = 0;
-    const docs = meta.docs.map(([id, title2, author, source, url2, size, translator], number2) => {
+    const docs = meta.docs.map(([id, title2, author, source, url2, size, translator], number3) => {
       const doc = {
         id,
         title: title2,
@@ -9334,7 +10360,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         url: url2,
         size,
         translator,
-        number: number2,
+        number: number3,
         start,
         search: normalize2(title2 + " " + author)
       };
@@ -9632,7 +10658,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   // src/corpus.js
   var cnExamples = ["爱是占有吗？", "《爱的艺术》", "无知之幕", "人有自由意志吗？"];
   var examples = ["人有自由意志吗？", "爱情是占有吗？", "美德可以教吗？", "What is knowledge?"];
-  var number = (n) => n.toLocaleString("en-US");
+  var number2 = (n) => n.toLocaleString("en-US");
   var perPage = 8;
   var isWiki = (source) => source === "wikipedia" || source === "wikisource";
   var isRestricted = (source) => source === "sep" || source === "iep";
@@ -9640,6 +10666,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   var range = (p) => "文本块 " + (p.first + 1) + (p.first === p.last ? "" : "–" + (p.last + 1));
   var title = (p) => [p.doc.title, ...p.parts].join(" / ");
   function corpusPage({
+    bookmark: bookmark2,
     h: h2,
     link: link2,
     ext: ext2,
@@ -9685,7 +10712,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     let index, excerpts, model, modelLoad, localText, original, ticket = 0, pending = false;
     const get = (id) => document.getElementById(id);
     const btn = (op, label, cls = "text-link") => `<button type="button" class="${cls}" data-library="${op}">${h2(label)}</button>`;
-    const renderChinese = chineseResults({ h: h2, link: link2, lookup: lookup3, topicsFor: topicsFor2, btn, perPage });
+    const renderChinese = chineseResults({ bookmark: bookmark2, h: h2, link: link2, lookup: lookup3, topicsFor: topicsFor2, btn, perPage });
     let savedIdeas, returnPoint;
     function capture() {
       const expanded = Array.from(main2.querySelectorAll(".cn-view details")).map((d) => d.open);
@@ -9776,8 +10803,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       const qs = s.chinese ? cnExamples : examples;
       const placeholder = s.chinese ? "输入问题、哲学家或书名，例如“人为什么有了钱还想要更多？”" : "输入一句话或一个哲学问题，查找讨论它的英文段落";
       return `<form id="corpus-form">
-      <div class="corpus-tools">${modes()}${s.chinese ? `<span class="cn-count">${number(catalog.views.length)} 条观点 · ${debates.length} 个辩题</span>` : `<select id="corpus-provider" aria-label="筛选语料来源">${options2()}</select>`}</div>
-      ${s.browse ? `<label class="sr-only" for="corpus-query">中英文标题或作者</label><input id="corpus-query" type="search" placeholder="查中英文书名、作者或主题，如柏拉图、自由意志" value="${h2(s.filter)}">` : `${doc ? `<div class="corpus-scope">在《${h2(doc.zhTitle || doc.title)}》的 ${number(doc.size)} 段中检索　${btn("reset", "取消限定")}</div>` : ""}
+      <div class="corpus-tools">${modes()}${s.chinese ? `<span class="cn-count">${number2(catalog.views.length)} 条观点 · ${debates.length} 个辩题</span>` : `<select id="corpus-provider" aria-label="筛选语料来源">${options2()}</select>`}</div>
+      ${s.browse ? `<label class="sr-only" for="corpus-query">中英文标题或作者</label><input id="corpus-query" type="search" placeholder="查中英文书名、作者或主题，如柏拉图、自由意志" value="${h2(s.filter)}">` : `${doc ? `<div class="corpus-scope">在《${h2(doc.zhTitle || doc.title)}》的 ${number2(doc.size)} 段中检索　${btn("reset", "取消限定")}</div>` : ""}
         <label class="sr-only" for="corpus-query">要检索的问题或原句</label><textarea id="corpus-query" rows="2" placeholder="${placeholder}">${h2(s.query)}</textarea>`}
       <div class="corpus-submit"><div>${s.browse ? "目录含 6,586 个来源，其中 5 项仅有书目信息。" : qs.map((q, i) => btn("eg-" + i, q, "corpus-eg")).join("")}</div>
         <button class="button primary" type="submit">${s.browse ? "查目录" : s.chinese ? "查观点" : "检索段落"}</button></div>
@@ -9820,7 +10847,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       const other = pairedView && lookup3.people.get(pairedView.author);
       return `<article class="corpus-card">
       <div class="corpus-n">${String(i + 1).padStart(2, "0")}</div><div>
-      <div class="category">${source} <span>·</span> ${p ? range(p) : doc.size ? number(doc.size) + " 段" : "仅目录"}</div>
+      <div class="category">${source} <span>·</span> ${p ? range(p) : doc.size ? number2(doc.size) + " 段" : "仅目录"}</div>
       <h3><a rel="noreferrer noopener" target="_blank" href="${h2(url2)}">${doc.zhTitle ? `<span class="zh-title">${h2(doc.zhTitle)}</span> ` : ""}<span lang="en">${h2(doc.title)}</span></a></h3>
       <p class="corpus-author">${doc.zhAuthor ? h2(doc.zhAuthor) + " · " : ""}<span lang="en">${h2(byline(doc))}</span></p>
       ${p?.parts.length ? `<p class="corpus-path" lang="en">${h2(p.parts.join("　›　"))}</p>` : ""}
@@ -9870,9 +10897,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       const start = s.page * perPage;
       const docMode = s.doc >= 0 && !s.query.trim() && s.seed === null;
       const hint = s.browse ? "来源目录" : s.seed !== null ? "与「" + title(index.passage(s.seed)) + "」相似的其他来源" : s.caption;
-      const labels2 = s.hints.length ? "　·　" + s.hints.join(" / ") : "";
-      return `<div class="corpus-summary"><div><h2>${s.browse ? number(n) + " 个来源" : docMode ? "按原文顺序阅读" : "相关段落"}</h2>
-      <p>${h2(hint + labels2)}${s.seed !== null ? "　" + btn("original", "回到原检索") : ""}</p></div>
+      const labels3 = s.hints.length ? "　·　" + s.hints.join(" / ") : "";
+      return `<div class="corpus-summary"><div><h2>${s.browse ? number2(n) + " 个来源" : docMode ? "按原文顺序阅读" : "相关段落"}</h2>
+      <p>${h2(hint + labels3)}${s.seed !== null ? "　" + btn("original", "回到原检索") : ""}</p></div>
       ${!s.browse && n ? btn("download", "导出本页出处", "outline") : ""}</div>
       ${!s.browse && n ? '<p class="small-note">“中文对读”推荐同题观点，与英文摘录的作者和立场可能不同。' + (docMode ? "" : "首屏优先列出不同来源，最多展示 120 段。") + "</p>" : ""}
       ${s.topics?.length ? '<div class="source-row corpus-related"><b>比较正反观点</b>' + s.topics.map(({ item: t }) => link2("topic", t.id, t.question)).join("") + "</div>" : ""}
@@ -10274,10 +11301,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     const quotes = new Map(passages.map((x) => [x.view, x]));
     const author = (v) => lookup3.people.get(v.author).name;
     const clip = (s, max = 65) => s.length > max ? s.slice(0, max) + "…" : s;
-    function passage(item, compact = false) {
+    function passage(item, compact2 = false) {
       const v = lookup3.views.get(item.view);
       const body = '<p lang="' + (item.edition === "古籍选句" ? "zh-Hant" : "en") + '" class="source-quotation">' + h2(item.quote) + '</p><p class="source-note"><b>导读</b> ' + h2(item.note) + '</p><div class="source-row">' + ext2(item.url, "查看版本") + link2("view", v.id, "阅读观点") + (v.book ? link2("book", v.book, "打开书目") : "") + "</div>";
-      return compact ? '<details class="source-clip"><summary>' + h2(item.edition) + " · " + h2(item.source) + "</summary>" + body + "</details>" : '<article class="source-paper"><p class="category">' + h2(item.edition) + " · " + link2("thinker", v.author, author(v)) + "</p><h3>" + h2(item.source) + "</h3>" + body + "</article>";
+      return compact2 ? '<details class="source-clip"><summary>' + h2(item.edition) + " · " + h2(item.source) + "</summary>" + body + "</details>" : '<article class="source-paper"><p class="category">' + h2(item.edition) + " · " + link2("thinker", v.author, author(v)) + "</p><h3>" + h2(item.source) + "</h3>" + body + "</article>";
     }
     function citation(v) {
       return quotes.has(v.id) ? passage(quotes.get(v.id), true) : "";
@@ -44127,6 +45154,12 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     jump: false,
     report: null,
     selection: 0,
+    overview: false,
+    resumeOverview: false,
+    overviewFilter: "all",
+    overviewQuery: "",
+    sourceMap: null,
+    sourceOffset: null,
     searchError: "",
     ticket: 0,
     lists: Object.fromEntries(
@@ -44189,7 +45222,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   var parts = () => location.hash.replace(/^#\/?/, "").split("/").filter(Boolean);
   var page = () => parts()[0] || "explore";
   var journal = createJournal({ h, link, lookup: lookup2 });
-  var learning = createLearning({ h, link, lookup: lookup2, journal });
+  var study = createStudy({ lookup: lookup2, h, journal, announce, main });
+  var { bookmark } = study;
+  var learning = createLearning({ h, link, lookup: lookup2, journal, study });
+  var overview = createOverview({ h, lookup: lookup2, state, choiceAt, labelAt });
   var lab = workbench({
     reader,
     lookup: lookup2,
@@ -44203,6 +45239,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     resultLabel
   });
   var library = corpusPage({
+    bookmark,
     h,
     link,
     ext,
@@ -44277,10 +45314,20 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
  <section id="desk" class="desk" aria-labelledby="desk-title"><div class="desk-grid"><div class="editor"><div class="editor-head">
  <h2 id="desk-title">${logic ? "输入文本" : "逐句对读"}</h2>${logic ? link("compare", null, "文本分析") : link("logic", null, "逻辑审查")}</div>${editor(logic ? "logic" : "compare")}</div>${samples}</div><div id="matches"></div></section>`;
   }
+  function resetReadout() {
+    state.sourceMap = null;
+    state.sourceOffset = null;
+    state.overview = false;
+    state.resumeOverview = false;
+    state.overviewQuery = "";
+    state.overviewFilter = "all";
+    overview.clear();
+  }
   function analyzeText(text) {
     state.input = text;
     state.ticket++;
     state.report = null;
+    resetReadout();
     state.searchError = "";
     state.selection = 0;
     state.matchChoices.clear();
@@ -44305,7 +45352,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   }
   function authorCard(p) {
     const vs2 = personViews(p.id);
-    return '<article class="catalog-card"><p class="catalog-meta">' + h(p.school) + "<span>" + h(p.dates) + "</span></p><h3>" + link("thinker", p.id, p.name, "cover-link") + '</h3><p class="foreign" lang="en">' + h(p.latin) + '</p><p class="card-description">' + h(p.question) + '</p><p class="card-foot">' + vs2.slice(0, 2).map((v) => h(v.title)).join(" · ") + "</p></article>";
+    return '<article class="catalog-card"><p class="catalog-meta">' + h(p.school) + "<span>" + h(p.dates) + "</span></p><h3>" + link("thinker", p.id, p.name, "cover-link") + '</h3><p class="foreign" lang="en">' + h(p.latin) + '</p><p class="card-description">' + h(p.question) + '</p><p class="card-foot">' + vs2.slice(0, 2).map((v) => h(v.title)).join(" · ") + "</p>" + bookmark("thinker/" + p.id, true) + "</article>";
   }
   function bookAuthors(book) {
     return [book.author, book.coauthor].filter(Boolean).map((id) => lookup2.people.get(id));
@@ -44395,11 +45442,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   function bookCard(b) {
     return '<article class="catalog-card book-card"><p class="catalog-meta">' + h(
       bookAuthors(b).map((p) => p.name).join("、")
-    ) + "<span>" + h(b.level) + "</span></p><h3>" + link("book", b.id, "《" + b.title + "》", "cover-link") + "</h3>" + (b.original ? '<p class="foreign" lang="en">' + h(b.original) + "</p>" : "") + '<p class="card-description">' + h(b.intro) + '</p><p class="card-foot">' + h(b.date) + "</p></article>";
+    ) + "<span>" + h(b.level) + "</span></p><h3>" + link("book", b.id, "《" + b.title + "》", "cover-link") + "</h3>" + (b.original ? '<p class="foreign" lang="en">' + h(b.original) + "</p>" : "") + '<p class="card-description">' + h(b.intro) + '</p><p class="card-foot">' + h(b.date) + "</p>" + bookmark("book/" + b.id, true) + "</article>";
   }
   function ideaCard(v) {
     const p = lookup2.people.get(v.author);
-    return '<article class="catalog-card idea-card"><p class="catalog-meta">' + h(p.name) + (topicsFor(v).length ? "<span>同题对读</span>" : "") + "</p><h3>" + link("view", v.id, v.title, "cover-link") + '</h3><p class="card-description">' + h(v.claim) + '</p><p class="card-foot">' + h(viewCitation(v)) + "</p></article>";
+    return '<article class="catalog-card idea-card"><p class="catalog-meta">' + h(p.name) + (topicsFor(v).length ? "<span>同题对读</span>" : "") + "</p><h3>" + link("view", v.id, v.title, "cover-link") + '</h3><p class="card-description">' + h(v.claim) + '</p><p class="card-foot">' + h(viewCitation(v)) + "</p>" + bookmark("view/" + v.id, true) + "</article>";
   }
   function pagination(page2, total) {
     const last = Math.ceil(total / pageSize);
@@ -44420,7 +45467,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   function filteredSection(kind) {
     const cfg = state.lists[kind], info = directory[kind];
     const words2 = cfg.term.trim().split(/\s+/u).map(searchable).filter(Boolean);
-    const filtered = directoryIndex(kind).filter(({ item, group, labels: labels2 }) => {
+    const filtered = directoryIndex(kind).filter(({ item, group, labels: labels3 }) => {
       if (cfg.group && group !== cfg.group) return false;
       if (cfg.filter !== "全部") {
         if (cfg.filter === "最新一辑" && !isLatest(item)) return false;
@@ -44429,7 +45476,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         if (kind !== "ideas" && cfg.filter !== (kind === "books" ? item.level : item.era))
           return false;
       }
-      return words2.every((word) => labels2.some((x) => x.includes(word)));
+      return words2.every((word) => labels3.some((x) => x.includes(word)));
     });
     const total = filtered.length;
     const start = (cfg.page - 1) * pageSize;
@@ -44443,10 +45490,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     const options2 = groups.map(
       (group) => "<option" + (group === cfg.group ? " selected" : "") + ">" + h(group) + "</option>"
     ).join("");
-    const filters = info.filters.map(
+    const filters2 = info.filters.map(
       (f) => '<button type="button" data-filter="' + h(f) + '" aria-pressed="' + (f === cfg.filter) + '">' + h(f) + "</button>"
     ).join("");
-    return '<section class="list-page"><div class="page-heading"><p class="overline">' + info.rows.length + info.unit + "</p><h1>" + info.title + '</h1><p class="intro">' + info.intro + "</p></div>" + (kind === "books" ? '<div class="catalog-extra">' + link("passages", null, "查阅 " + passages_default.length + " 则原典选段") + "</div>" : "") + '<div class="catalog-tools"><label class="search-label"><span>' + info.label + '</span><input id="catalog-search" type="search" value="' + h(cfg.term) + '" placeholder="' + info.example + '"></label><label class="search-label group-label"><span>思想脉络</span><select id="catalog-group"><option value="">全部脉络</option>' + options2 + '</select></label><div class="chips" role="group" aria-label="' + { books: "阅读难度", thinkers: "时代", ideas: "观点范围" }[kind] + '">' + filters + '</div></div><div id="directory-results">' + filteredSection(kind) + "</div></section>";
+    return '<section class="list-page"><div class="page-heading"><p class="overline">' + info.rows.length + info.unit + "</p><h1>" + info.title + '</h1><p class="intro">' + info.intro + "</p></div>" + (kind === "books" ? '<div class="catalog-extra">' + link("passages", null, "查阅 " + passages_default.length + " 则原典选段") + "</div>" : "") + '<div class="catalog-tools"><label class="search-label"><span>' + info.label + '</span><input id="catalog-search" type="search" value="' + h(cfg.term) + '" placeholder="' + info.example + '"></label><label class="search-label group-label"><span>思想脉络</span><select id="catalog-group"><option value="">全部脉络</option>' + options2 + '</select></label><div class="chips" role="group" aria-label="' + { books: "阅读难度", thinkers: "时代", ideas: "观点范围" }[kind] + '">' + filters2 + '</div></div><div id="directory-results">' + filteredSection(kind) + "</div></section>";
   }
   function topicItems(rows, view) {
     return '<div class="topic-list">' + rows.map(
@@ -44469,7 +45516,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     return pieces.join(" · ") || lookup2.people.get(view.author).start;
   }
   function viewSummary(v) {
-    return '<article class="view-summary"><h3>' + link("view", v.id, v.title, "cover-link") + (isNew(v) ? '<span class="new-label">新增</span>' : "") + "</h3><p>" + h(v.claim) + "</p><small>" + h(viewCitation(v)) + "</small></article>";
+    return '<article class="view-summary"><h3>' + link("view", v.id, v.title, "cover-link") + (isNew(v) ? '<span class="new-label">新增</span>' : "") + "</h3><p>" + h(v.claim) + "</p><small>" + h(viewCitation(v)) + "</small>" + bookmark("view/" + v.id, true) + "</article>";
   }
   function authorLinks(p) {
     const byRelation = { i: [], c: [], r: [] };
@@ -44490,13 +45537,13 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     const debateLinks = nearby.length ? "<h2>同题对读</h2>" + nearby.map(
       ({ author, t }) => '<div class="pairing">' + link("thinker", author.id, author.name, "person-link") + link("topic", t.id, t.question) + "</div>"
     ).join("") : "";
-    return '<section class="detail-page">' + crumb("thinkers", "哲学家索引") + '<header class="detail-title"><p class="overline">' + h(p.school) + " · " + h(p.dates) + "</p><h1>" + h(p.name) + '</h1><p class="foreign large" lang="en">' + h(p.latin) + '</p><p class="lead-question">' + h(p.question) + "</p><p>" + h(p.intro) + "</p>" + corpusButton("person", "在语料库查找这位哲学家") + '</header><div class="detail-layout"><div><h2>主要观点 <small>' + ideas.length + '</small></h2><div class="stack">' + ideas.map(viewSummary).join("") + "</div><h2>" + (works.length ? "从哪本书开始" : "从见证与研究读起") + '</h2><p class="start-reading">' + h(p.start) + "</p>" + (works.length ? '<div class="stack">' + works.map(bookCard).join("") + "</div>" : "") + '</div><aside class="aside-panel">' + debateLinks + (p.supplement ? "" : authorLinks(p)) + "<h2>延伸资料</h2>" + ext(p.reference, sourceLabel(p)) + "</aside></div></section>";
+    return '<section class="detail-page">' + crumb("thinkers", "哲学家索引") + '<header class="detail-title"><p class="overline">' + h(p.school) + " · " + h(p.dates) + "</p><h1>" + h(p.name) + '</h1><p class="foreign large" lang="en">' + h(p.latin) + '</p><p class="lead-question">' + h(p.question) + "</p><p>" + h(p.intro) + '</p><div class="detail-actions">' + bookmark("thinker/" + p.id) + corpusButton("person", "在语料库查找这位哲学家") + '</div></header><div class="detail-layout"><div><h2>主要观点 <small>' + ideas.length + '</small></h2><div class="stack">' + ideas.map(viewSummary).join("") + "</div><h2>" + (works.length ? "从哪本书开始" : "从见证与研究读起") + '</h2><p class="start-reading">' + h(p.start) + "</p>" + (works.length ? '<div class="stack">' + works.map(bookCard).join("") + "</div>" : "") + '</div><aside class="aside-panel">' + debateLinks + (p.supplement ? "" : authorLinks(p)) + "<h2>延伸资料</h2>" + ext(p.reference, sourceLabel(p)) + "</aside></div></section>";
   }
   function bookPage(b) {
     const author = lookup2.people.get(b.author);
     const authors = bookAuthors(b);
     const cited = viewsByBook.get(b.id) ?? [];
-    return '<section class="detail-page">' + crumb("books", "全部书架") + '<header class="detail-title"><p class="overline">' + h(b.level) + " · " + h(b.date) + "</p><h1>《" + h(b.title) + "》</h1>" + (b.original ? '<p class="foreign large" lang="en">' + h(b.original) + "</p>" : "") + '<p class="byline">' + authors.map((p) => link("thinker", p.id, p.name)).join("、") + "</p><p>" + h(b.intro) + "</p>" + corpusButton("book", "在语料库查找这部作品") + '</header><div class="detail-layout"><div>' + (b.first ? detailBlock("从这里读起", b.first) : "") + (b.ask ? detailBlock("带着问题读", b.ask) : "") + lab.byBook(b) + '<h2>书中的观点</h2><div class="stack">' + cited.map(viewSummary).join("") + '</div></div><aside class="aside-panel"><h2>版本与资料</h2>' + ext(b.url, b.source) + (author.reference !== b.url ? "<p>" + ext(author.reference, sourceLabel(author)) + "</p>" : "") + "<h2>作者</h2>" + authors.map((p) => "<p>" + link("thinker", p.id, p.name + "的观点与书目") + "</p>").join("") + "</aside></div></section>";
+    return '<section class="detail-page">' + crumb("books", "全部书架") + '<header class="detail-title"><p class="overline">' + h(b.level) + " · " + h(b.date) + "</p><h1>《" + h(b.title) + "》</h1>" + (b.original ? '<p class="foreign large" lang="en">' + h(b.original) + "</p>" : "") + '<p class="byline">' + authors.map((p) => link("thinker", p.id, p.name)).join("、") + "</p><p>" + h(b.intro) + '</p><div class="detail-actions">' + bookmark("book/" + b.id) + corpusButton("book", "在语料库查找这部作品") + '</div></header><div class="detail-layout"><div>' + (b.first ? detailBlock("从这里读起", b.first) : "") + (b.ask ? detailBlock("带着问题读", b.ask) : "") + lab.byBook(b) + '<h2>书中的观点</h2><div class="stack">' + cited.map(viewSummary).join("") + '</div></div><aside class="aside-panel"><h2>版本与资料</h2>' + ext(b.url, b.source) + (author.reference !== b.url ? "<p>" + ext(author.reference, sourceLabel(author)) + "</p>" : "") + "<h2>作者</h2>" + authors.map((p) => "<p>" + link("thinker", p.id, p.name + "的观点与书目") + "</p>").join("") + "</aside></div></section>";
   }
   function readingExample(view, related) {
     if (!related.length) return "";
@@ -44518,7 +45565,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     const related = topicsFor(v);
     const citation = book ? link("book", book.id, "《" + book.title + "》", "person-link") + (v.passage ? "<p>" + h(v.passage) + "</p>" : "") + "<p>" + ext(book.url, book.source) + "</p>" : "<p>" + h(v.passage || p.start) + "</p>";
     const additional = personViews(p.id).filter((item) => item.id !== v.id);
-    return '<section class="detail-page"><nav class="crumb" aria-label="当前位置">' + link("ideas", ideaRoute(), "观点索引") + " / " + link("thinker", p.id, p.name) + '</nav><header class="detail-title"><p class="overline">' + h(p.school) + "</p><h1>" + h(v.title) + "</h1>" + (v.original ? '<p class="foreign" lang="en">' + h(v.original) + "</p>" : "") + '<p class="lead-question">' + h(v.claim) + "</p>" + corpusButton("view", "用这条观点查找语料") + '</header><div class="detail-layout"><div>' + detailBlock("怎样理解", v.reason) + lab.citation(v) + journal.form({ view: v.id }) + (v.context ? detailBlock("进一步读", v.context) : "") + (v.limit ? detailBlock("适用范围", v.limit) : "") + (v.ask ? detailBlock("想一想", v.ask) : "") + readingExample(v.id, related) + '</div><aside class="aside-panel"><h2>阅读线索</h2>' + citation + learning.lessonLink(v.id) + (v.reading ? "<p>" + ext(v.reading.url, v.reading.label) + "</p>" : "") + (book?.url !== p.reference ? "<p>" + ext(p.reference, sourceLabel(p)) + "</p>" : "") + (additional.length ? "<h2>这位作者的其他观点</h2>" + additional.map((item) => "<p>" + link("view", item.id, item.title) + "</p>").join("") : "") + "</aside></div></section>";
+    return '<section class="detail-page"><nav class="crumb" aria-label="当前位置">' + link("ideas", ideaRoute(), "观点索引") + " / " + link("thinker", p.id, p.name) + '</nav><header class="detail-title"><p class="overline">' + h(p.school) + "</p><h1>" + h(v.title) + "</h1>" + (v.original ? '<p class="foreign" lang="en">' + h(v.original) + "</p>" : "") + '<p class="lead-question">' + h(v.claim) + '</p><div class="detail-actions">' + bookmark("view/" + v.id) + corpusButton("view", "用这条观点查找语料") + '</div></header><div class="detail-layout"><div>' + detailBlock("怎样理解", v.reason) + lab.citation(v) + journal.form({ view: v.id }) + (v.context ? detailBlock("进一步读", v.context) : "") + (v.limit ? detailBlock("适用范围", v.limit) : "") + (v.ask ? detailBlock("想一想", v.ask) : "") + readingExample(v.id, related) + '</div><aside class="aside-panel"><h2>阅读线索</h2>' + citation + learning.lessonLink(v.id) + (v.reading ? "<p>" + ext(v.reading.url, v.reading.label) + "</p>" : "") + (book?.url !== p.reference ? "<p>" + ext(p.reference, sourceLabel(p)) + "</p>" : "") + (additional.length ? "<h2>这位作者的其他观点</h2>" + additional.map((item) => "<p>" + link("view", item.id, item.title) + "</p>").join("") : "") + "</aside></div></section>";
   }
   function relatedThinkers(p) {
     const ownIds = new Set(personViews(p.id).map((v) => v.id)), pairings = /* @__PURE__ */ new Map();
@@ -44541,21 +45588,18 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   function edgeCard(edge, stance) {
     const v = lookup2.views.get(edge.view), p = lookup2.people.get(v.author), b = lookup2.books.get(v.book);
     const role = edge.part === "适用范围" ? stance === "support" ? "部分呼应" : "限定范围" : (stance === "support" ? "支持" : "质疑") + edge.part;
-    return '<article class="edge" data-edge-view="' + h(v.id) + '"><div class="edge-top">' + link("thinker", p.id, p.name, "author-name") + '<span class="role">' + h(role) + "</span></div><h4>" + link("view", v.id, v.title, "cover-link") + "</h4><p>" + h(edge.why) + '</p><div class="edge-source">' + (b ? link("book", b.id, "《" + b.title + "》") : link("view", v.id, "阅读线索")) + "<span>" + h(v.passage || (!b ? p.start : "")) + "</span></div>" + lab.citation(v) + "</article>";
+    return '<article class="edge" data-edge-view="' + h(v.id) + '"><div class="edge-top">' + link("thinker", p.id, p.name, "author-name") + '<span class="role">' + h(role) + "</span></div><h4>" + link("view", v.id, v.title, "cover-link") + "</h4><p>" + h(edge.why) + '</p><div class="edge-source">' + (b ? link("book", b.id, "《" + b.title + "》") : link("view", v.id, "阅读线索")) + "<span>" + h(v.passage || (!b ? p.start : "")) + "</span></div>" + lab.citation(v) + bookmark("view/" + v.id) + "</article>";
   }
   function lanes(support, oppose) {
-    const partial = (e) => e.part === "适用范围";
-    const limited = [
-      ...support.filter(partial).map((e) => [e, "support"]),
-      ...oppose.filter(partial).map((e) => [e, "oppose"])
-    ];
+    const groups2 = groupArguments(support, oppose);
+    const limited = groups2.qualify;
     const cols = [
       [support, "赞同的理由", "support", "＋"],
       [oppose, "反对的理由", "oppose", "−"]
     ];
     const sides = cols.map(([items, title2, cls, sign]) => {
-      const direct = items.filter((e) => !partial(e));
-      const names2 = items.filter(partial).map((e) => lookup2.people.get(lookup2.views.get(e.view).author).name);
+      const direct = groups2[cls];
+      const names2 = items.filter((e) => e.part === "适用范围").map((e) => lookup2.people.get(lookup2.views.get(e.view).author).name);
       const note = names2.length ? h([...new Set(names2)].join("、")) + "只讨论了主张的部分条件，见「补充与限定」。" : "暂未收录直接" + (cls === "support" ? "支持" : "反对") + "这项主张的论证。";
       return '<section class="lane ' + cls + '"><h3><i aria-hidden="true">' + sign + "</i>" + title2 + "</h3>" + (direct.length ? direct.map((e) => edgeCard(e, cls)).join("") : '<p class="lane-empty">' + note + "</p>") + "</section>";
     }).join("");
@@ -44567,7 +45611,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     const heading = context === "topic" ? "h1" : "h2";
     return '<section class="analysis"><p class="category">' + h(t.field) + "</p><" + heading + ">" + h(context === "result" && entry?.heading ? entry.heading : t.question) + "</" + heading + '><p class="focus">' + h(t.focus) + '</p><fieldset class="position-select"><legend>' + (side === null ? "你想检验哪项主张？" : "当前对读的主张") + "</legend>" + t.positions.map(
       (p, i) => '<button type="button" data-side="' + i + '" data-context="' + context + '" aria-pressed="' + (i === side) + '">' + h(p.claim) + "</button>"
-    ).join("") + "</fieldset>" + (context === "topic" ? corpusButton("topic", entry ? "用当前主张查找语料" : "用这个问题查找语料") : "") + (entry ? '<p class="small-note stance-key">以下是将哲学观点用于当前主张的解读。标有版本的选段可以展开核对。</p>' + lanes(entry.support, entry.oppose) + journal.form({ topic: t.id, side }) + '<div class="analysis-foot">' + action("export", "下载 Argdown 论证文件", "outline") + "</div>" : '<p class="choose-note">选定主张后，会显示相关理由和阅读线索。</p>') + "</section>";
+    ).join("") + "</fieldset>" + (context === "topic" ? corpusButton("topic", entry ? "用当前主张查找语料" : "用这个问题查找语料") : "") + (entry ? '<p class="small-note stance-key">以下是将哲学观点用于当前主张的解读。标有版本的选段可以展开核对。</p>' + lanes(entry.support, entry.oppose) + bookmark("topic/" + t.id + "/" + side) + journal.form({ topic: t.id, side }) + '<div class="analysis-foot">' + action("export", "下载 Argdown 论证文件", "outline") + "</div>" : '<p class="choose-note">选定主张后，会显示相关理由和阅读线索。</p>') + "</section>";
   }
   function topicPage(t) {
     return '<section class="detail-page">' + crumb("topics", "全部哲学辩论") + (state.report ? '<button data-back-to-text class="text-link back-result">回到我的分析</button>' : "") + '<div id="topic-panel">' + topicAnalysis(t, state.topicChoices.get(t.id) ?? 0, "topic") + "</div></section>";
@@ -44632,9 +45676,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   }
   function factNote(facts) {
     if (!facts.length) return "";
-    return '<details class="fact-note"><summary>经验说法 · 有 ' + facts.length + " 处说法需要另行核实</summary>" + facts.map((s) => {
+    return '<details class="fact-note"><summary>经验说法 · 有 ' + facts.length + " 处说法需要另行核实</summary>" + facts.map((s, i) => {
       const check = evidenceCheck(s);
-      return "<article><strong>" + h(check.label) + "</strong><blockquote>" + h(s) + "</blockquote><p>" + h(check.note) + "</p></article>";
+      return '<article tabindex="-1" data-fact-row="' + i + '"><strong>' + h(check.label) + "</strong><blockquote>" + h(s) + "</blockquote><p>" + h(check.note) + "</p>" + (state.report.hits.length ? `<button type="button" class="text-link" data-locate-fact="${i}">回看这句原文 ↑</button>` : "") + "</article>";
     }).join("") + "</details>";
   }
   function resultLabel(hit) {
@@ -44666,17 +45710,25 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   function outline(report) {
     if (report.hits.length < 2) return "";
     const cards = report.hits.map((m, i) => {
-      const thesis = m.kind === "topic" ? m.item.positions[m.side]?.claim : null;
-      const hint = readingHint(m);
+      const { topic, side } = choiceAt(i);
+      const thesis = topic?.positions[side]?.claim;
+      const hint = state.matchChoices.has(i) ? side == null ? "待选主张" : "手动选择" : readingHint(m);
       const info = thesis ?? m.segment.text;
-      return '<button type="button" data-reading="' + i + '" aria-pressed="' + (i === state.selection) + '" aria-controls="reading-detail"><span class="reading-index">' + String(i + 1).padStart(2, "0") + "　" + h(hint) + (m.evidence?.length > 1 ? " · " + m.evidence.length + " 处原文" : "") + "</span><strong>" + h(resultLabel(m)) + "</strong><span>" + h(info.length > 64 ? info.slice(0, 64) + "…" : info) + "</span></button>";
+      return '<button type="button" data-reading="' + i + '" aria-pressed="' + (i === state.selection) + '" aria-controls="reading-detail"><span class="reading-index">' + String(i + 1).padStart(2, "0") + "　" + h(hint) + (m.evidence?.length > 1 ? " · " + m.evidence.length + " 处原文" : "") + "</span><strong>" + h(labelAt(i)) + "</strong><span>" + h(info.length > 64 ? info.slice(0, 64) + "…" : info) + "</span></button>";
     }).join("");
     return '<p class="outline-intro">按原文顺序列出线索。选一条核对原文，查看论证和阅读出处。</p><div class="reading-map" role="group" aria-label="全文线索">' + cards + "</div>";
   }
   function selectedResult() {
-    const hit = state.report?.hits[state.selection];
+    return choiceAt(state.selection);
+  }
+  function labelAt(i) {
+    const { topic, side, hit } = choiceAt(i);
+    return topic ? topic.positions[side]?.heading ?? topic.question : resultLabel(hit);
+  }
+  function choiceAt(i) {
+    const hit = state.report?.hits[i];
     if (!hit || hit.kind !== "topic") return { hit };
-    const manual = state.matchChoices.get(state.selection);
+    const manual = state.matchChoices.get(i);
     return { hit, topic: manual?.topic ?? hit.item, side: manual ? manual.side : hit.side };
   }
   function renderMatches() {
@@ -44691,33 +45743,53 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       box.innerHTML = '<div class="no-matches" tabindex="-1"><h2>可以先从分句与推理入手</h2>' + lab.logicSummary(report) + factNote(report.facts) + "<p>没有足够依据匹配正反观点。可以打开逻辑审查逐句核对，或补充你对这件事的判断。</p>" + corpusButton("text", "用这段话查中文观点与原文") + lab.suggestions(state.input.slice(0, 400), true) + link("topics", null, "浏览哲学问题") + "</div>";
       return;
     }
+    const head = `<div id="result-head" class="results-head" tabindex="-1"><h2>对读结果</h2><span>${report.distinct} 个不同片段 · ${report.hits.length} 条线索</span>${overview.header()}</div>`;
+    const showFacts = box.querySelector(".fact-note")?.open;
+    const expandedComparisons = box.querySelector(".together")?.open;
+    const common = head + (state.overview ? "" : lab.logicSummary(report)) + factNote(report.facts);
+    const exportAction = `<div class="report-export"><button class="text-link" type="button" data-download-report>导出全文对读 ↓</button><span>TXT 包含全部线索、相关原句、理由和出处。</span></div>`;
+    if (state.overview) {
+      box.innerHTML = common + overview.page() + lab.logicSummary(report) + exportAction;
+      if (showFacts && box.querySelector(".fact-note")) box.querySelector(".fact-note").open = true;
+      if (expandedComparisons && box.querySelector(".together"))
+        box.querySelector(".together").open = true;
+      return;
+    }
     const { hit, topic, side } = selectedResult();
     const savedScroll = box.querySelector(".reading-map")?.scrollTop;
     const savedTextScroll = box.querySelector(".source-text")?.scrollTop;
     const pane = originalPane({
-      text: state.input,
+      sourceMap: state.sourceMap,
       report,
       selected: state.selection,
       h,
-      label: resultLabel,
+      label: labelAt,
       outline: outline(report),
       mode: state.pane
     });
-    const expandedComparisons = box.querySelector(".together")?.open;
-    const showFacts = box.querySelector(".fact-note")?.open;
     const options2 = report.hits.map(
-      (m, i) => '<option value="' + i + '"' + (i === state.selection ? " selected" : "") + ">" + (i + 1) + "　" + h(resultLabel(m)) + "</option>"
+      (m, i) => '<option value="' + i + '"' + (i === state.selection ? " selected" : "") + ">" + (i + 1) + "　" + h(labelAt(i)) + "</option>"
     ).join("");
     const alt = hit.kind === "topic" ? [hit.item, ...hit.alternatives.map((a) => a.item)].filter((t) => t.id !== topic.id) : [];
-    box.innerHTML = '<div id="result-head" class="results-head" tabindex="-1"><h2>对读结果</h2><span>分析了 ' + report.distinct + " 个片段 · " + report.hits.length + " 条线索</span></div>" + lab.logicSummary(report) + factNote(report.facts) + '<div class="parallel-reading">' + pane + '<div id="reading-detail" tabindex="-1">' + readingPicker(report, options2) + '<div class="reading-type">' + h(classify(hit)) + "</div>" + (hit.related ? "" : excerpt(hit) + reasoningGuide(hit)) + corpusButton("selected", "用这段话查中文观点与原文") + (hit.semantic ? '<p class="match-note">这条线索来自语义检索。' + (side == null ? "相近不代表立场相同。" : "当前主张为建议，请对照原句核对方向。") + "</p>" : "") + lab.audit(hit) + (hit.kind === "argument" ? argumentReading(hit) : hit.kind === "topic" ? topicAnalysis(topic, side, "result") + (hit.resources ? resourceLinks(hit.resources) : "") : hit.kind === "view" ? viewLanes(hit) : resourceLinks(hit)) + (alt.length ? '<div class="alternatives"><span>也可以换个问题读</span>' + alt.map(
+    const peerLinks = nearbyReadings({
+      source: state.sourceMap,
+      selected: state.selection,
+      offset: state.sourceOffset,
+      label: labelAt,
+      h
+    });
+    box.innerHTML = common + '<div class="parallel-reading">' + pane + '<div id="reading-detail" tabindex="-1">' + readingPicker(report, options2) + '<div class="reading-caption"><span class="reading-type">' + h(classify(hit)) + "</span>" + (state.resumeOverview ? '<button type="button" class="text-link" data-mode="overview" data-resume-overview>回到总览</button>' : "") + '<button type="button" class="text-link" data-locate>定位原句 ↑</button></div>' + peerLinks + (hit.related ? "" : excerpt(hit) + reasoningGuide(hit)) + corpusButton("selected", "用这段话查中文观点与原文") + (hit.semantic ? '<p class="match-note">这条线索来自语义检索。' + (side == null ? "相近不代表立场相同。" : "当前主张为建议，请对照原句核对方向。") + "</p>" : "") + lab.audit(hit) + (hit.kind === "argument" ? argumentReading(hit) : hit.kind === "topic" ? topicAnalysis(topic, side, "result") + (hit.resources ? resourceLinks(hit.resources) : "") : hit.kind === "view" ? viewLanes(hit) : resourceLinks(hit)) + (alt.length ? '<div class="alternatives"><span>也可以换个问题读</span>' + alt.map(
       (t) => '<button type="button" data-alternative="' + t.id + '">' + h(t.question) + "</button>"
-    ).join("") + "</div>" : "") + lab.suggestions(hit.segment.text, hit.kind === "argument" || hit.kind === "resources") + relatedReadings(report.related) + "</div></div>";
+    ).join("") + "</div>" : "") + lab.suggestions(hit.segment.text, hit.kind === "argument" || hit.kind === "resources") + relatedReadings(report.related) + `<div class="reading-return"><button type="button" data-locate>↑ 回看原句</button>
+    <button type="button" data-mode="overview" data-resume-overview>全文总览</button>
+    ${state.selection + 1 < report.hits.length ? '<button type="button" data-step="1">下一条 →</button>' : ""}
+    </div></div></div>` + exportAction;
     if (savedTextScroll) box.querySelector(".source-text").scrollTop = savedTextScroll;
     if (savedScroll) box.querySelector(".reading-map").scrollTop = savedScroll;
     if (showFacts && box.querySelector(".fact-note")) box.querySelector(".fact-note").open = true;
     if (expandedComparisons && box.querySelector(".together"))
       box.querySelector(".together").open = true;
-    revealSelection();
+    revealSelection(state.sourceOffset);
   }
   function setActiveTab(type) {
     const tab = {
@@ -44766,7 +45838,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       html = state.report ? lab.logicPage(state.report) : desk(true);
       title2 = "逻辑审查";
     } else if (type === "journal") {
-      html = learning.summary() + journal.page();
+      html = learning.summary() + study.collection() + journal.page();
       title2 = "我的学习";
     } else if (type === "corpus") {
       html = library.page();
@@ -44805,6 +45877,13 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     main.innerHTML = (back.length ? '<div class="return-links">' + back.join("") + "</div>" : "") + html;
     document.title = title2 + " · 哲思图谱";
     setActiveTab(type);
+    document.getElementById("study-toast")?.remove();
+    if (type === "journal" && id === "saved") {
+      const target = document.getElementById("saved");
+      target.focus({ preventScroll: true });
+      target.scrollIntoView({ block: "start" });
+      return;
+    }
     if (type === "compare") renderMatches();
     if (type === "path") {
       const map = main.querySelector(".lesson-map"), current = map?.querySelector("[aria-current=step]");
@@ -44835,7 +45914,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       return;
     }
     if (type === "compare" && state.jump) {
-      const target = (state.jump === "edit" ? document.querySelector("#passage") : document.querySelector("#reading-detail, .no-matches")) ?? document.querySelector("#passage");
+      const target = (state.jump === "edit" ? document.querySelector("#passage") : document.querySelector("#reading-detail, .no-matches, .overview")) ?? document.querySelector("#passage");
       state.jump = false;
       if (target?.id === "reading-detail") target.setAttribute("tabindex", "-1");
       target?.focus({ preventScroll: true });
@@ -44906,11 +45985,13 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     try {
       if (file.size > 8 * 1024 * 1024) throw new Error("too large");
       const raw = await file.text();
-      const count2 = journal.merge(raw);
+      const imported = study.merge(raw, learning.progress);
       if (page() === "journal") {
         render(true);
-        announce.textContent = "已导入 " + count2 + " 条新记录。";
-        document.getElementById("notes-message").prepend(announce.textContent);
+        announce.textContent = imported;
+        const message = document.getElementById("notes-message");
+        message.prepend(announce.textContent);
+        message.scrollIntoView({ block: "center" });
       }
     } catch {
       status.textContent = "无法导入。请使用本站导出的 JSON 备份（不超过 8 MB）。";
@@ -44920,6 +46001,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   main.addEventListener("click", (event) => {
     const b = event.target.closest("button");
     if (!b) return;
+    if (study.act(b)) return;
     if (b.dataset.searchCorpus) {
       const id = parts()[1], t = lookup2.topics.get(id);
       const choice = state.topicChoices.get(id) ?? 0;
@@ -44936,7 +46018,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       return;
     }
     if (b.dataset.notes === "export")
-      downloadText("我的思想.json", journal.serialize(), "application/json");
+      downloadText("哲思图谱-我的学习.json", study.serialize(learning.progress), "application/json");
     if (b.dataset.notes === "import") document.getElementById("notes-file").click();
     if (b.dataset.remove) {
       if (b.dataset.confirm) {
@@ -44986,7 +46068,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       }
     }
     if (b.hasAttribute("data-back-to-text") || b.dataset.returnReading !== void 0) {
-      if (b.dataset.returnReading !== void 0) state.selection = Number(b.dataset.returnReading);
+      if (b.dataset.returnReading !== void 0) {
+        state.selection = Number(b.dataset.returnReading);
+        state.overview = false;
+        state.sourceOffset = null;
+      }
       state.jump = true;
       location.hash = "#/compare";
     }
@@ -44999,6 +46085,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     state.pane = "source";
     state.selection = 0;
     state.report = null;
+    resetReadout();
     state.matchChoices.clear();
     renderMatches();
     if (!state.input.trim()) {
@@ -45025,6 +46112,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     }
     if (ticket !== state.ticket || !report) return;
     state.report = report;
+    state.sourceMap = makeSourceMap(state.input, report);
     state.node = report.graph.edges[0]?.to ?? report.graph.checks[0]?.ids.at(-1) ?? 0;
     if (page() === "logic") {
       render(true);
@@ -45046,6 +46134,17 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     document.getElementById("directory-results").innerHTML = filteredSection(kind);
   }
   main.addEventListener("input", (event) => {
+    const note = event.target.closest(".journal-form");
+    if (note) {
+      journal.remember(note);
+      return;
+    }
+    if (event.target.id === "saved-search") return study.search(event.target.value);
+    if (event.target.id === "overview-search") {
+      state.overviewQuery = event.target.value;
+      document.getElementById("overview-list").innerHTML = overview.list();
+      return;
+    }
     if (event.target.id === "meaning-query") {
       state.query = event.target.value;
       document.getElementById("meaning-results").innerHTML = "";
@@ -45064,6 +46163,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       state.input = event.target.value;
       state.ticket++;
       state.report = null;
+      resetReadout();
       state.searchError = "";
       state.matchChoices.clear();
       event.target.removeAttribute("aria-invalid");
@@ -45099,6 +46199,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     }
     if (event.target.id === "piece") {
       state.selection = Number(event.target.value);
+      state.sourceOffset = null;
       renderMatches();
       document.getElementById("piece")?.focus({ preventScroll: true });
     }
@@ -45113,34 +46214,90 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       exploreInput();
       return;
     }
+    if (b.hasAttribute("data-download-report")) {
+      downloadText("哲思图谱-全文对读.txt", overview.exportReport());
+      return;
+    }
+    if (b.dataset.mode) {
+      state.overview = b.dataset.mode === "overview";
+      renderMatches();
+      const line = b.hasAttribute("data-resume-overview") && main.querySelector(".overview-row[aria-current]");
+      if (line) {
+        line.querySelector("[data-open-reading]").focus({ preventScroll: true });
+        line.scrollIntoView({ block: "center" });
+        return;
+      }
+      const target = document.getElementById("result-head");
+      target.querySelector("[aria-pressed=true]").focus({ preventScroll: true });
+      target.scrollIntoView({ block: "start" });
+      return;
+    }
+    if (b.dataset.overviewFilter || b.hasAttribute("data-reset-overview")) {
+      state.overviewFilter = b.dataset.overviewFilter ?? "all";
+      if (!b.dataset.overviewFilter) {
+        state.overviewQuery = "";
+        document.getElementById("overview-search").value = "";
+        document.getElementById("overview-search").focus({ preventScroll: true });
+      }
+      for (const btn of main.querySelectorAll("[data-overview-filter]"))
+        btn.setAttribute("aria-pressed", String(btn.dataset.overviewFilter === state.overviewFilter));
+      document.getElementById("overview-list").innerHTML = overview.list();
+      return;
+    }
+    if (b.hasAttribute("data-locate") || b.hasAttribute("data-locate-fact")) {
+      const i = Number(b.dataset.locateFact);
+      const back = Number(b.closest("[data-fact-row]")?.dataset.returnOffset);
+      const offset = Number.isInteger(back) ? back : Number.isInteger(i) ? state.sourceMap.runs.find((r) => r.matches.includes(-1 - i) && r.text.trim())?.start : activeRun(state.sourceMap, state.selection, state.sourceOffset)?.start;
+      if (state.overview || state.pane !== "source") {
+        state.overview = false;
+        state.pane = "source";
+        renderMatches();
+      }
+      const elem = main.querySelector('.source-text [data-offset="' + offset + '"]');
+      if (elem) {
+        elem.focus({ preventScroll: true });
+        elem.scrollIntoView({ block: "center" });
+      } else main.querySelector(".source-panel").scrollIntoView({ block: "start" });
+      return;
+    }
     if (b.dataset.pane) {
       state.pane = b.dataset.pane;
       for (const btn of main.querySelectorAll("[data-pane]"))
         btn.setAttribute("aria-pressed", String(btn === b));
       document.getElementById("source-panel-text").hidden = state.pane !== "source";
       document.getElementById("source-panel-list").hidden = state.pane !== "list";
-      revealSelection();
+      revealSelection(state.sourceOffset);
       return;
     }
     if (b.hasAttribute("data-fact")) {
       const fact = main.querySelector(".fact-note");
       if (fact) {
         fact.open = true;
-        fact.querySelector("summary").focus();
-        fact.scrollIntoView({ block: "center" });
+        const row = fact.querySelector('[data-fact-row="' + b.dataset.fact + '"]');
+        for (const item of fact.querySelectorAll("article"))
+          item.classList.toggle("fact-current", item === row);
+        const target = row ?? fact.querySelector("summary");
+        if (row) row.dataset.returnOffset = b.dataset.offset;
+        target.focus({ preventScroll: true });
+        target.scrollIntoView({ block: "center" });
       }
       return;
     }
     if (learning.act(b)) return;
-    if (b.dataset.span !== void 0 || b.dataset.reading !== void 0 || b.dataset.pairReading !== void 0 || b.dataset.step) {
-      state.selection = b.dataset.step ? state.selection + Number(b.dataset.step) : Number(b.dataset.span ?? b.dataset.reading ?? b.dataset.pairReading);
+    if (b.dataset.peer !== void 0 || b.dataset.openReading !== void 0 || b.dataset.span !== void 0 || b.dataset.reading !== void 0 || b.dataset.pairReading !== void 0 || b.dataset.step) {
+      if (b.dataset.openReading !== void 0) state.resumeOverview = true;
+      state.selection = b.dataset.step ? state.selection + Number(b.dataset.step) : Number(
+        b.dataset.openReading ?? b.dataset.peer ?? b.dataset.span ?? b.dataset.reading ?? b.dataset.pairReading
+      );
+      state.overview = false;
+      state.sourceOffset = b.hasAttribute("data-offset") ? Number(b.dataset.offset) : null;
       renderMatches();
       const target = b.dataset.step && document.querySelector('[data-step="' + b.dataset.step + '"]:enabled') || document.getElementById("evidence") || document.getElementById("piece");
       target?.focus({ preventScroll: true });
       const panel = document.getElementById("reading-detail");
       const top = panel?.getBoundingClientRect().top;
       if (top < 0 || top > window.innerHeight * 0.52) panel.scrollIntoView({ block: "start" });
-      announce.textContent = resultLabel(state.report.hits[state.selection]);
+      announce.textContent = labelAt(state.selection);
       return;
     }
     if (b.dataset.example) {

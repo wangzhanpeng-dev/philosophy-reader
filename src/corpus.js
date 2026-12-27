@@ -23,6 +23,7 @@ const range = (p) => '文本块 ' + (p.first + 1) + (p.first === p.last ? '' : '
 const title = (p) => [p.doc.title, ...p.parts].join(' / ');
 
 export function corpusPage({
+  bookmark,
   h,
   link,
   ext,
@@ -77,7 +78,7 @@ export function corpusPage({
   const get = (id) => document.getElementById(id);
   const btn = (op, label, cls = 'text-link') =>
     `<button type="button" class="${cls}" data-library="${op}">${h(label)}</button>`;
-  const renderChinese = chineseResults({ h, link, lookup, topicsFor, btn, perPage });
+  const renderChinese = chineseResults({ bookmark, h, link, lookup, topicsFor, btn, perPage });
   // Navigation state lives only in this page. Save the result list before
   // replacing a book or a question with the text of an individual claim.
   let savedIdeas, returnPoint;

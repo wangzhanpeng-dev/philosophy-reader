@@ -60,7 +60,22 @@ export function createJournal({ h, link, lookup }) {
       : r.view
         ? lookup.views.get(r.view).title
         : r.claim;
+  // Pending thoughts survive a switch between readings within this tab,
+  // but never enter storage or a backup until the reader saves them.
+  const drafts = new Map();
+  const draftKey = (r) =>
+    r.topic ? 'topic/' + r.topic + '/' + r.side : r.view ? 'view/' + r.view : null;
+  function remember(f) {
+    const id = draftKey(f.dataset);
+    if (!id) return;
+    const data = new FormData(f);
+    const note = data.get('note'),
+      position = data.get('position');
+    if (note || position) drafts.set(id, { note, position });
+    else drafts.delete(id);
+  }
   function form(ref = {}) {
+    const draft = drafts.get(draftKey(ref));
     const prior = rows.find((r) => key(r) === key(ref));
     const attrs = ref.topic
       ? ' data-topic="' + h(ref.topic) + '" data-side="' + ref.side + '"'
@@ -68,7 +83,9 @@ export function createJournal({ h, link, lookup }) {
         ? ' data-view="' + h(ref.view) + '"'
         : '';
     return (
-      '<details class="write-note"><summary>记入我的思想</summary><form class="journal-form"' +
+      '<details class="write-note"' +
+      (draft ? ' open' : '') +
+      '><summary>记入我的思想</summary><form class="journal-form"' +
       attrs +
       '>' +
       (attrs
@@ -91,13 +108,17 @@ export function createJournal({ h, link, lookup }) {
           (x) =>
             '<label><input type="radio" name="position" value="' +
             x +
-            '" required> ' +
+            '" required' +
+            (draft?.position === x ? ' checked' : '') +
+            '> ' +
             x +
             '</label>',
         )
         .join('') +
       '</fieldset>' +
-      '<label>理由或疑问（选填）<textarea rows="3" name="note" maxlength="2000" placeholder="哪一条理由使你坚持或改变判断？"></textarea></label>' +
+      '<label>理由或疑问（选填）<textarea rows="3" name="note" maxlength="2000" placeholder="哪一条理由使你坚持或改变判断？">' +
+      h(draft?.note ?? '') +
+      '</textarea></label>' +
       '<p class="small-note">' +
       h(problem || '仅在本浏览器保存这项判断、态度与笔记。不会自动保存整篇输入。') +
       '</p>' +
@@ -123,9 +144,12 @@ export function createJournal({ h, link, lookup }) {
       status.textContent = '请填写判断并选择态度。';
       return false;
     }
+    drafts.delete(draftKey(dest));
     save([r, ...rows]);
     status.innerHTML = h(problem || '已保存。') + ' ' + link('journal', null, '查看我的思想');
     f.reset();
+    f.elements.note.value = '';
+    f.elements.position.value = '';
     return true;
   }
   const topicLink = (r, label) =>
@@ -168,15 +192,8 @@ export function createJournal({ h, link, lookup }) {
       })
       .join('');
     return (
-      '<section class="list-page notebook"><div class="page-heading"><h2>我的思想</h2>' +
+      '<section class="list-page notebook" id="notebook" tabindex="-1"><div class="page-heading"><h2>我的思想</h2>' +
       '<p class="intro">为同一个问题留下不同时刻的回答。比较前后的理由，看看哪些前提变了。</p></div>' +
-      '<div class="journal-actions"><button type="button" class="outline" data-notes="export" ' +
-      (!rows.length ? 'disabled' : '') +
-      '>导出备份</button>' +
-      '<button class="outline" data-notes="import">导入备份</button><input hidden id="notes-file" type="file" accept=".json,application/json">' +
-      '<span class="small-note" id="notes-message" role="status">' +
-      h(problem || '只保存在当前浏览器。清除网站数据或更换设备前请导出。') +
-      '</span></div>' +
       form() +
       '<div class="journal-summary"><strong>' +
       rows.length +
@@ -297,7 +314,14 @@ export function createJournal({ h, link, lookup }) {
     return added.length;
   }
   return {
+    get size() {
+      return rows.length;
+    },
+    get problem() {
+      return problem;
+    },
     form,
+    remember,
     page,
     record,
     merge,

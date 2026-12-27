@@ -1,6 +1,6 @@
 import { comparison } from './comparison.js';
 // Render the authored readings separately from any translated foreign sources.
-export function chineseResults({ h, link, lookup, topicsFor, btn, perPage }) {
+export function chineseResults({ bookmark, h, link, lookup, topicsFor, btn, perPage }) {
   const keyLabels = {
     exact: '直接匹配',
     scope: '相关著作',
@@ -44,7 +44,7 @@ export function chineseResults({ h, link, lookup, topicsFor, btn, perPage }) {
       <p class="cn-reason">${h(v.reason)}</p>
       ${details.length ? `<details><summary>${details.map(([key]) => key).join(' · ')}</summary>${details.map(([key, value]) => `<p><b>${key}</b>　${h(value)}</p>`).join('')}</details>` : ''}
       <div class="cn-source">${b ? link('book', b.id, '《' + b.title + '》') : ''}${h(v.passage || (!b ? p.start : ''))}</div>
-      <div class="source-row">${link('view', v.id, '细读观点')}${comparisons(v, topics)}${btn('lookup-' + v.id, '用这条主张查原文')}</div>
+      <div class="source-row">${link('view', v.id, '细读观点')}${bookmark('view/' + v.id)}${comparisons(v, topics)}${btn('lookup-' + v.id, '用这条主张查原文')}</div>
     </article>`;
   }
 

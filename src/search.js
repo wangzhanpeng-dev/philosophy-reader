@@ -184,7 +184,7 @@ const rejectPrefix =
 const rejectSuffix =
   /[，,\s]*(?:(?:但|但我|但是|可是|然而|不过)[，,\s]*)?(?:我|我们)?(?:却)?(?:(?:并不|不)(?:赞成|同意|赞同|认同|认可|这么认为|这样认为|这么想)|反对)(?:这一?种?说法|这[一个种]?看法|这个观点|这种观点)?[。！!]?$/u;
 const reportedOpinion =
-  /(?:有的?人|一些人|有些人|不少人|他们|有人却|他|她)(?:说|认为|主张|觉得|相信|以为)|书里(?:说|写道)|文章(?:说|提到)|据说/u;
+  /(?:有的?人|一些人|有些人|不少人|他们|有人却|他|她|一方|另一方)(?:说|认为|主张|觉得|相信|以为)|书里(?:说|写道)|文章(?:说|提到)|据说/u;
 const reportPrefix = new RegExp('^(?:' + reportedOpinion.source + ')[：:“「『",，\\s]*', 'u');
 
 function describe(text) {
@@ -426,7 +426,9 @@ function* clauseWindows(text) {
   for (let i = 0; i < chunks.length; i++) {
     for (let j = i; j < Math.min(i + 3, chunks.length); j++) {
       const value = text.slice(chunks[i][0], chunks[j][1]).trim();
-      if (value.length >= 4 && value.length < text.length) yield value;
+      if (value.length >= 4 && value.length < text.length) {
+        yield { text: value, offset: text.indexOf(value, chunks[i][0]), single: i === j };
+      }
     }
   }
 }
@@ -504,11 +506,31 @@ function readSegment(part, lookup, index) {
   // Keep that pattern as a reading option, not a second independent claim.
   const whole = index.wholePositions.get(titleKey(part.value));
   const found = new Map();
-  function collect(segment, result, full) {
+  // A pair of opposing speakers may share a sentence. Use only strong,
+  // non-overlapping clauses here. Sliding windows can cover both voices.
+  const voices = new Map();
+  const independent =
+    !whole && !part.question && !/^(?:假如|假设|如果|倘若|要是|假定|设想|是否)/u.test(part.value);
+  function collect(segment, result, full, single = false) {
     if (result?.kind !== 'topic') return;
     for (const candidate of [result, ...(result.parallel ?? [])]) {
       if (whole && whole !== candidate.item.id) continue;
       if (!full && (!candidate.certain || candidate.score < 0.95)) continue;
+      if (
+        independent &&
+        single &&
+        candidate.certain &&
+        candidate.score >= 1 &&
+        candidate.side != null &&
+        !segment.question
+      ) {
+        const id = candidate.item.id;
+        if (!voices.has(id)) voices.set(id, new Map());
+        const sides = voices.get(id);
+        if (!sides.has(candidate.side))
+          sides.set(candidate.side, { alternatives: [], ...candidate, sources: [] });
+        sides.get(candidate.side).sources.push(segment);
+      }
       const old = found.get(candidate.item.id);
       if (old?.certain) {
         if (candidate.certain && (old.side === candidate.side || segment.question))
@@ -525,17 +547,20 @@ function readSegment(part, lookup, index) {
   collect(part, hit, true);
   // A prefix or suffix rejecting a quoted sentence governs the whole sentence.
   if (!part.reverse && !rejectSuffix.test(part.text)) {
-    for (const text of clauseWindows(part.text)) {
+    for (const { text, offset, single } of clauseWindows(part.text)) {
       const slice = describe(text);
-      slice.start = part.start + part.text.indexOf(text);
+      slice.start = part.start + offset;
       slice.end = slice.start + text.length;
       slice.question ||= part.question;
-      slice.reported ||= part.reported;
-      collect(slice, lookup(slice), false);
+      if (!/^(?:而|但)?我(?:们)?(?:说|认为|主张)/u.test(text)) slice.reported ||= part.reported;
+      collect(slice, lookup(slice), false, single);
     }
   }
   if (found.size) {
-    const candidates = [...found.values()];
+    const candidates = [...found.values()].flatMap((m) => {
+      const sides = voices.get(m.item.id);
+      return sides?.size === 2 ? [...sides.values()] : [m];
+    });
     // Prefer the actual statement over coincidental subject words nearby.
     const hits = candidates.some((h) => h.certain)
       ? candidates.filter((h) => h.certain)
@@ -548,7 +573,12 @@ function readSegment(part, lookup, index) {
           ? [part]
           : m.sources.filter(
               (a, i, all) =>
-                !all.some((b, j) => a.text.includes(b.text) && (a.text !== b.text || j < i)),
+                !all.some(
+                  (b, j) =>
+                    a.start <= b.start &&
+                    a.end >= b.end &&
+                    (a.start !== b.start || a.end !== b.end || j < i),
+                ),
             );
       m.evidence = sources.map((s) => evidence(s, m, index));
       m.segment = m.evidence[0];
@@ -561,7 +591,8 @@ function readSegment(part, lookup, index) {
       m.alternatives = m.alternatives.filter((a) => !found.has(a.item.id));
     }
     const at = (m) =>
-      part.text.indexOf(m.segment.text) +
+      m.segment.start -
+      part.start +
       Math.min(
         m.segment.text.length,
         ...m.segment.clues.map((c) => m.segment.text.toLowerCase().indexOf(c.toLowerCase())),
@@ -574,7 +605,8 @@ function readSegment(part, lookup, index) {
 export async function findReadings(passage, index, isCurrent = () => true) {
   const hits = [],
     facts = [],
-    seen = new Set();
+    seen = new Map(),
+    places = [];
   const grouped = new Map(),
     suggestions = new Map();
   let previous = null,
@@ -584,10 +616,21 @@ export async function findReadings(passage, index, isCurrent = () => true) {
     if (!isCurrent()) return null;
     const prior = previous;
     previous = part;
-    if (seen.has(part.text)) continue;
-    seen.add(part.text);
+    const first = seen.get(part.text);
+    const place = {
+      start: part.start,
+      end: part.end,
+      origin: first?.start ?? part.start,
+      fact: first?.fact,
+    };
+    places.push(place);
+    if (first) continue;
+    seen.set(part.text, place);
     const check = evidenceCheck(part.text);
-    if (check) facts.push(part.text);
+    if (check) {
+      place.fact = facts.length;
+      facts.push(part.text);
+    }
     // Bounded to this sentence, even when reading a book-length passage.
     const cache = new Map();
     const lookup = (segment) => {
@@ -665,10 +708,10 @@ export async function findReadings(passage, index, isCurrent = () => true) {
       const segment = evidence(items[0].segment, { items }, index);
       results.push({ kind: 'resources', items, segment, related: true });
     } else {
-      return { hits: results, distinct: seen.size, facts, related: items };
+      return { hits: results, distinct: seen.size, facts, places, related: items };
     }
   }
-  return { hits: results, distinct: seen.size, facts, related: [] };
+  return { hits: results, distinct: seen.size, facts, places, related: [] };
 }
 
 function argText(value) {

@@ -3325,3 +3325,515 @@ textarea#corpus-query {
     max-width: 5.5rem;
   }
 }
+/* Read the full passage, then drill into a particular argument. */
+.result-modes,
+.reading-caption,
+.reading-return,
+.report-export,
+.overview-tools,
+.other-readings {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem 1rem;
+  flex-wrap: wrap;
+}
+.result-modes {
+  background: var(--mint);
+  margin-left: auto;
+  border-radius: 0.65rem;
+  padding: 4px;
+  gap: 0.25rem;
+}
+.result-modes button {
+  color: var(--sub);
+  font-size: 0.93rem;
+  font-weight: 600;
+  border-radius: 7px;
+  padding: 0.45rem 1rem;
+  min-height: 38px;
+}
+.result-modes [aria-pressed='true'] {
+  background: var(--green);
+  color: var(--panel);
+}
+.overview {
+  scroll-margin-top: 1rem;
+}
+.overview-tools {
+  justify-content: space-between;
+  margin: 1.25rem 0 0.65rem;
+}
+.overview-tools input,
+#saved-search {
+  padding: 0.58rem 0.8rem;
+  min-height: 44px;
+  min-width: 0;
+  max-width: 100%;
+  width: 19rem;
+}
+.overview-total {
+  margin: 1rem 0 0.6rem;
+  color: var(--sub);
+  font-size: 0.89rem;
+}
+.overview-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr) minmax(0, 1.19fr);
+  gap: clamp(1rem, 2.4vw, 2rem);
+  padding: 1.3rem 1.45rem;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  margin-bottom: 0.8rem;
+  border-radius: 0.8rem;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+.overview-row[aria-current] {
+  box-shadow: inset 4px 0 var(--green);
+}
+.overview-quote > div {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.68rem;
+  font-size: 0.86rem;
+  color: var(--sub);
+  margin-bottom: 0.55rem;
+}
+.overview-quote b {
+  color: var(--green);
+  font-size: 1rem;
+  font-variant-numeric: tabular-nums;
+}
+.overview-quote span,
+.check-inline {
+  color: var(--terracotta);
+}
+.overview-quote blockquote {
+  white-space: pre-wrap;
+  line-height: 1.75;
+}
+.overview-quote small {
+  color: var(--sub);
+}
+.overview-thesis h3 {
+  font-family: var(--serif);
+  font-size: 1.15rem;
+  line-height: 1.55;
+  color: var(--green);
+}
+.overview-thesis p {
+  font-size: 0.95rem;
+  color: var(--sub);
+  margin-top: 0.4rem;
+}
+.overview-people {
+  font-size: 0.93rem;
+}
+.overview-people dl,
+.overview-people dd {
+  margin: 0;
+}
+.overview-people dl > div {
+  display: grid;
+  grid-template-columns: 5.3rem 1fr;
+  align-items: baseline;
+  margin-bottom: 0.35rem;
+}
+.overview-people dt {
+  font-size: 0.84rem;
+  font-weight: 650;
+  color: var(--green);
+}
+.overview-people dd span {
+  color: var(--sub);
+  font-size: 0.86rem;
+}
+.overview-people .names-oppose dt {
+  color: var(--terracotta);
+}
+.overview-people .names-qualify dt {
+  color: #765623;
+}
+.overview-people button {
+  padding: 0.5rem 0 0.15rem;
+  display: block;
+}
+.reading-caption {
+  justify-content: space-between;
+  margin-bottom: 0.7rem;
+  font-size: 0.9rem;
+}
+.reading-caption .reading-type {
+  margin: 0;
+}
+.reading-return,
+.report-export {
+  border-top: 1px solid var(--line);
+  padding: 1rem 0;
+  margin-top: 1.25rem;
+  font-size: 0.95rem;
+}
+.reading-return button {
+  color: var(--green);
+  font-weight: 650;
+  min-height: 42px;
+  padding: 0;
+}
+.reading-return button:hover,
+.other-readings button:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.22rem;
+}
+.reading-return [data-step] {
+  margin-left: auto;
+}
+.report-export {
+  margin: 0.75rem 0 0;
+  justify-content: flex-end;
+}
+.report-export span {
+  color: var(--sub);
+  font-size: 0.86rem;
+}
+.other-readings {
+  background: var(--mint);
+  color: var(--green);
+  font-size: 0.91rem;
+  gap: 0.3rem 0.85rem;
+  border-radius: 0.5rem;
+  margin-bottom: 0.75rem;
+  padding: 0.55rem 1rem;
+}
+.other-readings button {
+  padding: 0.25rem 0;
+  text-align: left;
+  line-height: 1.65;
+}
+.source-text .source-check,
+.source-text .source-fact {
+  text-decoration: underline dashed #9a533c;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.31rem;
+}
+.source-text .source-check[aria-pressed='true'] {
+  text-decoration-color: #f7bc98;
+}
+.fact-note article .text-link {
+  margin-top: 0.5rem;
+  padding-inline: 0;
+  font-size: 0.9rem;
+}
+.fact-note .fact-current {
+  padding-inline: 0.7rem;
+  border-left: 3px solid var(--terracotta);
+  background: #fffaf5;
+}
+.source-text [role='button']:focus-visible {
+  outline-offset: 2px;
+}
+@media (max-width: 900px) {
+  .overview-row {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .overview-quote {
+    grid-column: 1/-1;
+    background: var(--paper);
+    padding: 0.75rem 1rem;
+    border-radius: 0.4rem;
+  }
+  .overview-tools input {
+    width: 100%;
+  }
+}
+@media (max-width: 650px) {
+  .overview-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.9rem;
+    padding: 1rem 1.05rem;
+  }
+  .overview-thesis h3 {
+    font-size: 1.1rem;
+  }
+  .result-modes {
+    width: 100%;
+    margin-top: 0.55rem;
+  }
+  .result-modes button {
+    flex: 1;
+  }
+  .report-export {
+    justify-content: flex-start;
+  }
+  .overview-quote {
+    font-size: 0.95rem;
+  }
+  .overview-tools .chips {
+    gap: 0.3rem;
+  }
+  .overview-tools .chips button {
+    font-size: 0.85rem;
+    padding-inline: 0.6rem;
+  }
+  .reading-return {
+    column-gap: 0.8rem;
+  }
+}
+
+/* Keep the action next to its source. */
+.bookmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 40px;
+  min-width: 40px;
+  font-size: 0.91rem;
+  color: var(--green);
+  font-weight: 550;
+  line-height: 1.4;
+  vertical-align: middle;
+  padding: 0.35rem 0.55rem;
+  border-radius: 7px;
+}
+.bookmark svg {
+  flex-shrink: 0;
+}
+.bookmark[aria-pressed='true'] svg path {
+  fill: currentColor;
+}
+.bookmark:hover,
+.bookmark[aria-pressed='true'] {
+  background: var(--mint);
+}
+.compact-bookmark {
+  padding: 0;
+  justify-content: center;
+}
+.catalog-card .bookmark,
+.view-summary .bookmark {
+  position: absolute;
+  top: 0.48rem;
+  right: 0.6rem;
+  z-index: 1;
+}
+.catalog-card .catalog-meta,
+.view-summary h3 {
+  padding-right: 2.35rem;
+}
+.detail-actions,
+.study-toolbar,
+.study-toolbar nav,
+.saved-item > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 1.2rem;
+}
+.detail-actions {
+  margin-top: 0.75rem;
+}
+.detail-actions .bookmark {
+  border: 1px solid #b9c7bb;
+  padding: 0.55rem 1rem;
+}
+.lesson-source .bookmark {
+  margin-left: 0.3rem;
+}
+.analysis > .bookmark {
+  margin: 0.75rem 0 0;
+}
+.edge .bookmark {
+  margin: 0.6rem 0 0 -0.35rem;
+}
+#study-toast {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  background: #193f34;
+  color: #fffef6;
+  position: fixed;
+  bottom: max(1.2rem, env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  border-radius: 0.8rem;
+  padding: 0.8rem 1.25rem;
+  box-shadow: 0 8px 24px #173d3526;
+  z-index: 5;
+  max-width: 90vw;
+  width: max-content;
+}
+#study-toast a {
+  color: #f4ddb0;
+  text-decoration: underline;
+  text-underline-offset: 0.25rem;
+  white-space: nowrap;
+}
+.study-toolbar {
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin: 1rem 0 0.5rem;
+}
+.study-toolbar nav {
+  gap: 0.5rem 0.9rem;
+}
+.study-toolbar nav button {
+  padding: 0.3rem 0.6rem;
+  background: var(--mint);
+  color: var(--green);
+  min-height: 42px;
+  font-weight: 580;
+  font-size: 0.94rem;
+  border-radius: 0.45rem;
+}
+.study-toolbar nav button:hover {
+  background: #dbe8db;
+}
+.study-toolbar .journal-actions {
+  margin: 0;
+}
+#reading-progress,
+#saved,
+#notebook {
+  scroll-margin: 1rem;
+  outline: 0;
+}
+#reading-progress,
+#saved {
+  margin-top: 2rem;
+}
+#reading-progress .section-top span,
+#saved .category {
+  font-size: 0.92rem;
+  color: var(--sub);
+}
+#saved .chips {
+  margin: 0.7rem 0;
+}
+#saved + .notebook {
+  padding-top: 2rem;
+}
+.saved-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  margin: 1rem 0;
+}
+.saved-item {
+  border: 1px solid var(--line);
+  border-radius: 0.8rem;
+  position: relative;
+  line-height: 1.75;
+  padding: 1rem 1.3rem 1.25rem;
+  background: var(--panel);
+  overflow-wrap: anywhere;
+}
+.saved-item > div {
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.saved-item .category {
+  flex: 1;
+}
+.saved-item h3 {
+  font-family: var(--serif);
+  margin: 0.5rem 0 0.65rem;
+  font-size: 1.24rem;
+}
+.saved-item > p {
+  font-size: 0.97rem;
+  color: var(--sub);
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.saved-item a:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.saved-item .bookmark {
+  position: relative;
+  z-index: 1;
+}
+.removed-item {
+  margin: 0.75rem 0;
+  color: var(--green);
+  background: var(--mint);
+  padding: 0.55rem 1rem;
+  border-radius: 0.5rem;
+}
+.removed-item button {
+  margin-left: 0.7rem;
+}
+@media (max-width: 910px) {
+  .saved-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 650px) {
+  .saved-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #saved-search {
+    width: 100%;
+  }
+  .study-toolbar nav,
+  .study-toolbar .journal-actions {
+    width: 100%;
+    gap: 0.42rem;
+  }
+  .study-toolbar nav button,
+  .study-toolbar .outline {
+    flex: 1;
+    padding: 0.4rem 0.12rem;
+    font-size: 0.87rem;
+  }
+  #saved .chips {
+    gap: 0.1rem;
+  }
+  #saved .chips button {
+    padding-inline: 0.55rem;
+  }
+  .detail-actions {
+    gap: 0.35rem 0.6rem;
+  }
+  .lesson-source .bookmark {
+    margin-left: 0;
+  }
+}
+
+.overview-note {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.35rem 1rem;
+  justify-content: space-between;
+}
+.overview-note button {
+  font-size: 0.93rem;
+  min-height: 38px;
+  padding: 0;
+}
+.overview + .route-summary {
+  margin-top: 1.3rem;
+}
+.reading-caption [data-resume-overview] {
+  margin-left: auto;
+}
+#reading-detail,
+.overview-row {
+  scroll-margin-top: 1.25rem;
+}
+@media (max-width: 420px) {
+  .reading-caption {
+    gap: 0.4rem 0.65rem;
+  }
+  .reading-caption button {
+    font-size: 0.87rem;
+    padding: 0.3rem 0;
+  }
+  .reading-caption .reading-type {
+    padding: 0.2rem 0.45rem;
+  }
+}

@@ -656,3 +656,193 @@ test('22 guided readings connect books, questions and notes, storing only explic
     w.close();
   }
 });
+
+async function readDownload(w, blob) {
+  return new Promise((resolve, reject) => {
+    const reader = new w.FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = () => reject(reader.error);
+    reader.readAsText(blob);
+  });
+}
+
+test('the full report matches chosen positions, filters by name, and exports even the hidden lines', async () => {
+  const { q, d, w, submit, fill, downloads, errors } = open('#/compare', 'https://atlas.example/');
+  try {
+    await submit('人性本善。知识都来自经验吗？调查显示，这种感觉平均持续1.75年。');
+    q('[data-mode=overview]').click();
+    assert.equal(d.querySelectorAll('[data-line]').length, 2);
+    assert.match(q('[data-line="0"] .names-support').textContent, /孟子/);
+    assert.match(q('[data-line="0"] .names-oppose').textContent, /荀子/);
+    assert(!q('[data-line="1"] dl'));
+    q('[data-overview-filter="open"]').click();
+    assert.equal(d.querySelectorAll('[data-line]').length, 1);
+    assert(q('[data-line="1"]'));
+    assert.match(q('[data-open-reading="1"]').textContent, /选择主张/);
+    q('[data-open-reading="1"]').click();
+    q('[data-side="0"]').click();
+    const first = q('[data-side="0"]').textContent;
+    const second = q('[data-side="1"]').textContent;
+    q('[data-side="1"]').click();
+    const philosopher = q('.lane.support .author-name').textContent;
+    const unfinished = '没保存的看法 <img src=x>';
+    q('.write-note').open = true;
+    fill('.journal-form textarea', unfinished);
+    q('.journal-form [value=赞同]').click();
+    q('[data-resume-overview]').click();
+    assert.equal(d.activeElement.dataset.openReading, '1');
+    assert.equal(q('[data-overview-filter=all]').getAttribute('aria-pressed'), 'true');
+    assert.equal(q('[data-line="1"] .overview-thesis p').textContent, second);
+    assert(q('[data-line="1"] .names-support').textContent.includes(philosopher));
+    fill('#overview-search', '孟子');
+    assert.equal(d.querySelectorAll('[data-line]').length, 1);
+    q('[data-download-report]').click();
+    const report = await readDownload(w, downloads[0]);
+    assert(!report.includes(unfinished));
+    assert(report.includes('检验主张　' + second));
+    assert(!report.includes('检验主张　' + first));
+    for (const word of [
+      '孟子',
+      '荀子',
+      philosopher,
+      '1.75年',
+      '阅读线索',
+      '【反对】',
+      '【补充与限定】',
+    ])
+      assert(report.includes(word), word);
+    fill('#overview-search', '不存在的读者 <img src=x>');
+    assert(!q('.overview img'));
+    assert(!q('[data-line]'));
+    q('[data-reset-overview]').click();
+    assert.equal(d.querySelectorAll('[data-line]').length, 2);
+    q('[data-open-reading="1"]').click();
+    assert(q('.write-note').open);
+    assert.equal(q('.journal-form textarea').value, unfinished);
+    assert(q('.journal-form [value=赞同]').checked);
+    assert(!q('.journal-form img'));
+    assert.equal(q('[data-side="1"]').getAttribute('aria-pressed'), 'true');
+    assert.equal(w.localStorage.length, 0);
+    assert.deepEqual(errors, []);
+  } finally {
+    w.close();
+  }
+});
+
+test('identical passages and checked assertions retain every location and same-sentence links', async () => {
+  const { q, d, w, submit, errors } = open();
+  try {
+    const fact = '调查显示，这种感觉平均持续1.75年。';
+    const input = '人性本善。人性本善。' + fact + fact + '人性本善，但贫富差距应该有利于最穷的人。';
+    await submit(input);
+    assert.equal(q('.source-text').textContent, input);
+    const repeats = [...d.querySelectorAll('[data-span]')].filter(
+      (el) => el.textContent === '人性本善。',
+    );
+    assert.equal(repeats.length, 2);
+    repeats[1].click();
+    q('[data-locate]').click();
+    assert.equal(d.activeElement.dataset.offset, String('人性本善。'.length));
+    const facts = d.querySelectorAll('.source-fact');
+    assert.equal(facts.length, 2);
+    const last = facts[1].dataset.offset;
+    facts[1].click();
+    assert.equal(d.activeElement.dataset.factRow, '0');
+    q('[data-locate-fact="0"]').click();
+    assert.equal(d.activeElement.dataset.offset, last);
+    const fairness = [...d.querySelectorAll('[data-span]')].find((el) =>
+      el.textContent.includes('贫富差距'),
+    );
+    fairness.click();
+    assert.match(q('[data-peer]').textContent, /善/);
+    q('[data-peer]').click();
+    assert.match(q('.lane.support').textContent, /孟子/);
+    q('[data-locate]').click();
+    assert.equal(d.activeElement.dataset.offset, String(input.lastIndexOf('人性本善')));
+    await submit(
+      '人性本善。调查显示，这种感觉平均持续1.75年。爱情的多巴胺浓度平均只能维持2.5年，所以大多数爱情止步于第三年。',
+    );
+    assert(q('.source-check'));
+    q('.source-check').click();
+    q('.check-inline').click();
+    assert.match(d.activeElement.textContent, /2\.5年/);
+    assert.equal(d.activeElement.dataset.factRow, '1');
+    assert.deepEqual(errors, []);
+  } finally {
+    w.close();
+  }
+});
+
+test('bookmarks follow their exact reference, support undo, and travel with progress and legacy notes', async () => {
+  const { q, d, w, submit, navigate, fill, errors, downloads } = open(
+    '#/compare',
+    'https://atlas.example/',
+  );
+  try {
+    await submit('人性本善。花园里的私人留言只在这里看。');
+    q('[data-side="1"]').click();
+    q('.analysis>[data-save]').click();
+    const view = q('.lane.support .bookmark').dataset.save;
+    q('.lane.support .bookmark').click();
+    await navigate('#/book/art-of-loving');
+    q('.detail-actions .bookmark').click();
+    await navigate('#/thinker/fromm');
+    q('.detail-actions .bookmark').click();
+    await navigate('#/path/love/1');
+    q('[data-complete]').click();
+    await navigate('#/journal/saved');
+    assert.equal(d.querySelectorAll('.saved-item').length, 4);
+    assert(q('.saved-item a[href="#/topic/nature/1"]'));
+    assert(q('.saved-item a[href="#/' + view + '"]'));
+    fill('#saved-search', '弗洛姆');
+    assert.equal(d.querySelectorAll('.saved-item').length, 2);
+    q('[data-saved-kind=book]').click();
+    assert.equal(d.querySelectorAll('.saved-item').length, 1);
+    q('.saved-item .bookmark').click();
+    assert(!q('.saved-item'));
+    q('[data-undo-save]').click();
+    assert(q('.saved-item a[href="#/book/art-of-loving"]'));
+    q('[data-notes=export]').click();
+    const contents = await readDownload(w, downloads[0]);
+    assert(!contents.includes('私人留言'));
+    const backup = JSON.parse(contents);
+    assert.equal(backup.saved.length, 4);
+    assert.deepEqual(backup.completed, ['plato-ladder']);
+    assert.deepEqual(backup.entries, []);
+    q('.saved-item .bookmark').click();
+    await navigate('#/path/love/1');
+    q('[data-complete]').click();
+    await navigate('#/journal');
+    async function restore(data) {
+      const field = q('#notes-file');
+      Object.defineProperty(field, 'files', {
+        configurable: true,
+        value: [{ size: 100, text: async () => JSON.stringify(data) }],
+      });
+      field.dispatchEvent(new w.Event('change', { bubbles: true }));
+      await new Promise((r) => setTimeout(r, 15));
+    }
+    await restore({ ...backup, saved: ['view/unknown', '<bad>'] });
+    assert.match(q('#notes-message').textContent, /无法导入/);
+    assert(!q('.resume-path'));
+    await restore(backup);
+    assert.equal(q('.resume-path').hash, '#/path/love/2');
+    assert.equal(d.querySelectorAll('.saved-item').length, 4);
+    await restore(backup);
+    assert.match(q('#notes-message').textContent, /0 项收藏、0 讲进度/);
+    await restore({
+      version: 1,
+      entries: [
+        { id: 'n1', at: Date.now(), position: '保留意见', claim: '旧版笔记', note: '过几天想想' },
+      ],
+    });
+    assert.equal(d.querySelectorAll('.saved-item').length, 4);
+    assert.equal(d.querySelectorAll('.revision').length, 1);
+    await navigate(q('.saved-item a[href="#/topic/nature/1"]').hash);
+    assert.equal(q('.analysis>[data-save]').getAttribute('aria-pressed'), 'true');
+    assert.equal(q('[data-side="1"]').getAttribute('aria-pressed'), 'true');
+    assert.deepEqual(errors, []);
+  } finally {
+    w.close();
+  }
+});
