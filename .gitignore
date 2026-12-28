@@ -4,3 +4,15 @@ node_modules/
 
 __pycache__/
 philosophy-atlas-offline.html
+*.sqlite
+*.sqlite-*
+.env
+.env.*
+*.p12
+*.jks
+*.keystore
+*.pass
+*.apk
+*.idsig
+*.key
+*.pem

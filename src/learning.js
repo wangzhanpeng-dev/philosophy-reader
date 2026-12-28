@@ -104,9 +104,9 @@ export function createLearning({ h, link, lookup, journal, study }) {
     return `${resume()}<section class="path-home"><div class="section-top"><h2>专题阅读</h2>${link('paths', null, '全部路径 →')}</div>${indexCards()}</section>
       <section class="daily"><p class="category">今日观点 · ${h(lookup.people.get(today.author).name)}</p><h2>${link('view', today.id, today.title, 'daily-title')}</h2><p>${h(today.claim)}</p>${link('book', today.book, '《' + lookup.books.get(today.book).title + '》')} ${link('view', today.id, '读理由与出处 →')}</section>`;
   }
-  function summary() {
+  function summary(menu = '') {
     return `<section class="learning-summary"><div class="section-top"><h1>我的学习</h1>${link('paths', null, '浏览全部路径 →')}</div>
-      ${study.toolbar(progress)}
+      ${menu}${study.toolbar(progress)}
       <section id="reading-progress" tabindex="-1"><div class="section-top"><h2>专题进度</h2><span>已读 ${completed.size} / ${allowed.size} 讲</span></div>
       ${resume()}${indexCards()}</section></section>`;
   }

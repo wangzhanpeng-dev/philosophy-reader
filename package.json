@@ -1,9 +1,10 @@
 {
   "name": "philosophy-atlas",
-  "version": "1.0.0",
+  "version": "15.0.0",
   "private": true,
   "type": "module",
   "scripts": {
+    "sync": "node server/sync.mjs",
     "build": "node tools/build.mjs",
     "test": "node tools/build.mjs && node --test test/*.test.mjs",
     "offline": "node tools/build.mjs && node tools/offline.mjs"

@@ -1,3 +1,9 @@
+import { createAtlas } from './atlas.js';
+import { createGuides } from './guides.js';
+import { createDialogue } from './dialogue.js';
+import { createSyncPanel } from './sync.js';
+import { createRecall } from './recall.js';
+import { examine, describeClaim } from './claims.js';
 import { comparison } from './comparison.js';
 import { destination } from './entry.js';
 import { createStudy } from './study.js';
@@ -127,6 +133,33 @@ const journal = createJournal({ h, link, lookup });
 const study = createStudy({ lookup, h, journal, announce, main });
 const { bookmark } = study;
 const learning = createLearning({ h, link, lookup, journal, study });
+const atlas = createAtlas({ h, catalog, topics: debates, main });
+const guides = createGuides({ h, catalog, topics: debates, main, journal, bookmark });
+const dialogue = createDialogue({
+  main,
+  h,
+  reader,
+  catalog,
+  debates,
+  state,
+  lookup,
+  selectedResult,
+});
+const recall = createRecall({
+  main,
+  h,
+  study,
+  journal,
+  lookup,
+  progress: learning.progress,
+  guides: guides.progress,
+});
+study.extend(guides.progress, recall);
+const sync = createSyncPanel({
+  h,
+  backup: () => study.serialize(learning.progress),
+  restore: (raw) => study.merge(raw, learning.progress),
+});
 const overview = createOverview({ h, lookup, state, choiceAt, labelAt });
 const lab = workbench({
   reader,
@@ -206,7 +239,7 @@ function editor(mode) {
  }
  ${action('clear', '清空', 'quiet')}
  <button class="button primary" type="submit">${explore ? '开始探索' : logic ? '审查逻辑' : '分析文本'}<span aria-hidden="true">　→</span></button></div></div>
- <p id="input-note">文字仅在本机处理<span>Ctrl / ⌘ + 回车提交</span></p>
+ <p id="input-note">默认在本机分析<span>Ctrl / ⌘ + 回车提交</span></p>
  <div id="search-feedback" role="status">${explore ? '' : h(state.searchError)}</div></form>`;
 }
 function explorePage() {
@@ -217,6 +250,8 @@ function explorePage() {
  <div class="quick-tries"><span>试一试</span>${samples.map((x) => `<button type="button" data-try="${h(x)}">${h(x)}</button>`).join('')}<button type="button" data-example="passage">整段示例</button></div></div>
  ${artwork()}</section>
  <nav class="start-links" aria-label="查阅资料">${link('topics', null, '哲学辩论') + link('ideas', null, '观点索引') + link('corpus', null, '中文观点与原文') + link('logic', null, '逻辑审查') + link('passages', null, '原典选读')}</nav>
+ <section class="today-question"><a href="#/topic/${debates[Math.floor(Date.now() / 86400000) % debates.length].id}"><span>每日一问</span><strong>${h(debates[Math.floor(Date.now() / 86400000) % debates.length].question)}</strong><b aria-hidden="true">↗</b></a></section>
+ ${guides.home()}
  ${learning.home()}
  <section class="explore-today"><div class="section-top"><h2>从一个问题读起</h2>${link('topics', null, '全部 ' + debates.length + ' 个问题 →')}</div>
  ${topicItems(['wealth', 'possession', 'freewill', 'recognition', 'guilt', 'solitude'].map((id) => lookup.topics.get(id)))}</section>`;
@@ -238,6 +273,7 @@ function desk(logic = false) {
 }
 
 function resetReadout() {
+  dialogue.clear();
   state.sourceMap = null;
   state.sourceOffset = null;
   state.overview = false;
@@ -678,6 +714,7 @@ function authorPage(p) {
     '</p>' +
     '<div class="detail-actions">' +
     bookmark('thinker/' + p.id) +
+    link('atlas', p.id, '关系图谱与人物对比') +
     corpusButton('person', '在语料库查找这位哲学家') +
     '</div>' +
     '</header><div class="detail-layout"><div><h2>主要观点 <small>' +
@@ -722,6 +759,7 @@ function bookPage(b) {
     '</p>' +
     '<div class="detail-actions">' +
     bookmark('book/' + b.id) +
+    guides.book(b.id) +
     corpusButton('book', '在语料库查找这部作品') +
     '</div>' +
     '</header>' +
@@ -865,7 +903,7 @@ function lanes(support, oppose) {
   const limited = groups.qualify;
   const cols = [
     [support, '赞同的理由', 'support', '＋'],
-    [oppose, '反对的理由', 'oppose', '−'],
+    [oppose, '质疑的理由', 'oppose', '−'],
   ];
   const sides = cols
     .map(([items, title, cls, sign]) => {
@@ -913,6 +951,9 @@ function topicAnalysis(t, side, context) {
     '><p class="focus">' +
     h(t.focus) +
     '</p>' +
+    (context === 'result'
+      ? '<p class="small-note scope-note">以下比较的是库内的相关主张。请核对原句与主张的范围是否一致。</p>'
+      : '') +
     '<fieldset class="position-select"><legend>' +
     (side === null ? '你想检验哪项主张？' : '当前对读的主张') +
     '</legend>' +
@@ -935,7 +976,7 @@ function topicAnalysis(t, side, context) {
       ? corpusButton('topic', entry ? '用当前主张查找语料' : '用这个问题查找语料')
       : '') +
     (entry
-      ? '<p class="small-note stance-key">以下是将哲学观点用于当前主张的解读。标有版本的选段可以展开核对。</p>' +
+      ? '<p class="small-note stance-key">以下是用哲学观点检验这项主张的导读。质疑可能只针对前提或推论，不代表作者否定整句话。</p>' +
         lanes(entry.support, entry.oppose) +
         bookmark('topic/' + t.id + '/' + side) +
         journal.form({ topic: t.id, side }) +
@@ -1273,6 +1314,7 @@ function renderMatches() {
   if (!report.hits.length) {
     box.innerHTML =
       '<div class="no-matches" tabindex="-1"><h2>可以先从分句与推理入手</h2>' +
+      link('dialogue', null, '追问练习与 AI 分析 →') +
       lab.logicSummary(report) +
       factNote(report.facts) +
       '<p>没有足够依据匹配正反观点。可以打开逻辑审查逐句核对，或补充你对这件事的判断。</p>' +
@@ -1345,8 +1387,12 @@ function renderMatches() {
       : '') +
     '<button type="button" class="text-link" data-locate>定位原句 ↑</button></div>' +
     peerLinks +
+    describeClaim(examine(hit, state.input, topic), h) +
     (hit.related ? '' : excerpt(hit) + reasoningGuide(hit)) +
+    '<div class="flow dialogue-entry">' +
+    link('dialogue', null, '追问练习与 AI 分析 →', 'button primary') +
     corpusButton('selected', '用这段话查中文观点与原文') +
+    '</div>' +
     (hit.semantic
       ? '<p class="match-note">这条线索来自语义检索。' +
         (side == null ? '相近不代表立场相同。' : '当前主张为建议，请对照原句核对方向。') +
@@ -1391,17 +1437,23 @@ function renderMatches() {
 function setActiveTab(type) {
   const tab =
     {
-      thinker: 'thinkers',
-      view: 'explore',
-      ideas: 'explore',
+      thinker: 'atlas',
+      thinkers: 'atlas',
+      books: 'guides',
+      profile: 'journal',
+      sync: 'journal',
+      review: 'journal',
+      dialogue: 'compare',
+      view: 'atlas',
+      ideas: 'atlas',
       path: 'journal',
       paths: 'journal',
       logic: 'compare',
       corpus: 'explore',
-      book: 'books',
+      book: 'guides',
       topic: 'explore',
       topics: 'explore',
-      passages: 'books',
+      passages: 'guides',
     }[type] ?? type;
   for (const a of document.querySelectorAll('[data-tab]')) {
     if (a.dataset.tab === tab) a.setAttribute('aria-current', 'page');
@@ -1410,6 +1462,9 @@ function setActiveTab(type) {
 }
 function render(move = false) {
   const [type = 'explore', id] = parts();
+  if (type !== 'dialogue') dialogue.leave();
+  if (type !== 'sync') sync.leave();
+  recall.leave();
   const options = {
     thinker: [lookup.people, authorPage],
     book: [lookup.books, bookPage],
@@ -1429,6 +1484,22 @@ function render(move = false) {
     const course = learning.page(id, parts()[2]);
     title = course.title;
     html = course.html;
+  } else if (type === 'atlas') {
+    html = atlas.page(id);
+    title = '思想图谱';
+  } else if (type === 'guides') {
+    const out = guides.page(id);
+    html = out.html;
+    title = out.title;
+  } else if (type === 'dialogue') {
+    html = dialogue.page();
+    title = '追问与分析';
+  } else if (type === 'sync') {
+    html = sync.page();
+    title = '账号与同步';
+  } else if (type === 'profile' || type === 'review') {
+    html = recall[type]();
+    title = type === 'profile' ? '思想画像' : '复习';
   } else if (type === 'compare') {
     html = desk();
     title = '文本分析';
@@ -1436,7 +1507,7 @@ function render(move = false) {
     html = state.report ? lab.logicPage(state.report) : desk(true);
     title = '逻辑审查';
   } else if (type === 'journal') {
-    html = learning.summary() + study.collection() + journal.page();
+    html = learning.summary(recall.menu()) + study.collection() + journal.page();
     title = '我的学习';
   } else if (type === 'corpus') {
     html = library.page();
@@ -1488,6 +1559,16 @@ function render(move = false) {
   document.title = title + ' · 哲思图谱';
   setActiveTab(type);
   document.getElementById('study-toast')?.remove();
+  if (type === 'journal' && id === 'write' && state.noteDraft) {
+    const f = main.querySelector('#notebook > .write-note .journal-form');
+    f.closest('details').open = true;
+    f.elements.claim.value = state.noteDraft.claim;
+    f.elements.note.value = state.noteDraft.note;
+    state.noteDraft = null;
+    f.elements.claim.focus();
+    f.scrollIntoView({ block: 'center' });
+    return;
+  }
   if (type === 'journal' && id === 'saved') {
     const target = document.getElementById('saved');
     target.focus({ preventScroll: true });
@@ -1605,18 +1686,26 @@ main.addEventListener('change', async (event) => {
   if (!file) return;
   const status = document.getElementById('notes-message');
   try {
-    if (file.size > 8 * 1024 * 1024) throw new Error('too large');
+    if (
+      file.size > 16 * 1024 * 1024 &&
+      !window.confirm('这份备份超过 16 MB，导入时可能占用较多内存。确认文件来自可信设备并继续？')
+    ) {
+      event.target.value = '';
+      return;
+    }
     const raw = await file.text();
     const imported = study.merge(raw, learning.progress);
     if (page() === 'journal') {
       render(true);
       announce.textContent = imported;
       const message = document.getElementById('notes-message');
-      message.prepend(announce.textContent);
+      if (!announce.textContent.includes(message.textContent))
+        message.prepend(announce.textContent);
+      else message.textContent = announce.textContent;
       message.scrollIntoView({ block: 'center' });
     }
   } catch {
-    status.textContent = '无法导入。请使用本站导出的 JSON 备份（不超过 8 MB）。';
+    status.textContent = '无法导入。请使用本站导出的完整 JSON 备份。';
   }
   event.target.value = '';
 });

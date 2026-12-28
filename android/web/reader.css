@@ -1,0 +1,62 @@
+/* System bars are inset by the Activity. The tab bar belongs to the WebView. */
+:root { --dock: 67px; -webkit-tap-highlight-color: rgba(25,76,58,.11); }
+html { scroll-padding-bottom: calc(var(--dock) + 10px); }
+body { padding-bottom: var(--dock); }
+.site-header .header-bar {
+  display: flex; flex-direction:row; justify-content:space-between; align-items:center;
+  gap:.4rem; min-height:58px; padding:0;
+}
+.site-header .brand { font-size:1.22rem; gap:.48rem; letter-spacing:.035em; }
+.site-header .brand-icon { font-size:.91em; }
+.header-tools { display:flex; gap:.4rem; align-items:center; }
+.header-tools a { display:flex; align-items:center; justify-content:center; min-height:44px; min-width:44px; color:var(--green); gap:.32rem; font-size:.89rem; }
+.header-tools svg,.header-bar nav svg { flex-shrink:0; stroke:currentColor; stroke-linecap:round; stroke-linejoin:round; fill:none; stroke-width:1.8; }
+.header-tools a:active { background:var(--mint); border-radius:8px; }
+.site-header .header-bar nav {
+  display:grid; grid-template-columns:repeat(5, minmax(0,1fr)); position:fixed;
+  inset:auto 0 0 0; width:100%; height:var(--dock); min-height:var(--dock); margin:0;
+  z-index:20; gap:0; background:#fffefa; box-shadow:0 -1px 0 #d9ded7,0 -4px 12px #09251905;
+  padding:4px max(4px, calc((100vw - 760px) / 2)) 3px;
+}
+.site-header .header-bar nav a {
+  color:#5b6862; padding:0; min-width:0; min-height:0; font-size:.76rem;
+  display:flex; flex-direction:column; align-items:center; gap:2px; justify-content:center;
+  font-weight:500; line-height:1.5; white-space:nowrap;
+}
+.site-header .header-bar nav a[aria-current] { color:#113f32; font-weight:700; }
+.site-header .header-bar nav a:after { display:none; }
+.site-header .header-bar nav a span { display:grid; place-items:center; width:min(88%, 58px); height:30px; border-radius:20px; }
+.site-header .header-bar nav [aria-current] span { background:#dbeae0; }
+.site-header .header-bar nav a:active span { background:var(--mint); }
+.editing .site-header .header-bar nav { display:none; }
+.editing { --dock:0px; }
+#study-toast, #android-notice { bottom:calc(var(--dock) + .9rem); z-index:25; }
+#android-notice { position:fixed; padding:1rem; color:var(--panel); background:var(--green); left:1rem; right:1rem; border-radius:.6rem; }
+main button,main a,.header-bar a { touch-action:manipulation; }
+#input-note span { display:none; }
+.quick-tries button { min-height:40px; }
+.site-footer .footer-brand { flex-wrap:wrap; gap:.4rem; }
+.android-version { font: 500 .79rem/1.5 var(--sans); color:var(--sub); }
+@media(max-width:620px) {
+  .site-header .shell { width:calc(100% - 2rem); }
+  #passage, #overview-search, #saved-search, #catalog-search { font-size:1rem; }
+  .entry-field textarea { min-height:116px; }
+  .front-door .hero-copy { padding-block:1.25rem .9rem; }
+  .quick-tries { gap:.15rem .76rem; margin-top:.5rem; }
+  .source-panel .source-text,.source-panel .reading-map { max-height:36vh; }
+  .reading-return button,.reading-caption button,.overview-people button,.source-head button { min-height:40px; }
+  .hero figure figcaption {font-size:.69rem;}
+  .site-footer { margin-top:2.4rem; }
+}
+@media(max-width:360px) {
+  .site-header .header-bar nav a {font-size:.7rem;}
+  .header-tools {gap:0;}
+  .header-tools a {font-size:.83rem;}
+  .quick-tries {gap:0 .55rem;}
+}
+@media(max-height:510px) and (orientation:landscape){
+  :root:not(.editing) {--dock:46px;}
+  .site-header .header-bar nav a{flex-direction:row;gap:3px;}
+  .site-header .header-bar nav a span{width:34px;}
+  .site-header .header-bar nav svg {width:19px;}
+}

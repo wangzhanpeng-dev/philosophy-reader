@@ -33,7 +33,9 @@ const [result, template, style, font, license, webLicense] = await Promise.all([
     logLevel: 'silent',
   }),
   read('src/index.html', 'utf8'),
-  read('src/styles.css', 'utf8'),
+  Promise.all(
+    ['styles', 'atlas', 'guides', 'studio'].map((name) => read('src/' + name + '.css', 'utf8')),
+  ).then((parts) => parts.join('\n')),
   read('assets/display.woff'),
   read('assets/font-license.txt', 'utf8'),
   read('data/philosophy-web-LICENSE.txt', 'utf8'),

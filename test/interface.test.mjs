@@ -81,7 +81,7 @@ test('offline interaction connects an input to reasons, a view, a book, and a do
     assert.match(q('.lane.support').textContent, /休谟/);
     assert.match(q('.lane.oppose').textContent, /康德/);
     await submit('只要结果好手段就正当。');
-    assert(q('.lane.support .lane-empty'));
+    assert(q('.lane.support .edge'));
     assert.match(q('.lane.oppose').textContent, /加缪/);
     await submit('<img src=x onerror=alert(1)> 人性本善。');
     assert(!q('#matches img'));
@@ -130,7 +130,7 @@ test('people and books share canonical authors and aliases; topic and detail lin
 test('the expanded directory keeps filters and pages, and connects a view to both sides of a dispute', async () => {
   const { q, w, d, navigate, fill, errors, submit } = open('#/ideas');
   try {
-    assert.equal(q('nav [aria-current=page]').dataset.tab, 'explore');
+    assert.equal(q('nav [aria-current=page]').dataset.tab, 'atlas');
     assert.match(q('#list-count').textContent, /1300 条观点/);
     assert.equal(d.querySelectorAll('.idea-card').length, 24);
     assert.equal(q('#catalog-group').options.length, 15);
@@ -165,7 +165,8 @@ test('the expanded directory keeps filters and pages, and connects a view to bot
     assert.match(q('.hero-meta').textContent, /235 位思想家.*1300 条观点.*424 条书目/);
     await submit('服从不等于忠诚。');
     assert.match(q('.lane.support').textContent, /黑格尔/);
-    assert.match(q('.lane.oppose').textContent, /韩非/);
+    assert.match(q('.lane.qualify').textContent, /韩非/);
+    assert.match(q('.lane.oppose').textContent, /齐泽克/);
     await submit('Existence precedes essence');
     assert.equal(q('.resource-list a').hash, '#/view/sartre-v1');
     assert.deepEqual(errors, []);
@@ -228,7 +229,13 @@ test('recent views open by hash, survive detail navigation and lead to direct so
     assert.match(q('#list-count').textContent, /1300 条观点/);
     assert.equal(w.location.hash, '#/ideas');
     q('[data-filter="有同题对读"]').click();
-    assert.match(q('#list-count').textContent, /257 条观点/);
+    const topics = JSON.parse(readFileSync(new URL('../data/debates.json', import.meta.url)));
+    const linked = new Set(
+      topics.flatMap((t) =>
+        t.positions.flatMap((p) => [...p.support, ...p.oppose].map((e) => e.view)),
+      ),
+    );
+    assert(q('#list-count').textContent.includes(linked.size + ' 条观点'));
     assert.equal(w.location.hash, '#/ideas/paired');
     q('[data-filter="历次新增"]').click();
     assert.equal(w.location.hash, '#/ideas/new');
@@ -246,7 +253,8 @@ test('recent views open by hash, survive detail navigation and lead to direct so
     assert.equal(q('.topic-list a').hash, '#/topic/satisfaction');
     await navigate(q('.topic-list a').hash);
     assert.match(q('.lane.support').textContent, /伊壁鸠鲁/);
-    assert.match(q('.lane.oppose').textContent, /拉康/);
+    assert.match(q('.lane.qualify').textContent, /拉康/);
+    assert.match(q('.lane.oppose').textContent, /卢梭/);
     q('[data-side="1"]').click();
     assert.match(q('.lane.support').textContent, /拉康/);
     assert.deepEqual(errors, []);
@@ -707,7 +715,7 @@ test('the full report matches chosen positions, filters by name, and exports eve
       philosopher,
       '1.75年',
       '阅读线索',
-      '【反对】',
+      '【质疑】',
       '【补充与限定】',
     ])
       assert(report.includes(word), word);

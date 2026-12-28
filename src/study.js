@@ -117,15 +117,29 @@ export function createStudy({ lookup, h, journal, announce, main }) {
       (on ? '取消收藏' : '收藏') + ' · ' + (info.kind === 'topic' ? info.line : info.title);
     return `<button type="button" class="bookmark${short ? ' compact-bookmark' : ''}" data-save="${h(key)}" aria-label="${h(label)}" title="${h(label)}" aria-pressed="${on}">${icon}${short ? '' : '<span>' + (on ? '已收藏' : '收藏' + labels.get(info.kind)) + '</span>'}</button>`;
   }
-  let reading;
+  let reading, guides, reviews;
+  function storageWarning(progress) {
+    return (
+      journal.problem ||
+      (!saved.persistent ||
+      !progress.persistent ||
+      guides?.persistent === false ||
+      reviews?.persistent === false
+        ? '浏览器无法保存全部记录，关闭前请导出备份。'
+        : '')
+    );
+  }
   function toolbar(progress) {
     reading = progress;
-    const hasItems = !!(saved.ids.size || progress.ids.size || journal.size);
+    const hasItems = !!(
+      saved.ids.size ||
+      progress.ids.size ||
+      journal.size ||
+      guides?.ids.size ||
+      reviews?.size
+    );
     const warning =
-      journal.problem ||
-      (!saved.persistent || !progress.persistent
-        ? '浏览器无法保存全部记录，关闭前请导出备份。'
-        : '仅保存在当前浏览器。备份含笔记、收藏和已读进度。');
+      storageWarning(progress) || '默认保存在当前浏览器。备份含笔记、收藏、已读进度和复习日期。';
     return `<div class="study-toolbar">
       <nav aria-label="我的学习分区">
       <button type="button" data-study-jump="reading-progress">已读 ${progress.ids.size} 讲</button>
@@ -181,13 +195,19 @@ export function createStudy({ lookup, h, journal, announce, main }) {
     const results = document.getElementById('saved-results');
     if (!results) return;
     results.innerHTML = list();
+    const menu = main.querySelector('.study-actions');
+    if (menu && reviews) menu.outerHTML = reviews.menu();
+    const warning = storageWarning(reading);
+    if (warning) main.querySelector('#notes-message').textContent = warning;
     for (const el of main.querySelectorAll('[data-saved-kind]'))
       el.setAttribute('aria-pressed', String(el.dataset.savedKind === filter));
     main.querySelector('[data-saved-count]').textContent = '收藏 ' + saved.ids.size + ' 项';
     main.querySelector('[data-notes="export"]').disabled = !(
       saved.ids.size ||
       journal.size ||
-      reading.ids.size
+      reading.ids.size ||
+      guides?.ids.size ||
+      reviews?.size
     );
   }
   function notify(message, on) {
@@ -254,25 +274,56 @@ export function createStudy({ lookup, h, journal, announce, main }) {
   }
   function serialize(progress) {
     return JSON.stringify(
-      { ...JSON.parse(journal.serialize()), saved: [...saved.ids], completed: [...progress.ids] },
+      {
+        ...JSON.parse(journal.serialize()),
+        saved: [...saved.ids],
+        completed: [...progress.ids],
+        guides: [...guides.ids],
+        reviews: reviews.serialize(),
+      },
       null,
       2,
     );
   }
   function merge(raw, progress) {
-    const { saved: bookmarks = [], completed = [] } = JSON.parse(raw);
+    const {
+      entries,
+      saved: bookmarks = [],
+      completed = [],
+      guides: books = [],
+      reviews: cards = [],
+    } = JSON.parse(raw);
     saved.validate(bookmarks);
     progress.validate(completed);
+    guides.validate(books);
+    reviews.validate(cards);
+    const included = new Set([
+      ...bookmarks,
+      ...completed.map((v) => 'view/' + v),
+      ...books.map((v) => 'book/' + v),
+      ...entries.map((r) => 'note/' + r.id),
+    ]);
+    if (cards.some(([key]) => !included.has(key))) throw Error('复习记录缺少来源。');
     const notes = journal.merge(raw);
     const newSaved = saved.merge(bookmarks);
     const newProgress = progress.merge(completed);
+    const read = guides.merge(books),
+      reviewed = reviews.merge(cards);
     undo = null;
     query = '';
     filter = 'all';
     limit = 6;
-    return `已导入 ${notes} 篇笔记、${newSaved} 项收藏、${newProgress} 讲进度。`;
+    return (
+      `已导入 ${notes} 篇笔记、${newSaved} 项收藏、${newProgress} 讲进度、${read} 本精读、${reviewed} 条复习记录。` +
+      storageWarning(progress)
+    );
   }
   return {
+    saved,
+    extend(g, r) {
+      guides = g;
+      reviews = r;
+    },
     bookmark,
     act,
     toolbar,

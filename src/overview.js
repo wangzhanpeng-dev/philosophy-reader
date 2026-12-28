@@ -1,3 +1,4 @@
+import { examine } from './claims.js';
 import { fold } from './search.js';
 import { evidenceCheck } from './reasoning.js';
 import { classify } from './reading-map.js';
@@ -20,7 +21,7 @@ export function groupArguments(support, oppose) {
 
 const columns = [
   ['support', '赞同'],
-  ['oppose', '反对'],
+  ['oppose', '质疑'],
   ['qualify', '补充与限定'],
 ];
 const number = (n) => String(n + 1).padStart(2, '0');
@@ -48,6 +49,7 @@ export function createOverview({ h, lookup, state, choiceAt, labelAt }) {
     const sources = (hit.evidence ?? [hit.segment]).map((s) => s.text);
     const title = labelAt(i);
     const pending = !!topic && !entry;
+    const reading = examine(hit, state.input, topic);
     const manual = state.matchChoices.has(i);
     const disputed = state.sourceMap.byHit[i].some((run) => run.matches.some((k) => k < 0));
     const caution = hit.check || disputed;
@@ -87,6 +89,9 @@ export function createOverview({ h, lookup, state, choiceAt, labelAt }) {
         topic?.question,
         caption,
         ...sources,
+        reading.speaker,
+        reading.reply,
+        reading.marker,
         ...extra,
         ...lanes.flatMap((l) => l.items.flatMap((e) => [e.name, e.aka, e.title, e.why, e.ref])),
       ].join(' '),
@@ -97,6 +102,7 @@ export function createOverview({ h, lookup, state, choiceAt, labelAt }) {
       status,
       caption,
       sources,
+      reading,
       extra,
       lanes,
       haystack,
@@ -120,7 +126,7 @@ export function createOverview({ h, lookup, state, choiceAt, labelAt }) {
       .join('');
     return `<article class="overview-row" data-line="${r.i}" ${r.i === state.selection ? 'aria-current="true"' : ''}>
     <div class="overview-quote"><div><b>${number(r.i)}</b> ${h(r.status)}${r.check && !r.status.includes('待核实') ? ' <span>待核实</span>' : ''}</div>
-    <blockquote>${h(compact(r.sources[0]))}</blockquote>${r.sources.length > 1 ? `<small>另有 ${r.sources.length - 1} 处依据</small>` : ''}</div>
+    <blockquote>${h(compact(r.sources[0]))}</blockquote>${r.reading.speaker || r.reading.marker ? '<small>' + h([r.reading.speaker, r.reading.reply, r.reading.marker && '保留「' + r.reading.marker + '」'].filter(Boolean).join(' · ')) + '</small>' : ''}${r.sources.length > 1 ? `<small>另有 ${r.sources.length - 1} 处依据</small>` : ''}</div>
     <div class="overview-thesis"><h3>${h(r.title)}</h3><p>${h(r.caption)}</p></div>
     <div class="overview-people">${reasons ? '<dl>' + reasons + '</dl>' : r.extra.length ? '<p>延伸阅读</p>' + h(r.extra.join('、')) : ''}
     <button class="text-link" type="button" data-open-reading="${r.i}">${r.open ? '选择主张' : '查看理由'} →</button></div>
@@ -156,7 +162,7 @@ export function createOverview({ h, lookup, state, choiceAt, labelAt }) {
     return `<section class="overview" aria-label="全文总览">
     <div class="overview-tools"><div class="chips" role="group" aria-label="筛选线索">${chips}</div>
     <input type="search" id="overview-search" aria-label="在总览中搜索" placeholder="搜原句、哲学家、观点或书名" value="${h(state.overviewQuery)}"></div>
-    <div class="overview-note"><p class="small-note">赞同、反对和限定都针对所列主张。打开理由可核对原文和出处。</p>
+    <div class="overview-note"><p class="small-note">理由针对所列主张。质疑前提或推论不等于反对整句话。</p>
     <button type="button" class="text-link" data-download-report title="包含所有线索和相关原句">导出全文对读 ↓</button></div>
     <div id="overview-list">${list()}</div></section>`;
   }
@@ -164,7 +170,7 @@ export function createOverview({ h, lookup, state, choiceAt, labelAt }) {
     const lines = [
       '哲思图谱 · 全文对读',
       state.report.hits.length + ' 条线索 · ' + state.report.facts.length + ' 项经验说法待核实',
-      '以下是基于原文片段的哲学导读。各方理由针对选定的主张，语义匹配与立场建议请对照原文核实。',
+      '以下是基于原文片段的哲学导读。各方理由针对选定的主张，质疑可能只针对前提或推论。请对照原文核实。',
     ];
     for (const r of rows()) {
       lines.push(
@@ -173,6 +179,11 @@ export function createOverview({ h, lookup, state, choiceAt, labelAt }) {
         ...r.sources.map((s) => '原文　' + s),
         (r.paired ? '检验主张　' : '') + r.caption,
       );
+      const lens = r.reading;
+      if (lens.speaker)
+        lines.push('立场辨析　' + [lens.speaker, lens.reply].filter(Boolean).join(' · '));
+      if (lens.marker) lines.push('原句措辞　' + lens.marker + ' · ' + lens.tone);
+      if (lens.note) lines.push('检验提示　' + lens.note);
       if (r.check) lines.push('这条线索含有待核实的经验说法。');
       for (const lane of r.lanes) {
         lines.push('【' + lane.label + '】');

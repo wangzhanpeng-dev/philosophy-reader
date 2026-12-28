@@ -252,8 +252,8 @@ test('the new readings cover every author, with source locations and working com
       t.positions.flatMap((p) => [...p.support, ...p.oppose].map((e) => e.view)),
     ),
   );
-  assert.equal(additions.filter((v) => subjects.has(v.id)).length, 42);
-  assert.equal(subjects.size, 257);
+  assert.equal(additions.filter((v) => subjects.has(v.id)).length, 67);
+  assert.equal(subjects.size, 331);
   const latest = catalog.views.filter((v) => v.edition === 4);
   assert.equal(latest.length, 5);
   assert(latest.every((v) => subjects.has(v.id) && v.book && v.passage && v.ask));
