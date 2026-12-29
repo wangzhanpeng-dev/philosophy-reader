@@ -1,3 +1,4 @@
+import {createRoundtable} from './roundtable.js';
 import {createSystems} from './systems.js';
 import { createConcepts,conceptLinks } from './concepts.js';
 import { createDepth, gapOf } from './depth.js';
@@ -137,6 +138,7 @@ const journal = createJournal({ h, link, lookup });
 const study = createStudy({ lookup, h, journal, announce, main });
 const { bookmark } = study;
 const learning = createLearning({ h, link, lookup, journal, study });
+const roundtable=createRoundtable({main,h,lookup,state,reader});
 const systems=createSystems({main,h,lookup});
 const concepts=createConcepts({main,h,lookup});
 function conceptNav(ids){
@@ -262,6 +264,7 @@ function explorePage() {
  ${artwork()}</section>
  <nav class="start-links" aria-label="查阅资料">${link('topics', null, '哲学辩论') + link('concepts', null,'概念图谱') + link('ideas', null, '观点索引') + link('corpus', null, '中文观点与原文') + link('logic', null, '逻辑审查') + link('passages', null, '原典选读')}</nav>
  <section class="today-question"><a href="#/topic/${debates[Math.floor(Date.now() / 86400000) % debates.length].id}"><span>每日一问</span><strong>${h(debates[Math.floor(Date.now() / 86400000) % debates.length].question)}</strong><b aria-hidden="true">↗</b></a></section>
+ <a class="rt-home" href="#/roundtable"><span class="rt-mark" aria-hidden="true"><i></i><i></i><i></i></span><span><b>哲学圆桌 · 6 个视角</b><strong>爱情是本能，还是自由的选择？</strong></span><span aria-hidden="true">↗</span></a>
  ${guides.home()}
  ${learning.home()}
  <section class="explore-today"><div class="section-top"><h2>从一个问题读起</h2>${link('topics', null, '全部 ' + debates.length + ' 个问题 →')}</div>
@@ -284,7 +287,7 @@ function desk(logic = false) {
 }
 
 function resetReadout() {
-  dialogue.clear();
+  roundtable.clear();dialogue.clear();
   state.sourceMap = null;
   state.sourceOffset = null;
   state.overview = false;
@@ -632,7 +635,7 @@ function topicIndex() {
     ' 个问题 · ' +
     debates.length * 2 +
     ' 项主张</p><h1>哲学辩论</h1><p class="intro">提出一个问题，或写下你的判断。选择相近的议题，比较双方的理由和适用范围。</p></div>' +
-    lab.searchBox() +
+    link('roundtable',null,'进入哲学圆桌，挑选参与者 →')+lab.searchBox() +
     '<div class="topics-header"><h2>全部议题</h2>' +
     link('passages', null, '浏览原典选段') +
     '</div>' +
@@ -999,7 +1002,7 @@ function topicAnalysis(t, side, context) {
       ? corpusButton('topic', entry ? '用当前主张查找语料' : '用这个问题查找语料')
       : '') +
     (entry
-      ? '<p class="small-note stance-key">以下是用哲学观点检验这项主张的导读。质疑可能只针对前提或推论，不代表作者否定整句话。</p>' +
+      ? '<a class="text-link rt-link" href="#/roundtable/'+t.id+'/'+side+'">把这项主张带到圆桌 →</a><p class="small-note stance-key">以下是用哲学观点检验这项主张的导读。质疑可能只针对前提或推论，不代表作者否定整句话。</p>' +
         lanes(entry.support, entry.oppose) +
         bookmark('topic/' + t.id + '/' + side) +
         journal.form({ topic: t.id, side }) +
@@ -1473,7 +1476,7 @@ function setActiveTab(type) {
       profile: 'journal',
       sync: 'journal',
       review: 'journal',
-      dialogue: 'compare',
+      roundtable:'compare',dialogue: 'compare',
       view: 'atlas',
       ideas: 'atlas',
       path: 'journal',
@@ -1492,6 +1495,7 @@ function setActiveTab(type) {
 }
 function render(move = false) {
   const [type = 'explore', id] = parts();
+  roundtable.leave();
   if (type !== 'dialogue') dialogue.leave();
   if (type !== 'sync') sync.leave();
   recall.leave();
@@ -1525,6 +1529,8 @@ function render(move = false) {
     const out = guides.page(id);
     html = out.html;
     title = out.title;
+  } else if(type==='roundtable'){
+    html=roundtable.page(id,parts()[2]);title='哲学圆桌';
   } else if (type === 'dialogue') {
     html = dialogue.page();
     title = '追问与分析';
