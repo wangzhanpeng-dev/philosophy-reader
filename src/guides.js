@@ -31,7 +31,7 @@ export function createGuides({ h, catalog, topics, main, journal, bookmark }) {
   const title = (id) => '《' + h(books.get(id).title) + '》';
   const author = (id) => h(people.get(books.get(id).author).name);
   function links() {
-    return '<nav class="gd-links" aria-label="阅读索引"><a href="#/books">全部书架</a><a href="#/passages">原典选读</a><a href="#/paths">专题短课</a><a href="#/review">复习卡</a></nav>';
+    return '<nav class="gd-links" aria-label="阅读索引"><a href="#/books">全部书架</a><a href="#/passages">原典选读</a><a href="#/paths">专题短课</a><a href="#/review">复习卡</a><a href="#/systems">人物研读</a></nav>';
   }
   function resume() {
     const recent = [...progress.ids]

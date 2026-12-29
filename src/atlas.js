@@ -178,7 +178,7 @@ export function createAtlas({ h, catalog, topics, main }) {
     return `<div class="at-header">
       <div><p class="overline">思想图谱　/　${catalog.people.length} 位思想家</p>
         <h1>${mode === 'timeline' ? '思想时间线' : mode === 'pair' ? '人物对比' : '思想关系图'}</h1></div>
-      <div class="at-index-links">${anchor('concepts','概念图谱')}${anchor('thinkers', '思想家索引')}${anchor('ideas', '观点索引')}</div>
+      <div class="at-index-links">${anchor('concepts','概念图谱')}${anchor('systems','人物研读')}${anchor('thinkers', '思想家索引')}${anchor('ideas', '观点索引')}</div>
     </div>
     <div class="at-tools">
       <div class="at-tabs" role="group" aria-label="图谱视图">${tabs

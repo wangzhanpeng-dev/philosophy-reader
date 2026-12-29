@@ -1,3 +1,4 @@
+import {createSystems} from './systems.js';
 import { createConcepts,conceptLinks } from './concepts.js';
 import { createDepth, gapOf } from './depth.js';
 import { createAtlas } from './atlas.js';
@@ -136,6 +137,7 @@ const journal = createJournal({ h, link, lookup });
 const study = createStudy({ lookup, h, journal, announce, main });
 const { bookmark } = study;
 const learning = createLearning({ h, link, lookup, journal, study });
+const systems=createSystems({main,h,lookup});
 const concepts=createConcepts({main,h,lookup});
 function conceptNav(ids){
  const items=conceptLinks(ids).slice(0,5)
@@ -725,7 +727,7 @@ function authorPage(p) {
     '</p>' +
     '<div class="detail-actions">' +
     bookmark('thinker/' + p.id) +
-    link('atlas', p.id, '关系图谱与人物对比') +
+    link('systems',p.id,'思想体系与研读路径')+link('atlas', p.id, '关系图谱与人物对比') +
     corpusButton('person', '在语料库查找这位哲学家') +
     '</div>' +
     '</header><div class="detail-layout"><div><h2>主要观点 <small>' +
@@ -777,7 +779,7 @@ function bookPage(b) {
     '<div class="detail-layout"><div>' +
     (b.first ? detailBlock('从这里读起', b.first) : '') +
     (b.ask ? detailBlock('带着问题读', b.ask) : '') +
-    lab.byBook(b) +
+    systems.book(b.id)+lab.byBook(b) +
     '<h2>书中的观点</h2><div class="stack">' +
     cited.map(viewSummary).join('') +
     '</div></div>' +
@@ -1465,7 +1467,7 @@ function renderMatches() {
 function setActiveTab(type) {
   const tab =
     {
-      concepts:'atlas',thinker: 'atlas',
+      systems:'atlas',concepts:'atlas',thinker: 'atlas',
       thinkers: 'atlas',
       books: 'guides',
       profile: 'journal',
@@ -1500,7 +1502,7 @@ function render(move = false) {
     topic: [lookup.topics, topicPage],
   };
   let html, title;
-  const detail = ['topic', 'thinker', 'book', 'view', 'passages','concepts'].includes(type);
+  const detail = ['topic', 'thinker', 'book', 'view', 'passages','concepts','systems'].includes(type);
   if (!detail) {
     learning.leave();
     if (type !== 'corpus') library.leave();
@@ -1512,7 +1514,9 @@ function render(move = false) {
     const course = learning.page(id, parts()[2]);
     title = course.title;
     html = course.html;
-   }else if(type==='concepts'){
+   }else if(type==='systems'){
+   html=systems.page(id);title='人物研读';
+ }else if(type==='concepts'){
    html=concepts.page(id);title='概念图谱';
  } else if (type === 'atlas') {
     html = atlas.page(id);

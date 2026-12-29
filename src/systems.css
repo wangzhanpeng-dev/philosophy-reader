@@ -1,0 +1,366 @@
+/* Author paths and companion reading prompts. */
+.sy,
+.sy-book {
+  overflow-wrap: anywhere;
+  --sy-gutter: clamp(1rem, 3vw, 2rem);
+}
+.sy-link {
+  color: var(--green);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.24em;
+  text-decoration-color: var(--line);
+  font-weight: 550;
+  display: inline-block;
+}
+.sy-link:hover {
+  text-decoration-color: currentColor;
+}
+.sy-row,
+.sy-toolbar,
+.sy-source,
+.sy-index small {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem 1rem;
+}
+.sy-row,
+.sy-toolbar,
+.sy-index small {
+  justify-content: space-between;
+}
+.sy-row,
+.sy-source,
+.sy-pairs .sy-link,
+.sy-book .sy-link {
+  font-size: 0.94rem;
+}
+.sy-kicker,
+.sy-n,
+.sy-index span {
+  color: var(--green);
+  font-weight: 650;
+  font-size: 0.9rem;
+  letter-spacing: 0.04em;
+}
+.sy h1 {
+  margin: 0.72rem 0;
+  max-width: 26em;
+  font-size: clamp(1.94rem, 3.7vw, 3.2rem);
+}
+.sy h2,
+.sy-book h2 {
+  margin: 0.55rem 0;
+  font-size: clamp(1.27rem, 2.2vw, 1.56rem);
+}
+.sy h3 {
+  font-family: var(--serif);
+  font-size: 1.27rem;
+}
+.sy-intro {
+  max-width: 43em;
+  font-size: 1.14rem;
+  line-height: 1.85;
+}
+.sy-head {
+  padding: clamp(1.6rem, 4vw, 3.4rem) 0 2rem;
+  border-bottom: 1px solid var(--line);
+}
+.sy-toolbar {
+  margin-top: 2rem;
+}
+.sy-toolbar input {
+  flex: 1 1 20rem;
+  max-width: 31rem;
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 0.7rem;
+  background: var(--panel);
+  color: var(--ink);
+  padding: 0.7rem 1rem;
+}
+.sy-toolbar .chips {
+  margin: 0;
+}
+.sy-index,
+.sy-track {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.sy-index {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr));
+  gap: 1rem;
+  margin-bottom: 1.3rem;
+}
+.sy-total,
+.sy .sy-muted,
+.sy-index small,
+.sy-source,
+.sy-quote figcaption,
+.sy-works small {
+  font-size: 0.9rem;
+  color: var(--sub);
+  line-height: 1.7;
+}
+.sy-total {
+  margin: 1rem 0;
+}
+.sy-index a {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.72rem;
+  height: 100%;
+  padding: 1.35rem 1.25rem 1rem;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 0.9rem;
+}
+.sy-index a:hover {
+  border-color: var(--green);
+}
+.sy-index strong {
+  font-family: var(--serif);
+  font-size: 1.23rem;
+  line-height: 1.45;
+}
+.sy-index small {
+  margin-top: auto;
+  width: 100%;
+  gap: 0.5rem;
+}
+.sy-index small b {
+  color: var(--green);
+  font-size: 1.1rem;
+}
+.sy-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.8fr) minmax(17.5rem, 1fr);
+  align-items: start;
+  gap: clamp(1.3rem, 5vw, 4.4rem);
+  padding-top: 2rem;
+}
+.sy-layout p,
+.sy-book p {
+  line-height: 1.88;
+  margin-top: 0.56rem;
+}
+.sy-track {
+  margin: 1.6rem 0;
+}
+.sy-track li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 2.18rem minmax(0, 1fr);
+  gap: 1rem;
+  padding-bottom: 1.45rem;
+}
+.sy-track li:last-child {
+  padding-bottom: 0;
+}
+.sy-track li:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  inset: 2.25rem auto 0.19rem 1.06rem;
+  width: 1px;
+  background: var(--line);
+}
+.sy-n {
+  display: grid;
+  place-items: center;
+  inline-size: 2.18rem;
+  block-size: 2.18rem;
+  background: var(--mint);
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  font-size: 0.86rem;
+  font-variant-numeric: tabular-nums;
+}
+.sy-track article {
+  padding-top: 0.18rem;
+}
+.sy-source {
+  margin-top: 0.82rem;
+  gap: 0.26rem 0.75rem;
+}
+.sy details,
+.sy-book details {
+  margin: 0.8rem 0 0;
+}
+.sy summary,
+.sy-book summary {
+  color: var(--green);
+  font-size: 0.96rem;
+  font-weight: 600;
+  line-height: 1.62;
+  padding: 0.48rem 0;
+}
+.sy-track details[open] {
+  padding: 0.5rem 1rem 1rem;
+  background: var(--panel);
+  border-radius: 0.65rem;
+}
+.sy-quote {
+  margin-top: 0.9rem;
+  padding: 0.1rem 1rem;
+  border-inline-start: 2px solid var(--green);
+}
+.sy-quote blockquote {
+  line-height: 1.82;
+  font-family: var(--serif);
+  margin: 0;
+}
+.sy-quote figcaption {
+  margin-top: 0.45rem;
+}
+.sy-alt,
+.sy-works,
+.sy-book,
+.sy-change {
+  border: 1px solid var(--line);
+  border-radius: 0.85rem;
+  padding: var(--sy-gutter);
+  background: var(--panel);
+}
+.sy-alt .sy-kicker {
+  color: var(--terracotta);
+}
+.sy-alt .sy-row {
+  margin-top: 1.15rem;
+}
+.sy-alt .sy-question {
+  margin-top: 1rem;
+  font-weight: 550;
+}
+.sy-change {
+  background: var(--mint);
+  margin-top: 1rem;
+}
+.sy-change details,
+.sy-book details {
+  border-top: 1px solid var(--line);
+  padding-top: 0.45rem;
+}
+.sy-book {
+  margin-bottom: 1.5rem;
+}
+.sy-book > .sy-link {
+  margin-top: 1rem;
+}
+.sy-book details .sy-row {
+  margin-top: 0.75rem;
+}
+.sy-works {
+  padding: 1.2rem;
+}
+.sy-works h2 {
+  margin-top: 0;
+}
+.sy-works ol,
+.sy-works ul {
+  padding-left: 1.3em;
+}
+.sy-works li {
+  margin-top: 0.6rem;
+}
+.sy-works li::marker {
+  color: var(--sub);
+  font-variant-numeric: tabular-nums;
+}
+.sy-works small {
+  margin-right: 0.5em;
+}
+.sy-works > .sy-link {
+  margin-top: 0.9rem;
+}
+.sy-pairs {
+  margin: 1.8rem 0 1.35rem;
+}
+.sy-pairs details {
+  border-bottom: 1px solid var(--line);
+  margin-top: 0.15rem;
+}
+.sy-pairs summary {
+  padding: 0.88rem 0;
+}
+.sy-pairs .sy-link {
+  margin-top: 0.9rem;
+}
+.sy-pairs p {
+  font-size: 0.96rem;
+}
+.sy-pairs .sy-question {
+  margin-top: 0.05rem;
+  font-weight: 650;
+}
+.sy-pairs details[open] {
+  padding-bottom: 1rem;
+}
+.sy-pairs > .sy-link,
+.sy-rest > .sy-link {
+  display: block;
+  max-width: fit-content;
+}
+.sy-rest > .sy-link {
+  margin-top: 0.6rem;
+}
+.sy-foot {
+  border-top: 1px solid var(--line);
+  margin-top: 2rem;
+  padding-top: 1.25rem;
+}
+@media (max-width: 830px) {
+  .sy-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sy {
+    padding-top: 0.25rem;
+  }
+  .sy-head {
+    padding-bottom: 1.45rem;
+  }
+  .sy-layout {
+    padding-top: 1.4rem;
+  }
+  .sy-works {
+    margin-top: 0.6rem;
+  }
+}
+@media (max-width: 460px) {
+  .sy-track li {
+    gap: 0.65rem;
+    grid-template-columns: 1.95rem minmax(0, 1fr);
+  }
+  .sy-track li:not(:last-child)::before {
+    left: 0.93rem;
+    top: 2rem;
+  }
+  .sy-n {
+    inline-size: 1.95rem;
+    block-size: 1.95rem;
+  }
+  .sy-track details[open] {
+    margin-left: -2.6rem;
+    position: relative;
+    border: 1px solid var(--line);
+  }
+  .sy-intro {
+    font-size: 1.06rem;
+  }
+  .sy-toolbar {
+    margin-top: 1rem;
+  }
+  .sy-index {
+    gap: 0.75rem;
+  }
+  .sy-index a {
+    padding: 1rem;
+    gap: 0.58rem;
+  }
+  .sy-row {
+    gap: 0.65rem;
+  }
+}
