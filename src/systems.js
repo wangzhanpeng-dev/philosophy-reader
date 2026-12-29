@@ -82,8 +82,39 @@ export function createSystems({ main, h, lookup }) {
       ? `<figure class="sy-quote"><blockquote>${h(c.quote)}</blockquote><figcaption>${reference(c.url, c.source + ' · ' + c.edition)}</figcaption></figure>`
       : '';
   }
+  const exercises = Object.keys(systems.books).map((id) => {
+    const book = books.get(id);
+    const author = [book.author, book.coauthor].filter(Boolean).map((k) => people.get(k));
+    const [theme, question] = systems.books[id];
+    const words = [
+      book.title,
+      book.original,
+      theme,
+      question,
+      ...author.flatMap((a) => [a.name, a.latin, ...(a.aliases || [])]),
+    ]
+      .filter(Boolean)
+      .map(searchKey);
+    return { book, byline: author.map((a) => a.name).join('、'), question, words };
+  });
+  function exerciseList(key) {
+    const hits = exercises.filter(({ words }) => !key || words.some((w) => w.includes(key)));
+    return `<p role="status" class="sy-total">${hits.length ? '共 ' + hits.length + ' 本' + (hits.length > limit ? ' · 已显示 ' + limit + ' 本' : '') : '没有匹配的练习。试试书名、作者或问题中的词。'}</p>
+      <ul class="sy-index">${hits
+        .slice(0, limit)
+        .map(
+          ({ book, byline, question }) => `<li><a href="#/book/${h(book.id)}">
+          <span>《${h(book.title)}》</span>
+          <strong>${h(question)}</strong>
+          <small>${h(byline)}<b aria-hidden="true">↗</b></small>
+        </a></li>`,
+        )
+        .join('')}</ul>
+      ${hits.length > limit ? '<button class="outline" data-system-more type="button">再看 ' + Math.min(24, hits.length - limit) + ' 本</button>' : ''}`;
+  }
   function list() {
     const key = searchKey(term);
+    if (mode === 'books') return exerciseList(key);
     const hits = index.filter(
       (r) =>
         (mode === 'all' || r.topic) &&
@@ -119,6 +150,7 @@ export function createSystems({ main, h, lookup }) {
         <div class="chips" role="group" aria-label="导读类型">${[
           ['all', '全部人物'],
           ['cases', '情境专题 ' + features.size],
+          ['books', '书目练习 ' + exercises.length],
         ]
           .map(
             ([id, label]) =>
@@ -305,6 +337,7 @@ export function createSystems({ main, h, lookup }) {
       <span class="sy-kicker">${task ? '主题研读　/　编辑练习' : '目录导读　/　从观点读起'}</span>
       <h2>${h(ask)}</h2>
       <p>${task ? '从这个主题找起' : '从这里读起'}　${h(location)}</p>
+      ${task && base.passage && base.passage !== location ? '<p class="sy-locator">篇章定位　' + h(base.passage) + '</p>' : ''}
       ${passage(base)}
       <details><summary>${task ? '展开思考提示' : '查看这条观点的理由'}</summary>
         <p>${h(check)}</p>${task ? '<p>' + h(base.claim) + '</p>' : ''}

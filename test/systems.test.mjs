@@ -114,6 +114,7 @@ test('all 374 books outside the original guided course have a traceable question
     const key = html.match(/href="#\/view\/([^"]+)/)[1];
     const v = lookup.views.get(key);
     assert.equal(v.book, b.id);
+    if (v.passage) assert(html.includes(h(v.passage)), b.id);
     if (studies.books[b.id]) {
       extra.add(b.id);
       const [cue, prompt, check] = studies.books[b.id];
@@ -124,7 +125,8 @@ test('all 374 books outside the original guided course have a traceable question
   }
   assert.equal(catalog.books.length - guideBookIds.length, 374);
   assert.deepEqual(extra, new Set(Object.keys(studies.books)));
-  assert(extra.size >= 53);
+  assert.equal(extra.size, 150);
+  assert.equal(new Set(Object.values(studies.books).map((row) => row[1])).size, 150);
   assert.equal(system.book('bad-id'), '');
 });
 
@@ -156,6 +158,19 @@ test('the study index supports expandable results, names, works and editorial fi
     assert(q('.sy-total').textContent.includes(String(studies.profiles.length)));
     enter('爱的艺术');
     assert.equal(q('.sy-index a').hash, '#/systems/fromm');
+    enter('');
+    q('[data-system-mode=books]').click();
+    assert(q('.sy-total').textContent.includes('150 本'));
+    assert.equal(count(), 24);
+    for (let i = 0; i < 6; i++) q('[data-system-more]').click();
+    assert.deepEqual(
+      new Set([...main.querySelectorAll('.sy-index a')].map((a) => a.hash)),
+      new Set(Object.keys(studies.books).map((k) => '#/book/' + k)),
+    );
+    enter('长期相伴');
+    assert.equal(q('.sy-index a').hash, '#/book/wollstonecraft-b2');
+    enter('婚姻');
+    assert([...main.querySelectorAll('.sy-index a')].some((a) => a.hash === '#/book/hegel-b3'));
     enter('"><img src=x>');
     main.innerHTML = reading.page();
     assert(!q('img'));
