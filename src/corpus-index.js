@@ -1,3 +1,4 @@
+import { sourceTerms, titleSignals } from './source-terms.js';
 import { uncompress } from './corpus-encoder.js';
 
 export const count = 145574;
@@ -154,6 +155,27 @@ export function quickQuery(index, query, reader, catalog, debates) {
   const ordered = [...options.values()].sort((a, b) => b.weight - a.weight);
   const best = ordered[0]?.weight;
   const selected = ordered.filter((o) => o.weight >= best * 0.76).slice(0, 3);
+  const glosses = sourceTerms(query);
+  // A precise Chinese concept sometimes has only a vague semantic anchor.
+  // Use the actual indexed work to seed retrieval in that case. Keep fully
+  // matched books, propositions and longer natural-language queries intact.
+  const requested = text
+    .replace(/^(?:请问|请解释|怎样理解|如何理解|什么是|什么叫|介绍一下)\s*/u, '')
+    .replace(/(?:是什么|是什么意思|的定义|的含义)$/u, '')
+    .trim();
+  const direct = glosses.find((x) => x.chinese.includes(requested));
+  if (direct && !(best >= 1.4)) {
+    const titles = titleSignals([direct]).titles;
+    if (index.docs.some((doc) => titles.has(normalize(doc.title)) && doc.size)) {
+      return {
+        glosses: [direct],
+        hints: [direct.zh],
+        topics: [],
+        keyword: direct.variants[0],
+        direct: true,
+      };
+    }
+  }
   const vector = new Float32Array(dims);
   for (const { id, weight } of selected) {
     const anchor = index.vectors.get(id);
@@ -163,6 +185,7 @@ export function quickQuery(index, query, reader, catalog, debates) {
   return {
     vector: selected.length ? vector : undefined,
     hints: selected.map((o) => o.label),
+    glosses,
     topics,
     keyword: selected.find((o) => o.keyword)?.keyword,
   };
@@ -187,9 +210,9 @@ function lookup(vector) {
 
 // English queries without an anchor use the titles and the per-passage term
 // index to choose seed passages. Expand these through their stored vectors.
-function lexical(index, query) {
+function lexical(index, query, titles) {
   const terms = [...english(query)].filter((w) => index.dictionary.has(w));
-  if (!terms.length) return null;
+  if (!terms.length && !titles.size) return null;
   const weights = new Float32Array(65536);
   for (const word of terms) {
     const id = index.dictionary.get(word);
@@ -199,7 +222,7 @@ function lexical(index, query) {
   let best = 0;
   for (const doc of index.docs) {
     const words = english(doc.title);
-    let bonus = 0;
+    let bonus = titles.has(normalize(doc.title)) ? 1 : 0;
     for (const term of terms)
       if (words.has(term)) bonus += weights[index.dictionary.get(term)] * 0.66;
     for (let i = doc.start; i < doc.start + doc.size; i++) {
@@ -232,9 +255,21 @@ function expand(index, scores) {
 
 export function rankCorpus(
   index,
-  { query = '', keyword = '', vector, source = '', document = -1, exclude = -1, limit = 120 } = {},
+  {
+    query = '',
+    keyword = '',
+    vector,
+    source = '',
+    document = -1,
+    exclude = -1,
+    limit = 120,
+    glosses,
+  } = {},
 ) {
-  const words = lexical(index, query + ' ' + keyword);
+  // A direct title gloss can rescue a query that lacks its own vector,
+  // e.g. 公民不服从 used to inherit the unrelated 服从 anchor.
+  const { titles, expansion } = titleSignals(glosses ?? sourceTerms(query));
+  const words = lexical(index, query + ' ' + keyword + ' ' + expansion, titles);
   const q = vector ?? (words && expand(index, words));
   if (!q || !Math.hypot(...q)) return [];
   const bank = lookup(q);
@@ -248,10 +283,11 @@ export function rankCorpus(
       doc.number === exclude
     )
       continue;
+    const titleBonus = titles.size && titles.has(normalize(doc.title)) ? 0.16 : 0;
     for (let i = doc.start; i < doc.start + doc.size; i++) {
       let score = 0;
       for (let j = 0, p = i * width; j < width; j++) score += bank[(j << 8) + bits[p + j]];
-      scores[i] = score + (words ? words[i] * (vector ? 0.055 : 0.17) : 0);
+      scores[i] = score + titleBonus + (words ? words[i] * (vector ? 0.055 : 0.17) : 0);
       order.push(i);
     }
   }

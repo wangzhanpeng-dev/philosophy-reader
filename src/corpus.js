@@ -1,3 +1,5 @@
+import { comparison } from './comparison.js';
+import { highlight, readingEvidence, neighbor, sourceTerms, termLabel } from './source-terms.js';
 import { isPassage } from './entry.js';
 import { localizeSources, pairChinese, excerptTranslator } from './corpus-chinese.js';
 import { chineseResults } from './chinese-results.js';
@@ -40,6 +42,11 @@ export function corpusPage({
   analyzeText,
 }) {
   const s = {
+    pool: [],
+    lens: 'all',
+    narrow: '',
+    feedback: new Map(),
+    glosses: [],
     mode: 'ideas',
     get browse() {
       return this.mode === 'catalog';
@@ -130,12 +137,18 @@ export function corpusPage({
         )
       : '';
   }
-  function open(text) {
+  function open(text, mode = 'ideas') {
     savedIdeas = returnPoint = null;
     const value = text.trim();
     Object.assign(s, {
-      mode: 'ideas',
+      mode: mode === 'passages' ? 'passages' : 'ideas',
       found: null,
+      filter: '',
+      glosses: [],
+      pool: [],
+      feedback: new Map(),
+      topics: [],
+      hints: [],
       query: value,
       source: '',
       doc: -1,
@@ -210,46 +223,201 @@ export function corpusPage({
     <p id="corpus-file-status" role="status">${localText ? '本机原文已连接。' : ''}</p></details></div>
     <div id="corpus-results" tabindex="-1" aria-label="语料检索结果">${results()}</div>
     <div class="corpus-about"><h2>关于这套语料</h2>
-    <p>索引来自 ${ext('https://github.com/gustavecortal/philosophical-search', 'Gustave Cortal · Philosophical Search')}，版本 ${snapshot}。6,581 个来源有段落，另有 5 个维基条目只收录在目录中。结果按语义和关键词相关性排序，默认跳过同一来源内重叠的段落。文本块编号沿用建库次序，从 1 开始显示，不能代替页码。</p>
+    <p>索引来自 ${ext('https://github.com/gustavecortal/philosophical-search', 'Gustave Cortal · Philosophical Search')}，版本 ${snapshot}。6,581 个来源有段落，另有 5 个维基条目只收录在目录中。结果按术语、语义和关键词相关性排序，最多显示 120 段，默认跳过同一来源内重叠的段落。文本块编号沿用建库次序，从 1 开始显示，不能代替页码。</p>
     <p>斯坦福哲学百科与互联网哲学百科仅提供出处、章节与索引词，正文请到原站阅读。维基百科与维基文库摘录按 ${ext('https://creativecommons.org/licenses/by-sa/4.0/', 'CC BY-SA 4.0')} 分享，已截短并整理空白。Standard Ebooks 与古登堡计划收录的版本在美国属公有领域。</p>
     <p>原句模型为 ${ext('https://huggingface.co/jinaai/jina-embeddings-v5-text-nano-retrieval', 'Jina AI · v5 nano retrieval')}，依 ${ext('https://creativecommons.org/licenses/by-nc/4.0/', 'CC BY-NC 4.0')} 使用。${link('passages', null, '阅读中文导读与精选原文')}</p></div>
     </section>`;
   }
-  function card(doc, i, p) {
-    const url = p?.url ?? doc.url;
-    const wiki = isWiki(doc.source);
+  function highlightTerm(text) {
+    return highlight(text, s.glosses, h);
+  }
+
+  // Show what the current reader can actually check. The unordered term index
+  // and a document title must never be presented as quotations from the text.
+  function evidence(p) {
+    const restricted = isRestricted(p.doc.source);
+    const text = !restricted && excerpts?.[p.row];
+    const zh = text && translator.get(p.row);
+    const hits = readingEvidence(p, text, s.glosses);
+    const matched = hits
+      .slice(0, 4)
+      .map(
+        (hit) =>
+          `<span>${hit.field} · ${hit.zh ? h(hit.zh) + ' ' : ''}<span lang="en">${h(hit.sample)}</span></span>`,
+      )
+      .join('');
+    const title = text ? '英文摘录' : restricted ? '章节与索引' : '暂缺摘录';
+    const info =
+      matched ||
+      (!s.glosses.length
+        ? s.seed != null
+          ? '按段落相似度推荐'
+          : ''
+        : '当前可见内容中未找到对应原词');
+    const words = p.terms.filter((word) => termLabel(word));
+    const guide = words
+      .filter((word) => !hits.some((t) => t.sample.toLowerCase() === word))
+      .slice(0, 4);
+    const prompts = hits.find((x) => x.prompt)?.prompt;
+    return `<div class="src-evidence">
+      <div class="src-label"><b class="${text ? '' : 'src-meta'}">${title}</b>${info}</div>
+      ${text ? `<blockquote lang="en">${highlightTerm(text)}</blockquote><div class="cn-translation" role="status">${zh ? '本机试译 · ' + h(zh) : ''}</div>` : ''}
+      ${restricted ? `<p class="corpus-terms">索引词　<span lang="en">${p.terms.map(highlightTerm).join(' · ')}</span></p><p class="src-note">此来源仅有索引。需前往原站核对正文和作者立场。</p>` : ''}
+      ${guide.length ? `<div class="src-terms">索引词参考　${guide.map((word) => `<span>${h(termLabel(word))} · ${h(word)}</span>`).join('')}</div>` : ''}
+      ${prompts ? `<p class="src-guidance"><b>阅读提示</b>　${h(prompts)}</p>` : ''}
+      </div>`;
+  }
+  function rowTools(p, inContext = false) {
+    const text = !isRestricted(p.doc.source) && excerpts?.[p.row];
+    const zh = text && translator.get(p.row);
+    const wiki = isWiki(p.doc.source);
+    const url = p.url;
     const history =
-      doc.source === 'wikipedia'
+      p.doc.source === 'wikipedia'
         ? 'https://en.wikipedia.org/w/index.php?title=' +
-          encodeURIComponent(doc.title) +
+          encodeURIComponent(p.doc.title) +
           '&action=history'
         : url.split('#')[0] + '?action=history';
-    const source = providers[doc.source];
-    const terms = p?.terms.slice(-6);
-    const text = p && excerpts?.[p.row];
-    const pairedView = p && paired.get(p.row);
-    const zh = text && translator.get(p.row);
-    const other = pairedView && lookup.people.get(pairedView.author);
-
-    return `<article class="corpus-card">
-      <div class="corpus-n">${String(i + 1).padStart(2, '0')}</div><div>
-      <div class="category">${source} <span>·</span> ${p ? range(p) : doc.size ? number(doc.size) + ' 段' : '仅目录'}</div>
-      <h3><a rel="noreferrer noopener" target="_blank" href="${h(url)}">${doc.zhTitle ? `<span class="zh-title">${h(doc.zhTitle)}</span> ` : ''}<span lang="en">${h(doc.title)}</span></a></h3>
-      <p class="corpus-author">${doc.zhAuthor ? h(doc.zhAuthor) + ' · ' : ''}<span lang="en">${h(byline(doc))}</span></p>
-      ${p?.parts.length ? `<p class="corpus-path" lang="en">${h(p.parts.join('　›　'))}</p>` : ''}
-      ${pairedView ? `<aside class="cn-companion"><span>中文对读 · 另见 ${link('thinker', other.id, other.name)}</span><p>${h(pairedView.claim)}</p>${link('view', pairedView.id, pairedView.title + ' →')}</aside>` : ''}
-      ${text ? `<blockquote lang="en">${h(text)}</blockquote><div class="cn-translation" role="status">${zh ? '本机试译 · ' + h(zh) : ''}</div>` : ''}
-      ${p && isRestricted(doc.source) ? `<p class="corpus-terms">${terms.length ? '索引词　<span lang="en">' + h(terms.join(' · ')) + '</span>' : ''}</p>` : ''}
-      <div class="source-row">
-      ${ext(url, p?.parts.length ? '前往原文章节' : '打开来源')}
+    return `<div class="source-row">
+      ${ext(url, p.parts.length ? '前往原文章节' : '打开来源')}
+      ${!inContext && p.doc.size > 1 ? btn('context-' + p.row, '读前后文') : ''}
+      ${btn('cite-' + p.row, '复制本段出处')}
       ${text && !zh && translator.supported() ? btn('translate-' + p.row, '翻译摘录') : ''}
-      ${p ? btn('like-' + p.row, '找相似段落') : ''}
-      ${doc.size && s.doc !== doc.number ? btn('doc-' + doc.number, '在此来源中查找') : ''}
-      ${p && localText ? btn('text-' + p.row, '展开本机原文') : ''}
+      ${inContext ? '' : btn('like-' + p.row, '找相似段落')}
+      ${!inContext && p.doc.size && s.doc !== p.doc.number ? btn('doc-' + p.doc.number, '在此来源中查找') : ''}
+      ${localText ? btn('text-' + p.row, '展开本机原文') : ''}
       </div>
-      ${p ? `<div id="local-${p.row}"></div>` : ''}
-      ${wiki && text ? `<p class="corpus-credits">${source}贡献者 · 节选　${ext(history, '修订记录')} · ${ext('https://creativecommons.org/licenses/by-sa/4.0/', 'CC BY-SA 4.0')}</p>` : ''}
+      <div class="src-copy" role="status"></div>
+      <div class="src-local"></div>
+      ${wiki && text ? `<p class="corpus-credits">${providers[p.doc.source]}贡献者 · 节选　${ext(history, '修订记录')} · ${ext('https://creativecommons.org/licenses/by-sa/4.0/', 'CC BY-SA 4.0')}</p>` : ''}`;
+  }
+
+  function sourcePath(p) {
+    return p?.parts.length
+      ? `<p class="corpus-path" lang="en">${p.parts.map(highlightTerm).join('　›　')}</p>`
+      : '';
+  }
+
+  // A role may be stated only for an editorial view explicitly linked to
+  // a debate. We don't assign a polarity to the retrieved English excerpt.
+  function chineseCompanion(view) {
+    if (!view) return '';
+    const author = lookup.people.get(view.author);
+    const related = s.topics?.map(({ item: t }) => comparison(t, view.id)).find(Boolean);
+    const ref = lookup.books.get(view.book);
+    return `<aside class="cn-companion">
+      <span>中文对读 · ${link('thinker', author.id, author.name)}${ref ? ' · ' + link('book', ref.id, '《' + ref.title + '》') : ''}</span>
+      <p>${h(view.claim)}</p>
+      ${
+        related
+          ? `<details class="src-reason">
+        <summary>这条中文观点如何参与辩论？</summary>
+        <p>待检验的主张　${h(related.position.claim)}</p>
+        <p><b>${h(related.role)}</b>　${h(related.own.why)}</p>
+        <p class="src-note">这个判断只针对中文观点，英文来源的立场需单独核对。</p>
+        <a class="text-link" href="${h(related.href)}">对照支持与质疑 →</a></details>`
+          : ''
+      }
+      ${link('view', view.id, view.title + ' →')}</aside>`;
+  }
+
+  function card(doc, i, p) {
+    const url = p?.url ?? doc.url;
+    const source = providers[doc.source];
+    const pairedView = p && paired.get(p.row);
+    const mark = p && s.feedback.get(p.row);
+    return `<article class="corpus-card" ${p ? 'data-source-anchor="' + p.row + '"' : ''}>
+      <div class="corpus-n">${String(i + 1).padStart(2, '0')}</div><div>
+      <div class="category">${source} <span>·</span> ${p ? '<span class="src-block">' + range(p) + '</span>' : doc.size ? number(doc.size) + ' 段' : '仅目录'}</div>
+      <h3><a rel="noreferrer noopener" target="_blank" href="${h(url)}">${doc.zhTitle ? `<span class="zh-title">${h(doc.zhTitle)}</span> ` : ''}<span lang="en">${p ? highlightTerm(doc.title) : h(doc.title)}</span></a></h3>
+      <p class="corpus-author">${doc.zhAuthor ? h(doc.zhAuthor) + ' · ' : ''}<span lang="en">${p ? highlightTerm(byline(doc)) : h(byline(doc))}</span></p>
+      ${
+        p
+          ? `<div class="src-primary" data-row-id="${p.row}">${sourcePath(p)}
+      ${evidence(p)}
+      ${chineseCompanion(pairedView)}
+      ${rowTools(p)}
+      ${
+        s.pool.length
+          ? `<div class="src-feedback" role="group" aria-label="标记本段与问题的关联">本次检索
+        <button type="button" class="text-link" data-library="useful-${p.row}" aria-pressed="${mark === 'useful'}">有帮助</button>
+        <button type="button" class="text-link" data-library="skip-${p.row}" aria-pressed="${mark === 'skip'}">不相关</button>
+      </div>`
+          : ''
+      }</div><div class="src-neighbor" tabindex="-1" hidden></div>`
+          : `<div class="source-row">${ext(url, '打开来源')}${doc.size ? btn('doc-' + doc.number, '在此来源中查找') : ''}</div>`
+      }
       </div></article>`;
+  }
+
+  function showContext(card, row) {
+    const anchor = Number(card.dataset.sourceAnchor);
+    const p = neighbor(index, anchor, row - anchor);
+    if (!p) return;
+    const sheet = card.querySelector('.src-neighbor');
+    card.querySelector('.src-block').textContent = range(p);
+    card.querySelector('h3 a').href = p.url;
+    const pos = p.row - p.doc.start;
+    const word = p.row === anchor ? '命中段' : p.row < anchor ? '上文' : '下文';
+    const jump = (to, label, enabled) =>
+      `<button type="button" data-library="context-${to}" ${enabled ? '' : 'disabled'}>${label}</button>`;
+    card.querySelector('.src-primary').hidden = true;
+    sheet.hidden = false;
+    sheet.innerHTML = `<div data-row-id="${row}"><div class="src-toolrow"><b>${word} · 第 ${pos + 1} / ${p.doc.size} 段</b>${btn('closecontext', '收起上下文')}</div>
+      <div class="src-context-actions">${jump(row - 1, '← 上一段', pos > 0)}${jump(anchor, '回到命中段', row !== anchor)}${jump(row + 1, '下一段 →', pos + 1 < p.doc.size)}</div>
+      <div class="src-note">${range(p)} · 按本来源的建库顺序排列，相邻内容可能有重叠。</div>
+      ${sourcePath(p)}${evidence(p)}${rowTools(p, true)}</div>`;
+    sheet.focus({ preventScroll: true });
+    sheet.scrollIntoView({ block: 'nearest' });
+  }
+
+  function lens() {
+    if (!s.pool.length || s.browse || s.chinese) return '';
+    const gloss = s.glosses
+      .filter((g) => g.zh)
+      .map(
+        (g) =>
+          `<span class="src-key">${h(g.zh)} · <span lang="en">${h(g.variants[0])}</span></span>`,
+      )
+      .join('　');
+    const filters = [
+      ['all', '全部'],
+      ['read', '有摘录'],
+      ['useful', '有帮助'],
+      ['skip', '不相关'],
+    ];
+    return `<section class="src-lens" aria-label="筛选当前检索结果">
+     ${gloss ? `<p><b>术语对照</b>　${gloss}</p>` : ''}
+     <p class="small-note">标记显示可见材料中出现的原词。术语或语义相近不能证明作者赞同，中文对读与原文可能出自不同作者。</p>
+     <div class="src-toolrow"><div class="src-options" role="group" aria-label="筛选结果">${filters.map(([id, label]) => `<button type="button" data-library="lens-${id}" aria-pressed="${s.lens === id}">${label}</button>`).join('')}</div>
+     <label class="src-filter">筛选<input type="search" id="source-filter" value="${h(s.narrow)}" placeholder="作者、书名或章节"></label></div>
+     <small class="src-count">当前显示 ${s.rows.length} / ${s.pool.length} 段 · 标记仅在本机本次检索有效</small>
+     </section>`;
+  }
+
+  function filterPool() {
+    const needle = s.narrow
+      .toLowerCase()
+      .normalize('NFKC')
+      .replace(/[^\p{L}\p{N}]+/gu, ' ')
+      .trim()
+      .split(/\s+/u);
+    s.rows = s.pool.filter((p) => {
+      if (s.lens === 'read' && isRestricted(p.doc.source)) return false;
+      if (['useful', 'skip'].includes(s.lens) && s.feedback.get(p.row) !== s.lens) return false;
+      const fields =
+        p.doc.search +
+        ' ' +
+        p.doc.zhSearch +
+        ' ' +
+        p.parts
+          .join(' ')
+          .toLowerCase()
+          .normalize('NFKC')
+          .replace(/[^\p{L}\p{N}]+/gu, ' ');
+      return needle.every((t) => fields.includes(t));
+    });
+    s.page = 0;
   }
   function results() {
     if (s.busy) return `<div class="corpus-notice" role="status">${h(s.busy)}</div>`;
@@ -291,11 +459,12 @@ export function corpusPage({
     return `<div class="corpus-summary"><div><h2>${s.browse ? number(n) + ' 个来源' : docMode ? '按原文顺序阅读' : '相关段落'}</h2>
       <p>${h(hint + labels)}${s.seed !== null ? '　' + btn('original', '回到原检索') : ''}</p></div>
       ${!s.browse && n ? btn('download', '导出本页出处', 'outline') : ''}</div>
-      ${!s.browse && n ? '<p class="small-note">“中文对读”推荐同题观点，与英文摘录的作者和立场可能不同。' + (docMode ? '' : '首屏优先列出不同来源，最多展示 120 段。') + '</p>' : ''}
+      ${lens()}
+      ${docMode ? '<p class="small-note">全文索引按来源顺序排列，英文摘录只显示每段的一部分。</p>' : ''}
       ${s.topics?.length ? '<div class="source-row corpus-related"><b>比较正反观点</b>' + s.topics.map(({ item: t }) => link('topic', t.id, t.question)).join('') + '</div>' : ''}
       ${!s.browse && n && translator.supported() ? '<p class="small-note">可用浏览器在本机翻译英文摘录。首次使用可能需要下载语言包，译文仅供参考。</p>' : ''}
       ${s.message ? `<p class="small-note">${h(s.message)} ${s.message.includes('暂不可用') ? btn('retry', '重试加载摘录') : ''}</p>` : ''}
-      ${!n ? `<div role="status" class="corpus-notice">${s.browse ? '当前来源下没有符合条件的标题或作者。部分标题暂只收录英文，可换用英文或取消筛选。' : model ? '没有相关结果，请换个问法或取消筛选。' : '没有找到可靠的检索线索。可换用英文术语、在来源目录查找，或' + btn('explain', '启用多语原句检索') + '。'}</div>` : ''}
+      ${!n ? `<div role="status" class="corpus-notice">${s.pool.length ? '没有符合筛选的段落。' + btn('unfilter', '显示全部') : s.browse ? '当前来源下没有符合条件的标题或作者。部分标题暂只收录英文，可换用英文或取消筛选。' : model ? '没有相关结果，请换个问法或取消筛选。' : '没有找到可靠的检索线索。可换用英文术语、在来源目录查找，或' + btn('explain', '启用多语原句检索') + '。'}</div>` : ''}
       <div class="corpus-list">${s.rows
         .slice(start, start + perPage)
         .map((row, i) => (s.browse ? card(row, start + i) : card(row.doc, start + i, row)))
@@ -311,7 +480,14 @@ export function corpusPage({
   function paint(move = false) {
     const dest = get('corpus-results');
     if (!dest) return;
+    const field = get('source-filter');
+    const caret =
+      field && field === document.activeElement ? [field.selectionStart, field.selectionEnd] : null;
     dest.innerHTML = results();
+    if (caret && get('source-filter')) {
+      get('source-filter').focus({ preventScroll: true });
+      get('source-filter').setSelectionRange(...caret);
+    }
     if (move) {
       dest.focus({ preventScroll: true });
       dest.scrollIntoView({ block: 'start' });
@@ -336,6 +512,9 @@ export function corpusPage({
       seed: null,
       message: '',
       hints: [],
+      pool: [],
+      glosses: [],
+      feedback: new Map(),
     });
   }
   function catalogRows() {
@@ -371,10 +550,11 @@ export function corpusPage({
       if (id === ticket) paint();
     } else paint(move);
   }
-  async function run(move = false, page = 0) {
+  async function run(move = false, page = 0, restoreLens = null) {
     const id = ++ticket;
     const text = s.query.trim();
     s.page = 0;
+    Object.assign(s, { pool: [], glosses: [], lens: 'all', narrow: '', feedback: new Map() });
     s.hints = [];
     s.topics = [];
     activeViews = [];
@@ -442,8 +622,12 @@ export function corpusPage({
           q = { ...quick, query: text };
         }
         if (id !== ticket) return;
-        s.rows = rankCorpus(index, { ...q, source: s.source, document: s.doc });
-        const cn = s.seed === null ? reader.chinese(text) : null;
+        s.glosses = s.seed === null ? (q.glosses ?? sourceTerms(text)) : [];
+        if (q.direct) s.caption = '按中英术语检索';
+        s.pool = rankCorpus(index, { ...q, source: s.source, document: s.doc, glosses: s.glosses });
+        if (restoreLens) Object.assign(s, restoreLens);
+        filterPool();
+        const cn = s.seed === null && !q.direct ? reader.chinese(text) : null;
         activeViews = cn?.views ?? [];
         s.topics = (cn?.topics ?? []).slice(0, 2);
       }
@@ -514,8 +698,7 @@ export function corpusPage({
       refreshModel();
     }
   }
-  async function toggleText(row) {
-    const el = get('local-' + row);
+  async function toggleText(row, el) {
     if (!el || !localText) return;
     if (el.textContent) {
       el.textContent = '';
@@ -537,21 +720,35 @@ export function corpusPage({
       el.textContent = '无法读取该段，请核对本机语料版本。';
     }
   }
+  function citation(p) {
+    return [
+      [p.doc.zhTitle, p.doc.zhAuthor].filter(Boolean).join(' · '),
+      byline(p.doc),
+      title(p),
+      providers[p.doc.source] + ' · ' + range(p),
+      p.url,
+      'Philosophical Search ' + snapshot + ' · ' + p.doc.id + ' · #' + (p.row + 1),
+    ]
+      .filter(Boolean)
+      .join('\n');
+  }
+  async function copyCitation(row, el) {
+    const value = citation(index.passage(row));
+    try {
+      await navigator.clipboard.writeText(value);
+      el.textContent = '已复制作者、标题、文本块号、来源链接及索引编号。';
+    } catch {
+      el.innerHTML =
+        '<label>请手动复制本段出处<textarea rows="5" class="src-fallback" readonly></textarea></label>';
+      const box = el.querySelector('textarea');
+      box.value = value;
+      box.focus();
+      box.select();
+    }
+  }
   function exportPage() {
     const rows = s.rows.slice(s.page * perPage, (s.page + 1) * perPage);
-    const entries = rows.map((p) =>
-      [
-        [p.doc.zhTitle, p.doc.zhAuthor].filter(Boolean).join(' · '),
-        byline(p.doc),
-        title(p),
-        providers[p.doc.source] + ' · ' + range(p),
-        p.url,
-        'Philosophical Search ' + snapshot + ' · ' + p.doc.id + ' · #' + (p.row + 1),
-      ]
-        .filter(Boolean)
-        .join('\n'),
-    );
-    downloadText('哲学语料出处.txt', entries.join('\n\n'));
+    downloadText('哲学语料出处.txt', rows.map(citation).join('\n\n'));
   }
   main.addEventListener('keydown', (event) => {
     if (
@@ -576,6 +773,13 @@ export function corpusPage({
     run();
   });
   main.addEventListener('input', (event) => {
+    if (event.target.id === 'source-filter') {
+      if (event.isComposing) return;
+      s.narrow = event.target.value;
+      filterPool();
+      snippets(++ticket, false);
+      return;
+    }
     if (event.target.id !== 'corpus-query') return;
     s[s.browse ? 'filter' : 'query'] = event.target.value;
     if (s.browse && index) run();
@@ -616,6 +820,55 @@ export function corpusPage({
     if (!button) return;
     const op = button.dataset.library;
     const id = Number(op.split('-')[1]);
+    if (op.startsWith('lens-') || op === 'unfilter') {
+      if (op === 'unfilter') s.narrow = '';
+      s.lens = op === 'unfilter' ? 'all' : op.slice(5);
+      filterPool();
+      snippets(++ticket, false);
+      get('corpus-results')
+        ?.querySelector('[data-library="lens-' + s.lens + '"]')
+        ?.focus({ preventScroll: true });
+      return;
+    }
+    if (op.startsWith('context-')) {
+      showContext(button.closest('.corpus-card'), id);
+      return;
+    }
+    if (op === 'closecontext') {
+      const card = button.closest('.corpus-card');
+      const sheet = card.querySelector('.src-neighbor');
+      const p = index.passage(Number(card.dataset.sourceAnchor));
+      card.querySelector('.src-primary').hidden = false;
+      card.querySelector('.src-block').textContent = range(p);
+      card.querySelector('h3 a').href = p.url;
+      sheet.hidden = true;
+      sheet.replaceChildren();
+      card.querySelector('[data-library^="context-"]').focus({ preventScroll: true });
+      card.scrollIntoView({ block: 'nearest' });
+      return;
+    }
+    if (op.startsWith('cite-')) {
+      copyCitation(id, button.closest('[data-row-id]').querySelector('.src-copy'));
+      return;
+    }
+    if (op.startsWith('useful-') || op.startsWith('skip-')) {
+      const mark = op.split('-')[0];
+      if (s.feedback.get(id) === mark) s.feedback.delete(id);
+      else s.feedback.set(id, mark);
+      if (s.lens === 'useful' || s.lens === 'skip') {
+        const page = s.page;
+        filterPool();
+        if (page * perPage < s.rows.length) s.page = page;
+        snippets(++ticket, false);
+      } else {
+        for (const el of button.parentElement.querySelectorAll('button'))
+          el.setAttribute(
+            'aria-pressed',
+            String(el.dataset.library.split('-')[0] === s.feedback.get(id)),
+          );
+      }
+      return;
+    }
     if (op === 'back-cn' || (op === 'ideas' && savedIdeas)) return goBack();
     if (['ideas', 'catalog', 'passages'].includes(op)) {
       if (s.mode === op) return;
@@ -646,7 +899,13 @@ export function corpusPage({
       run();
     }
     if (op.startsWith('like-')) {
-      if (s.seed === null) original = { doc: s.doc, source: s.source, page: s.page };
+      if (s.seed === null)
+        original = {
+          doc: s.doc,
+          source: s.source,
+          page: s.page,
+          lens: { narrow: s.narrow, lens: s.lens, feedback: s.feedback },
+        };
       s.doc = -1;
       s.source = '';
       s.seed = id;
@@ -658,7 +917,7 @@ export function corpusPage({
       s.doc = original.doc;
       s.source = original.source;
       updateForm();
-      run(true, original.page);
+      run(true, original.page, original.lens);
     }
     if (op === 'explain') {
       const box = get('corpus-model-controls').querySelector('details');
@@ -691,7 +950,7 @@ export function corpusPage({
       }
     }
     if (op.startsWith('translate-')) {
-      const status = button.closest('article').querySelector('.cn-translation');
+      const status = button.closest('[data-row-id]').querySelector('.cn-translation');
       button.disabled = true;
       status.textContent = '准备在本机翻译…';
       translator
@@ -705,7 +964,8 @@ export function corpusPage({
           button.disabled = false;
         });
     }
-    if (op.startsWith('text-')) toggleText(id);
+    if (op.startsWith('text-'))
+      toggleText(id, button.closest('[data-row-id]').querySelector('.src-local'));
   });
   return {
     page,

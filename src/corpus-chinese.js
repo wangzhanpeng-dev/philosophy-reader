@@ -1,4 +1,5 @@
 import glossary from '../data/corpus-zh.json' with { type: 'json' };
+import { termLabel } from './source-terms.js';
 import { fold } from './search.js';
 
 const key = (s) => fold(s).replace(/[^\p{L}\p{N}]/gu, '');
@@ -16,7 +17,7 @@ export function localizeSources(index, catalog) {
     add(titles, en, zh);
   for (const doc of index.docs) {
     const title = key(stripped(doc.title));
-    doc.zhTitle = titles.get(title) ?? names.get(title) ?? '';
+    doc.zhTitle = titles.get(title) ?? names.get(title) ?? termLabel(stripped(doc.title));
     doc.zhAuthor = names.get(key(doc.author)) ?? '';
     doc.zhSearch = key(doc.zhTitle + ' ' + doc.zhAuthor);
   }
