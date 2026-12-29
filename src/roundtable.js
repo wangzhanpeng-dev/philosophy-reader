@@ -77,7 +77,17 @@ export function panelFor(topic, side, lookup) {
     const p = topic.positions[side];
     const rows = [...p.support.map((e) => [e, '支持']), ...p.oppose.map((e) => [e, '质疑'])];
     rows.sort(([a], [b]) => Number(a.part === '适用范围') - Number(b.part === '适用范围'));
-    for (const [e, label] of rows) {
+    // A single author can supply arguments on both sides. Reserve two distinct
+    // seats for a real disagreement before filtering out duplicate speakers.
+    const loc = ([edge]) => lookup.views.get(edge.view).author;
+    const pair = rows.flatMap((a) =>
+      a[1] === '支持' && a[0].part !== '适用范围'
+        ? rows
+            .filter((b) => b[1] === '质疑' && b[0].part !== '适用范围' && loc(a) !== loc(b))
+            .map((b) => [a, b])
+        : [],
+    )[0];
+    for (const [e, label] of [...(pair ?? []), ...rows]) {
       const v = lookup.views.get(e.view);
       const role = e.part === '适用范围' ? '限定范围' : label + e.part;
       append(e.view, {

@@ -15,6 +15,12 @@ test('V19 every question, orientation and the special panel have distinct reader
     for (const side of [0, 1]) {
       const seats = panelFor(t, side, lookup);
       assert(seats.length >= 2, t.id);
+      if (t.positions)
+        for (const role of ['支持', '质疑'])
+          assert(
+            seats.slice(0, 6).some((x) => x.role.startsWith(role)),
+            t.id + '/' + side,
+          );
       assert.equal(new Set(seats.map((x) => x.person.id)).size, seats.length);
       for (const x of seats) assert(x.ref && x.v.claim && x.reply && x.ask && x.role, t.id);
     }
