@@ -1,3 +1,4 @@
+import { readingRoute } from './reading-tools.js';
 import { comparisonsFor } from './questions.js';
 // Store only the deliberately chosen claim and the reader's own note.
 // Full submissions, retrieval results and inferred positions are never logged.
@@ -17,6 +18,7 @@ export function createJournal({ h, link, lookup }) {
     r.at > 0 &&
     r.at < 8640000000000000 &&
     options.includes(r.position) &&
+    (r.origin === undefined || (!r.topic && !r.view && readingRoute(r.origin))) &&
     (r.topic
       ? lookup.topics.has(r.topic) && [0, 1].includes(r.side)
       : r.view
@@ -134,6 +136,7 @@ export function createJournal({ h, link, lookup }) {
         : { claim: data.get('claim')?.trim() };
     const r = {
       ...dest,
+      ...(f.dataset.origin ? { origin: f.dataset.origin } : {}),
       at: Date.now(),
       id: Date.now().toString(36) + '-' + Math.random().toString(36).slice(2),
       position: data.get('position'),
@@ -275,9 +278,14 @@ export function createJournal({ h, link, lookup }) {
                       new Date(x.at).toLocaleString('zh-CN', { hour12: false }) +
                       '</time> <span class="role">' +
                       h(x.position) +
-                      '</span><p>' +
+                      '</span><p class="annotated-quote">' +
                       h(thesis(x)) +
                       '</p>' +
+                      (x.origin
+                        ? '<a class="text-link" data-return-quote href="' +
+                          h(x.origin) +
+                          '">返回批注出处 →</a>'
+                        : '') +
                       (x.note ? '<p class="own-note">' + h(x.note) + '</p>' : '') +
                       '<button type="button" data-remove="' +
                       x.id +
@@ -307,7 +315,7 @@ export function createJournal({ h, link, lookup }) {
         ? { topic: r.topic, side: r.side }
         : r.view
           ? { view: r.view }
-          : { claim: r.claim };
+          : { claim: r.claim, ...(r.origin ? { origin: r.origin } : {}) };
       added.push({ ...ref, id: r.id, at: r.at, position: r.position, note: r.note });
     }
     save([...added, ...rows].sort((a, b) => b.at - a.at));

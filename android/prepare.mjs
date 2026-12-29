@@ -27,8 +27,8 @@ for(const id of ['explore','compare','atlas','guides','journal']){
   const open=`<a data-tab="${id}" href="#/${id}">`;
   swap(open,open+'<span>'+svg(id)+'</span>');
 }
-swap('<nav aria-label="主导航">',`<div class="header-tools"><a href="#/corpus">${svg('search',20)}语料检索</a><a href="#/journal/saved" aria-label="我的收藏">${svg('journal',20)}</a></div><nav aria-label="主导航">`);
-swap('哲思图谱</span>\n    <details>', '哲思图谱<small class="android-version">Android · 15.0.0</small></span>\n    <details>');
+swap('<nav aria-label="主导航">',`<div class="header-tools"><a href="#/corpus" aria-label="语料检索">${svg('search',20)}语料检索</a><a href="#/journal/saved" aria-label="我的收藏">${svg('journal',20)}</a></div><nav aria-label="主导航">`);
+swap('哲思图谱</span>\n    <details>', '哲思图谱<small class="android-version">Android · 22.0.0</small></span>\n    <details>');
 swap('</head>', '<style>'+css+'</style>\n<script>'+js+'</script>\n<script type="text/plain" id="atlas-license">'+license+'</script>\n</head>');
 swap(/  function downloadText\(name, contents, mime = "text\/plain"\) \{[\s\S]*?\n  \}/, '  function downloadText(name, contents) { window.atlasSave(name, contents); }');
 swap('首次检索约 20.8 MB，英文摘录另需约 7 MB。','应用已内置全库索引和摘录。');

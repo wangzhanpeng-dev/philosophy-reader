@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { setTimeout as pause } from 'node:timers/promises';
 import { JSDOM, VirtualConsole } from 'jsdom';
 
-const apk = process.argv[2] || fileURLToPath(new URL('./build/PhilosophyAtlas-v15.0.0.apk', import.meta.url));
+const apk = process.argv[2] || fileURLToPath(new URL('./build/PhilosophyAtlas-v22.0.0.apk', import.meta.url));
 const asset = name => execFileSync('unzip', ['-p', apk, 'assets/' + name], { maxBuffer: 64 << 20 });
 const bins = new Map();
 for (const file of ['index.bin', 'encoder.bin', 'excerpts.bin']) {
@@ -74,6 +74,8 @@ try {
   q('#read-form').requestSubmit();
   await until(() => q('.lane.support'));
   assert.equal(q('#piece').options.length, 2);
+  click('[data-mode="depth"]');
+  assert.equal(q('[data-depth-select]').options.length, 2);
   click('[data-mode="overview"]');
   assert.match(q('[data-line="0"] .names-support').textContent, /孟子/);
   assert.match(q('[data-line="0"] .names-oppose').textContent, /荀子/);
@@ -95,6 +97,36 @@ try {
   file('#notes-file', new Blob([downloads[2].text]));
   await until(() => q('.saved-item'));
   console.log('OK: five tabs, multi-claim analysis, opposing positions, three export messages, bookmark restore');
+  // Use only bundled pages and a synthetic position. A profile must never
+  // render merely because a saved judgment exists.
+  await navigate('#/concepts/desire');
+  assert(q('.cp-map') && q('.cp-columns'));
+  await navigate('#/systems/lacan');
+  assert(q('.sy-source a'));
+  await navigate('#/roundtable/sincerity/0');
+  assert.match(q('main').textContent, /模拟/);
+  assert.match(q('#rt-stage').textContent, /质疑/);
+  click('[data-rt-step="3"]');
+  assert(q('#rt-stage blockquote'));
+  await navigate('#/topic/nature/1');
+  const judgment = q('form[data-topic="nature"]');
+  judgment.elements.position[1].click();
+  judgment.requestSubmit();
+  await navigate('#/profile');
+  assert(!q('.growth'));
+  click('[data-recall="profile"]');
+  assert(q('.growth'));
+  await navigate('#/guides/art-of-loving');
+  click('#display-tools');
+  click('[data-value="night"]');
+  assert.equal(w.document.documentElement.dataset.theme, 'night');
+  click('#rd-focus');
+  assert(!q('#rd-exit').hidden);
+  click('#rd-exit');
+  assert.equal(w.localStorage.getItem('philosophy-atlas.resume.v1'), null);
+  await navigate('#/profile');
+  assert(!q('.growth'));
+  console.log('OK: argument view, concept and thinker links, simulated debate, profile consent and reading mode');
   await navigate('#/corpus');
   input('#corpus-query', '人有自由意志吗？');
   q('#corpus-form').requestSubmit();
@@ -106,6 +138,10 @@ try {
   assert.match(q('.corpus-card h3').textContent, /free will/i);
   assert.deepEqual(calls, ['/corpus/index.bin', '/corpus/excerpts.bin']);
   assert(!q('[data-library="model"]'));
+  assert.match(q('.src-lens').textContent, /自由意志.*Free will/i);
+  click('[data-library^="context-"]');
+  assert(q('.src-neighbor [data-row-id]'));
+  click('[data-library="closecontext"]');
   console.log('OK: Chinese ideas, offline corpus search, binary parity');
   if (process.env.JINA_WEIGHTS) {
     input('#corpus-query', '美德可以教吗？');

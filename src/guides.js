@@ -98,7 +98,7 @@ export function createGuides({ h, catalog, topics, main, journal, bookmark }) {
      .split(/\s*→\s*/)
      .map((place) => '<li>' + h(place) + '</li>')
      .join('')}</ol><p>译本的章名可能不同。下面的论证和例子是导读，阅读时请回到原文。</p></aside>
-   <article class="gd-text"><p class="category">核心问题</p><h2>${h(l.question)}</h2><ol>${l.steps.map((s) => '<li>' + h(s) + '</li>').join('')}</ol>
+   <article class="gd-text" data-lesson-view="${l.view}"><p class="category">核心问题</p><h2>${h(l.question)}</h2><ol>${l.steps.map((s) => '<li>' + h(s) + '</li>').join('')}</ol>
    <a href="#/view/${l.view}" class="text-link">相关观点 · ${h(v.title)} →</a>
    <section class="gd-case"><h3>放回日常</h3><p>${h(l.example)}</p><h3>试着反驳</h3><p>${h(l.objection)}</p>
    <a class="text-link" href="#/topic/${topic.id}">正反对读 · ${h(topic.question)}</a></section>

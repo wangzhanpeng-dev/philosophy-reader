@@ -1,6 +1,7 @@
-import {createRoundtable} from './roundtable.js';
-import {createSystems} from './systems.js';
-import { createConcepts,conceptLinks } from './concepts.js';
+import { createRoundtable } from './roundtable.js';
+import { createReadingTools } from './reading-tools.js';
+import { createSystems } from './systems.js';
+import { createConcepts, conceptLinks } from './concepts.js';
 import { createDepth, gapOf } from './depth.js';
 import { createAtlas } from './atlas.js';
 import { createGuides } from './guides.js';
@@ -138,12 +139,17 @@ const journal = createJournal({ h, link, lookup });
 const study = createStudy({ lookup, h, journal, announce, main });
 const { bookmark } = study;
 const learning = createLearning({ h, link, lookup, journal, study });
-const roundtable=createRoundtable({main,h,lookup,state,reader});
-const systems=createSystems({main,h,lookup});
-const concepts=createConcepts({main,h,lookup});
-function conceptNav(ids){
- const items=conceptLinks(ids).slice(0,5)
- return items.length?'<nav class="linked-concepts" aria-label="相关概念"><span>概念对读</span>'+items.map(item=>link('concepts',item.id,item.title)).join('')+'</nav>':''
+const roundtable = createRoundtable({ main, h, lookup, state, reader });
+const readingTools = createReadingTools({ main, h, state, reader, lookup, announce });
+const systems = createSystems({ main, h, lookup });
+const concepts = createConcepts({ main, h, lookup });
+function conceptNav(ids) {
+  const items = conceptLinks(ids).slice(0, 5);
+  return items.length
+    ? '<nav class="linked-concepts" aria-label="相关概念"><span>概念对读</span>' +
+        items.map((item) => link('concepts', item.id, item.title)).join('') +
+        '</nav>'
+    : '';
 }
 const atlas = createAtlas({ h, catalog, topics: debates, main });
 const guides = createGuides({ h, catalog, topics: debates, main, journal, bookmark });
@@ -262,7 +268,8 @@ function explorePage() {
  ${editor('explore')}
  <div class="quick-tries"><span>试一试</span>${samples.map((x) => `<button type="button" data-try="${h(x)}">${h(x)}</button>`).join('')}<button type="button" data-example="passage">整段示例</button></div></div>
  ${artwork()}</section>
- <nav class="start-links" aria-label="查阅资料">${link('topics', null, '哲学辩论') + link('concepts', null,'概念图谱') + link('ideas', null, '观点索引') + link('corpus', null, '中文观点与原文') + link('logic', null, '逻辑审查') + link('passages', null, '原典选读')}</nav>
+ <nav class="start-links" aria-label="查阅资料">${link('topics', null, '哲学辩论') + link('concepts', null, '概念图谱') + link('ideas', null, '观点索引') + link('corpus', null, '中文观点与原文') + link('logic', null, '逻辑审查') + link('passages', null, '原典选读')}</nav>
+ <div id="rd-continue" hidden></div>
  <section class="today-question"><a href="#/topic/${debates[Math.floor(Date.now() / 86400000) % debates.length].id}"><span>每日一问</span><strong>${h(debates[Math.floor(Date.now() / 86400000) % debates.length].question)}</strong><b aria-hidden="true">↗</b></a></section>
  <a class="rt-home" href="#/roundtable"><span class="rt-mark" aria-hidden="true"><i></i><i></i><i></i></span><span><b>哲学圆桌 · 6 个视角</b><strong>爱情是本能，还是自由的选择？</strong></span><span aria-hidden="true">↗</span></a>
  ${guides.home()}
@@ -287,7 +294,8 @@ function desk(logic = false) {
 }
 
 function resetReadout() {
-  roundtable.clear();dialogue.clear();
+  roundtable.clear();
+  dialogue.clear();
   state.sourceMap = null;
   state.sourceOffset = null;
   state.overview = false;
@@ -635,7 +643,8 @@ function topicIndex() {
     ' 个问题 · ' +
     debates.length * 2 +
     ' 项主张</p><h1>哲学辩论</h1><p class="intro">提出一个问题，或写下你的判断。选择相近的议题，比较双方的理由和适用范围。</p></div>' +
-    link('roundtable',null,'进入哲学圆桌，挑选参与者 →')+lab.searchBox() +
+    link('roundtable', null, '进入哲学圆桌，挑选参与者 →') +
+    lab.searchBox() +
     '<div class="topics-header"><h2>全部议题</h2>' +
     link('passages', null, '浏览原典选段') +
     '</div>' +
@@ -730,7 +739,8 @@ function authorPage(p) {
     '</p>' +
     '<div class="detail-actions">' +
     bookmark('thinker/' + p.id) +
-    link('systems',p.id,'思想体系与研读路径')+link('atlas', p.id, '关系图谱与人物对比') +
+    link('systems', p.id, '思想体系与研读路径') +
+    link('atlas', p.id, '关系图谱与人物对比') +
     corpusButton('person', '在语料库查找这位哲学家') +
     '</div>' +
     '</header><div class="detail-layout"><div><h2>主要观点 <small>' +
@@ -782,7 +792,8 @@ function bookPage(b) {
     '<div class="detail-layout"><div>' +
     (b.first ? detailBlock('从这里读起', b.first) : '') +
     (b.ask ? detailBlock('带着问题读', b.ask) : '') +
-    systems.book(b.id)+lab.byBook(b) +
+    systems.book(b.id) +
+    lab.byBook(b) +
     '<h2>书中的观点</h2><div class="stack">' +
     cited.map(viewSummary).join('') +
     '</div></div>' +
@@ -845,7 +856,8 @@ function viewPage(v) {
     '</div>' +
     '</header><div class="detail-layout"><div>' +
     detailBlock('怎样理解', v.reason) +
-    conceptNav([v.id])+lab.citation(v) +
+    conceptNav([v.id]) +
+    lab.citation(v) +
     journal.form({ view: v.id }) +
     (v.context ? detailBlock('进一步读', v.context) : '') +
     (v.limit ? detailBlock('适用范围', v.limit) : '') +
@@ -970,7 +982,7 @@ function topicAnalysis(t, side, context) {
     (context === 'result'
       ? '<p class="small-note scope-note">以下比较的是库内的相关主张。请核对原句与主张的范围是否一致。</p>'
       : '') +
-    conceptNav(t.positions.flatMap(p=>[...p.support,...p.oppose].map(e=>e.view)))+
+    conceptNav(t.positions.flatMap((p) => [...p.support, ...p.oppose].map((e) => e.view))) +
     '<fieldset class="position-select"><legend>' +
     (side === null ? '你想检验哪项主张？' : '当前对读的主张') +
     '</legend>' +
@@ -1002,7 +1014,11 @@ function topicAnalysis(t, side, context) {
       ? corpusButton('topic', entry ? '用当前主张查找语料' : '用这个问题查找语料')
       : '') +
     (entry
-      ? '<a class="text-link rt-link" href="#/roundtable/'+t.id+'/'+side+'">把这项主张带到圆桌 →</a><p class="small-note stance-key">以下是用哲学观点检验这项主张的导读。质疑可能只针对前提或推论，不代表作者否定整句话。</p>' +
+      ? '<a class="text-link rt-link" href="#/roundtable/' +
+        t.id +
+        '/' +
+        side +
+        '">把这项主张带到圆桌 →</a><p class="small-note stance-key">以下是用哲学观点检验这项主张的导读。质疑可能只针对前提或推论，不代表作者否定整句话。</p>' +
         lanes(entry.support, entry.oppose) +
         bookmark('topic/' + t.id + '/' + side) +
         journal.form({ topic: t.id, side }) +
@@ -1470,13 +1486,16 @@ function renderMatches() {
 function setActiveTab(type) {
   const tab =
     {
-      systems:'atlas',concepts:'atlas',thinker: 'atlas',
+      systems: 'atlas',
+      concepts: 'atlas',
+      thinker: 'atlas',
       thinkers: 'atlas',
       books: 'guides',
       profile: 'journal',
       sync: 'journal',
       review: 'journal',
-      roundtable:'compare',dialogue: 'compare',
+      roundtable: 'compare',
+      dialogue: 'compare',
       view: 'atlas',
       ideas: 'atlas',
       path: 'journal',
@@ -1506,7 +1525,9 @@ function render(move = false) {
     topic: [lookup.topics, topicPage],
   };
   let html, title;
-  const detail = ['topic', 'thinker', 'book', 'view', 'passages','concepts','systems'].includes(type);
+  const detail = ['topic', 'thinker', 'book', 'view', 'passages', 'concepts', 'systems'].includes(
+    type,
+  );
   if (!detail) {
     learning.leave();
     if (type !== 'corpus') library.leave();
@@ -1518,19 +1539,22 @@ function render(move = false) {
     const course = learning.page(id, parts()[2]);
     title = course.title;
     html = course.html;
-   }else if(type==='systems'){
-   html=systems.page(id);title='人物研读';
- }else if(type==='concepts'){
-   html=concepts.page(id);title='概念图谱';
- } else if (type === 'atlas') {
+  } else if (type === 'systems') {
+    html = systems.page(id);
+    title = '人物研读';
+  } else if (type === 'concepts') {
+    html = concepts.page(id);
+    title = '概念图谱';
+  } else if (type === 'atlas') {
     html = atlas.page(id);
     title = '思想图谱';
   } else if (type === 'guides') {
     const out = guides.page(id);
     html = out.html;
     title = out.title;
-  } else if(type==='roundtable'){
-    html=roundtable.page(id,parts()[2]);title='哲学圆桌';
+  } else if (type === 'roundtable') {
+    html = roundtable.page(id, parts()[2]);
+    title = '哲学圆桌';
   } else if (type === 'dialogue') {
     html = dialogue.page();
     title = '追问与分析';
@@ -1547,7 +1571,13 @@ function render(move = false) {
     html = state.report ? lab.logicPage(state.report) : desk(true);
     title = '逻辑审查';
   } else if (type === 'journal') {
-    html = learning.summary(recall.menu()) + study.collection() + journal.page();
+    html =
+      learning.summary(recall.menu()) +
+      (state.annotation && (id !== 'write' || state.noteDraft)
+        ? '<a class="text-link" href="#/journal/write">继续未保存的批注 →</a>'
+        : '') +
+      study.collection() +
+      journal.page();
     title = '我的学习';
   } else if (type === 'corpus') {
     html = library.page();
@@ -1598,14 +1628,28 @@ function render(move = false) {
     (back.length ? '<div class="return-links">' + back.join('') + '</div>' : '') + html;
   document.title = title + ' · 哲思图谱';
   setActiveTab(type);
+  readingTools.mount();
   document.getElementById('study-toast')?.remove();
-  if (type === 'journal' && id === 'write' && state.noteDraft) {
+  const draft = state.noteDraft || state.annotation;
+  if (type === 'journal' && id === 'write' && draft) {
     const f = main.querySelector('#notebook > .write-note .journal-form');
     f.closest('details').open = true;
-    f.elements.claim.value = state.noteDraft.claim;
-    f.elements.note.value = state.noteDraft.note;
+    f.elements.claim.value = draft.claim;
+    if (draft.origin) {
+      f.dataset.origin = draft.origin;
+      f.elements.claim.readOnly = true;
+      f.elements.claim.closest('label').hidden = true;
+      f.insertAdjacentHTML(
+        'afterbegin',
+        '<p class="category">批注 · 保存后可以返回原句</p><blockquote>' +
+          h(draft.claim) +
+          '</blockquote><button type="button" class="text-link" data-drop-annotation>放弃批注</button>',
+      );
+      if (draft.position) f.elements.position.value = draft.position;
+    }
+    f.elements.note.value = draft.note;
     state.noteDraft = null;
-    f.elements.claim.focus();
+    (draft.origin ? f.elements.note : f.elements.claim).focus({ preventScroll: true });
     f.scrollIntoView({ block: 'center' });
     return;
   }
@@ -1671,6 +1715,7 @@ function setChoices(side, context) {
     state.topicChoices.set(t.id, side);
     if (parts()[2] !== undefined) location.replace(url('topic', t.id) + '/' + side);
     document.getElementById('topic-panel').innerHTML = topicAnalysis(t, side, 'topic');
+    readingTools.save();
   } else {
     const { topic } = selectedResult();
     if (!topic) return;
@@ -1715,6 +1760,7 @@ main.addEventListener('submit', (event) => {
   if (f.classList.contains('journal-form')) {
     event.preventDefault();
     if (journal.record(f) && page() === 'journal') {
+      if (f.dataset.origin) state.annotation = null;
       render(true);
       announce.textContent = '已添加记录';
     }
@@ -1754,7 +1800,7 @@ main.addEventListener('click', (event) => {
   const b = event.target.closest('button');
   if (!b) return;
   if (study.act(b)) return;
-  if(b.dataset.conceptQuery)return library.open(b.dataset.conceptQuery,'passages');
+  if (b.dataset.conceptQuery) return library.open(b.dataset.conceptQuery, 'passages');
   if (b.dataset.searchCorpus) {
     const id = parts()[1],
       t = lookup.topics.get(id);
@@ -1898,7 +1944,10 @@ function refreshList(pageNumber = 1) {
 main.addEventListener('input', (event) => {
   const note = event.target.closest('.journal-form');
   if (note) {
-    journal.remember(note);
+    if (note.dataset.origin && state.annotation) {
+      state.annotation.note = note.elements.note.value;
+      state.annotation.position = note.elements.position.value;
+    } else journal.remember(note);
     return;
   }
   if (event.target.id === 'saved-search') return study.search(event.target.value);
@@ -1978,6 +2027,11 @@ main.addEventListener('change', (event) => {
 main.addEventListener('click', (event) => {
   const b = event.target.closest('button, .source-text [role=button]');
   if (!b) return;
+  if (b.hasAttribute('data-drop-annotation')) {
+    state.annotation = null;
+    render(true);
+    return;
+  }
   if (b.dataset.try) {
     document.getElementById('passage').value = b.dataset.try;
     state.intent = 'auto';

@@ -6,7 +6,7 @@ out="$root/build"
 bt="${ATLAS_BUILD_TOOLS:-${ANDROID_HOME:-}/build-tools/35.0.0}"
 jar="${ATLAS_ANDROID_JAR:-${ANDROID_HOME:-}/platforms/android-35/android.jar}"
 keys="${ATLAS_SIGNING_DIR:?Set ATLAS_SIGNING_DIR to a private directory outside the checkout}"
-name="PhilosophyAtlas-v15.0.0.apk"
+name="PhilosophyAtlas-v22.0.0.apk"
 for f in "$bt"/{aapt2,zipalign,d8,apksigner} "$jar" "$keys/atlas-release.p12" "$keys/atlas.pass"; do
     if [[ ! -f "$f" ]]; then echo "Missing: $f" >&2;exit 1;fi
 done
