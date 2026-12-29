@@ -1,0 +1,141 @@
+.scene .growth h2:first-child {
+  margin-top: 0;
+}
+.growth .growth-modes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding: 4px;
+  gap: 3px;
+  background: var(--mint);
+  border-radius: 12px;
+  margin: 1rem 0;
+}
+.growth-modes button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  padding: 0.55rem 0.2rem;
+  line-height: 1.4;
+  color: var(--green);
+  font-weight: 600;
+  min-height: 42px;
+  gap: 0.3rem;
+  border-radius: 9px;
+}
+.growth-modes button[aria-pressed='true'] {
+  background: var(--green);
+  color: var(--panel);
+}
+.growth-modes button b {
+  font-size: 0.85rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.growth h3 {
+  margin: 0.9rem 0 0.25rem;
+  font-family: var(--serif);
+  font-size: 1.18rem;
+  line-height: 1.55;
+}
+.growth .growth-track {
+  padding: 0;
+  margin: 1.2rem 0 0.45rem 0.42rem;
+  list-style: none;
+}
+.growth-event {
+  position: relative;
+  padding-left: 1.25rem;
+}
+.growth-event:not(:last-child) {
+  padding-bottom: 1.15rem;
+  border-left: 1px solid var(--line);
+}
+.growth-event::before {
+  content: '';
+  position: absolute;
+  left: -0.34rem;
+  top: 0.45rem;
+  width: 0.55rem;
+  height: 0.55rem;
+  border: 1px solid var(--green);
+  border-radius: 100%;
+  background: var(--panel);
+}
+.growth-event:first-child::before {
+  background: var(--green);
+  box-shadow: 0 0 0 4px var(--mint);
+}
+.growth-event[data-growth-changed]::before {
+  background: var(--terracotta);
+  border-color: var(--terracotta);
+}
+.growth-event time {
+  display: inline-block;
+  color: var(--sub);
+  font-size: 0.87rem;
+  margin-right: 0.8rem;
+}
+.growth-event b {
+  display: inline-block;
+  color: var(--green);
+  font-size: 0.94rem;
+}
+.growth-event[data-growth-changed] b {
+  color: var(--terracotta);
+}
+.growth .growth-event p,
+.growth .growth-current p {
+  margin: 0.22rem 0 0;
+  line-height: 1.7;
+}
+.growth .growth-event p a {
+  font-weight: 400;
+  color: var(--ink);
+  min-height: auto;
+  line-height: 1.7;
+  display: inline;
+}
+.growth .growth-event p a:hover {
+  text-decoration: underline;
+}
+.growth-current {
+  padding: 0.9rem 1rem;
+  border-radius: 12px;
+  background: var(--mint);
+}
+.growth-reading {
+  padding: 0.9rem 0;
+  border-bottom: 1px solid var(--line);
+}
+.growth-reading > b {
+  color: var(--sub);
+  font-weight: 600;
+  font-size: 0.86rem;
+}
+.growth .growth-reading .text-link,
+.growth .growth-pairs p a {
+  display: inline;
+  min-height: 0;
+}
+.growth .growth-reading p {
+  margin: 0.4rem 0;
+}
+.growth .growth-controls summary {
+  font-weight: 500;
+}
+.growth #growth-question {
+  max-width: 100%;
+  text-overflow: ellipsis;
+}
+@media (max-width: 405px) {
+  .growth .growth-modes button {
+    font-size: 0.88rem;
+  }
+  .growth-event time {
+    display: block;
+  }
+  .growth .growth-path .flow {
+    gap: 0.2rem;
+  }
+}

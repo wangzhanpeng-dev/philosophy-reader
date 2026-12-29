@@ -1,4 +1,4 @@
-import { comparisonsFor } from './questions.js';
+import { initialGrowth, renderGrowth } from './growth.js';
 const day = 86400000,
   intervals = [1, 3, 7, 14, 30, 60, 120];
 const storeKey = 'philosophy-atlas.review.v1';
@@ -24,8 +24,10 @@ function acceptable([id, v]) {
   );
 }
 export function createRecall({ main, h, study, journal, lookup, progress, guides }) {
+  const win = main.ownerDocument.defaultView;
   const entries = () => JSON.parse(journal.serialize()).entries;
   const reviews = new Map();
+  const growthState = initialGrowth();
   let active = false,
     excluded = new Set(),
     manual = new Set(),
@@ -45,7 +47,7 @@ export function createRecall({ main, h, study, journal, lookup, progress, guides
   }
   function save() {
     try {
-      localStorage.setItem(storeKey, JSON.stringify([...reviews]));
+      win.localStorage.setItem(storeKey, JSON.stringify([...reviews]));
       persistence = true;
     } catch {
       persistence = false;
@@ -62,7 +64,7 @@ export function createRecall({ main, h, study, journal, lookup, progress, guides
     return n;
   }
   try {
-    const raw = JSON.parse(localStorage.getItem(storeKey) || '[]');
+    const raw = JSON.parse(win.localStorage.getItem(storeKey) || '[]');
     validate(raw);
     for (const [id, v] of raw) reviews.set(id, v);
   } catch {
@@ -137,7 +139,7 @@ export function createRecall({ main, h, study, journal, lookup, progress, guides
       .sort((a, b) => (reviews.get(a)?.due || 0) - (reviews.get(b)?.due || 0));
   function menu() {
     const n = due(deck()).length;
-    return `<nav class="study-actions" aria-label="长期学习"><a href="#/review">复习 <b>${n} 张待回顾</b></a><a href="#/profile">思想画像 <b>按需生成</b></a><a href="#/sync">账号与同步 <b>加密备份</b></a><a href="#/guides">经典精读 <b>已读 ${guides.ids.size} 本</b></a></nav>`;
+    return `<nav class="study-actions" aria-label="长期学习"><a href="#/review">复习 <b>${n} 张待回顾</b></a><a href="#/profile">思想画像 <b>按需回看变化</b></a><a href="#/sync">账号与同步 <b>加密备份</b></a><a href="#/guides">经典精读 <b>已读 ${guides.ids.size} 本</b></a></nav>`;
   }
   function review() {
     const rows = deck(),
@@ -159,15 +161,21 @@ export function createRecall({ main, h, study, journal, lookup, progress, guides
   }
   </div><p>${persistence ? '答对后间隔依次为 1、3、7、14、30、60、120 天。需要加强时，10 分钟后再试。到期后重新打开复习页即可。' : '当前无法保存复习进度，请先导出学习备份。'}</p></section>`;
   }
+  // Extract only source identifiers, timestamps and explicit choices.
+  const judgments = () =>
+    entries()
+      .filter((r) => ref(r))
+      .map(({ id, at, position, topic, side, view }) => ({ id, at, position, topic, side, view }))
+      .sort((a, b) => b.at - a.at);
   function profile() {
-    const rows = entries().filter((r) => ref(r)),
+    const rows = judgments(),
       opening = header(
         '我的思想画像',
         '只使用你明确保存的观点和立场。原始输入、笔记正文和未保存的练习不参与统计。',
       );
     if (!active || !rows.length)
       return `<section class="studio scene">${opening}<div class="studio-box"><h2>${rows.length ? '让观点有据可查' : '先记录一次判断'}</h2>
-   <p>${rows.length ? '本机有 ' + rows.length + ' 次可用判断。仅在本页展示，可逐条排除或停止。结果描述你对具体论证的态度，不推断人格或现实身份。' : '在一个辩题或观点下选择「记入我的思想」，留下自己的态度。自由笔记不会被归类。'}</p>
+   <p>${rows.length ? '本机有 ' + rows.length + ' 次可用判断。生成后可回看态度变化、待解问题与下一步阅读。仅在本页展示，可逐条排除或停止。结果描述你对具体论证的态度，不推断人格或现实身份。' : '在一个辩题或观点下选择「记入我的思想」，留下自己的态度。自由笔记不会被归类。'}</p>
    ${rows.length ? '<button class="button primary" data-recall="profile">同意在本机生成</button>' : '<a class="text-link" href="#/topics">选一个辩题 →</a>'}</div></section>`;
     const selected = rows.filter((r) => !excluded.has(r.id));
     const latest = new Map(),
@@ -227,13 +235,10 @@ export function createRecall({ main, h, study, journal, lookup, progress, guides
         return `<article><b>${h(topic?.field || lookup.people.get(v.author).group)} · ${r.position}</b><p><a href="#/${h(ref(r))}">${h(claim(r))}</a></p><small>${stamp(r.at)}${prev ? '　更早于 ' + stamp(prev.at) + ' ' + prev.position + '「' + h(claim(prev)) + '」' : ''}</small></article>`;
       })
       .join('');
-    const prompts = comparisonsFor([...latest.values()].map((r) => r.topic))
-      .map(([, , q]) => '<p>' + h(q) + '</p>')
-      .join('');
     return `<section class="studio scene">${opening}<button class="text-link" data-recall="stop">停止并清除本次画像</button>
-   <div class="studio-box"><h2>${latest.size} 个问题 · 最近的立场</h2>${lens}
-   <details><summary>核对或排除记录 · ${selected.length} / ${rows.length}</summary>${rows.map((r) => `<label class="record-switch"><input type="checkbox" data-include="${h(r.id)}" ${excluded.has(r.id) ? '' : 'checked'}>${stamp(r.at)}　${r.position}　${h(info(ref(r)).q)}</label>`).join('')}</details></div>
-   ${prompts ? '<div class="studio-box"><h2>放在一起，有没有张力？</h2>' + prompts + '</div>' : ''}
+   <details class="growth-controls"><summary>核对或排除记录 · ${selected.length} / ${rows.length}</summary>${rows.map((r) => `<label class="record-switch"><input type="checkbox" data-include="${h(r.id)}" ${excluded.has(r.id) ? '' : 'checked'}>${stamp(r.at)}　${r.position}　${h(info(ref(r)).q)}</label>`).join('')}</details>
+   <div id="growth-content">${renderGrowth(selected, lookup, h, growthState)}</div>
+   ${latest.size ? '<details class="studio-box"><summary>' + latest.size + ' 个问题 · 最近的立场</summary>' + lens + '</details>' : ''}
    ${
      agree.size || differ.size
        ? `<div class="studio-box"><p>每题只计算最新态度。赞同一个主张时列出直接支持与反驳的观点，反对时只列出受质疑的一方。作者名指向相关论证，不代表对其全部思想的态度。</p>${names(agree, '与你的判断相近')}${names(differ, '值得与之辩论')}
@@ -258,7 +263,29 @@ export function createRecall({ main, h, study, journal, lookup, progress, guides
        : ''
    }</section>`;
   }
+  function redrawGrowth(focus) {
+    const root = main.querySelector('#growth-content');
+    if (!active || !root) return;
+    const rows = judgments().filter((r) => !excluded.has(r.id));
+    root.innerHTML = renderGrowth(rows, lookup, h, growthState);
+    const control = root.querySelector(focus);
+    control?.focus({ preventScroll: true });
+    control?.scrollIntoView({ block: 'nearest' });
+  }
   main.addEventListener('change', (e) => {
+    if (!active) return;
+    if (e.target.id === 'growth-claim') {
+      growthState.path = e.target.value;
+      redrawGrowth('#growth-claim');
+      return;
+    }
+    if (e.target.id === 'growth-question') {
+      growthState.key = e.target.value;
+      growthState.path = '';
+      growthState.limit = initialGrowth().limit;
+      redrawGrowth('#growth-question');
+      return;
+    }
     if (!e.target.dataset.include) return;
     const k = e.target.dataset.include;
     if (e.target.checked) excluded.delete(k);
@@ -269,12 +296,29 @@ export function createRecall({ main, h, study, journal, lookup, progress, guides
     check.focus();
   });
   main.addEventListener('click', (e) => {
+    const change = e.target.closest('[data-growth-mode],[data-growth-go],[data-growth-older]');
+    if (change && active) {
+      if (change.hasAttribute('data-growth-older')) {
+        const start = growthState.limit;
+        growthState.limit += initialGrowth().limit;
+        redrawGrowth('.growth-event:nth-child(' + (start + 1) + ') a');
+      } else {
+        Object.assign(growthState, initialGrowth());
+        if (change.dataset.growthGo) growthState.key = change.dataset.growthGo;
+        else growthState.mode = change.dataset.growthMode;
+        redrawGrowth(
+          change.dataset.growthGo ? '#growth-question' : '[data-growth-mode][aria-pressed=true]',
+        );
+      }
+      return;
+    }
     const b = e.target.closest('[data-recall]');
     if (!b) return;
     const op = b.dataset.recall,
       id = b.dataset.key;
     if (op === 'profile' || op === 'stop') {
       active = op === 'profile';
+      Object.assign(growthState, initialGrowth());
       excluded.clear();
       main.innerHTML = profile();
     } else {
@@ -287,7 +331,7 @@ export function createRecall({ main, h, study, journal, lookup, progress, guides
       main.innerHTML = review();
     }
     main.focus();
-    window.scrollTo(0, 0);
+    win.scrollTo(0, 0);
   });
   return {
     profile,
@@ -298,6 +342,7 @@ export function createRecall({ main, h, study, journal, lookup, progress, guides
     },
     leave() {
       active = false;
+      Object.assign(growthState, initialGrowth());
       excluded.clear();
       manual.clear();
     },
