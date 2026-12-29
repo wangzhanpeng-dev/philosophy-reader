@@ -1,3 +1,4 @@
+import { createConcepts,conceptLinks } from './concepts.js';
 import { createDepth, gapOf } from './depth.js';
 import { createAtlas } from './atlas.js';
 import { createGuides } from './guides.js';
@@ -135,6 +136,11 @@ const journal = createJournal({ h, link, lookup });
 const study = createStudy({ lookup, h, journal, announce, main });
 const { bookmark } = study;
 const learning = createLearning({ h, link, lookup, journal, study });
+const concepts=createConcepts({main,h,lookup});
+function conceptNav(ids){
+ const items=conceptLinks(ids).slice(0,5)
+ return items.length?'<nav class="linked-concepts" aria-label="相关概念"><span>概念对读</span>'+items.map(item=>link('concepts',item.id,item.title)).join('')+'</nav>':''
+}
 const atlas = createAtlas({ h, catalog, topics: debates, main });
 const guides = createGuides({ h, catalog, topics: debates, main, journal, bookmark });
 const dialogue = createDialogue({
@@ -252,7 +258,7 @@ function explorePage() {
  ${editor('explore')}
  <div class="quick-tries"><span>试一试</span>${samples.map((x) => `<button type="button" data-try="${h(x)}">${h(x)}</button>`).join('')}<button type="button" data-example="passage">整段示例</button></div></div>
  ${artwork()}</section>
- <nav class="start-links" aria-label="查阅资料">${link('topics', null, '哲学辩论') + link('ideas', null, '观点索引') + link('corpus', null, '中文观点与原文') + link('logic', null, '逻辑审查') + link('passages', null, '原典选读')}</nav>
+ <nav class="start-links" aria-label="查阅资料">${link('topics', null, '哲学辩论') + link('concepts', null,'概念图谱') + link('ideas', null, '观点索引') + link('corpus', null, '中文观点与原文') + link('logic', null, '逻辑审查') + link('passages', null, '原典选读')}</nav>
  <section class="today-question"><a href="#/topic/${debates[Math.floor(Date.now() / 86400000) % debates.length].id}"><span>每日一问</span><strong>${h(debates[Math.floor(Date.now() / 86400000) % debates.length].question)}</strong><b aria-hidden="true">↗</b></a></section>
  ${guides.home()}
  ${learning.home()}
@@ -834,7 +840,7 @@ function viewPage(v) {
     '</div>' +
     '</header><div class="detail-layout"><div>' +
     detailBlock('怎样理解', v.reason) +
-    lab.citation(v) +
+    conceptNav([v.id])+lab.citation(v) +
     journal.form({ view: v.id }) +
     (v.context ? detailBlock('进一步读', v.context) : '') +
     (v.limit ? detailBlock('适用范围', v.limit) : '') +
@@ -959,6 +965,7 @@ function topicAnalysis(t, side, context) {
     (context === 'result'
       ? '<p class="small-note scope-note">以下比较的是库内的相关主张。请核对原句与主张的范围是否一致。</p>'
       : '') +
+    conceptNav(t.positions.flatMap(p=>[...p.support,...p.oppose].map(e=>e.view)))+
     '<fieldset class="position-select"><legend>' +
     (side === null ? '你想检验哪项主张？' : '当前对读的主张') +
     '</legend>' +
@@ -1458,7 +1465,7 @@ function renderMatches() {
 function setActiveTab(type) {
   const tab =
     {
-      thinker: 'atlas',
+      concepts:'atlas',thinker: 'atlas',
       thinkers: 'atlas',
       books: 'guides',
       profile: 'journal',
@@ -1493,7 +1500,7 @@ function render(move = false) {
     topic: [lookup.topics, topicPage],
   };
   let html, title;
-  const detail = ['topic', 'thinker', 'book', 'view', 'passages'].includes(type);
+  const detail = ['topic', 'thinker', 'book', 'view', 'passages','concepts'].includes(type);
   if (!detail) {
     learning.leave();
     if (type !== 'corpus') library.leave();
@@ -1505,7 +1512,9 @@ function render(move = false) {
     const course = learning.page(id, parts()[2]);
     title = course.title;
     html = course.html;
-  } else if (type === 'atlas') {
+   }else if(type==='concepts'){
+   html=concepts.page(id);title='概念图谱';
+ } else if (type === 'atlas') {
     html = atlas.page(id);
     title = '思想图谱';
   } else if (type === 'guides') {
@@ -1735,6 +1744,7 @@ main.addEventListener('click', (event) => {
   const b = event.target.closest('button');
   if (!b) return;
   if (study.act(b)) return;
+  if(b.dataset.conceptQuery)return library.open(b.dataset.conceptQuery,'passages');
   if (b.dataset.searchCorpus) {
     const id = parts()[1],
       t = lookup.topics.get(id);

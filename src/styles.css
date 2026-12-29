@@ -3837,3 +3837,13 @@ textarea#corpus-query {
     padding: 0.2rem 0.45rem;
   }
 }
+
+.linked-concepts{display:flex;gap:.45rem;flex-wrap:wrap;align-items:center;margin:.95rem 0}
+.linked-concepts span{font-size:.86rem;color:var(--sub);margin-right:.35rem}
+.linked-concepts a{font-size:.94rem;background:var(--mint);color:var(--green);text-decoration:none;line-height:1.6;padding:.36rem .8rem;border-radius:2rem}
+.linked-concepts a:hover{box-shadow:inset 0 0 0 1px var(--green)}
+body .at-index-links{flex-wrap:wrap;gap:0 1rem}
+@media(max-width:600px){
+ body .start-links{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));text-align:center}
+ body .start-links a,body .start-links a:nth-last-child(-n+2){grid-column:auto;letter-spacing:0;font-size:clamp(.77rem,3.7vw,.94rem);overflow-wrap:anywhere}
+}
