@@ -7,7 +7,7 @@ const rules = [
   ],
   [
     '充分保证',
-    /一定|必定|必然|保证|只要|肯定能|必将|注定|就能|绝对/u,
+    /一定(?!的|程度|财富|比例|数量|时间|金额|概率|条件|范围)|必定|必然|保证|只要|肯定能|必将|注定|就能|绝对/u,
     '设想前提满足、结论却不成立的例子。原句还能成立吗？',
   ],
   [
@@ -123,6 +123,7 @@ const response =
 export function examine(hit, text, topic = hit.item) {
   const source = hit.segment;
   const raw = source.text;
+  const denialOfReport = /(?:没|并没|从来没)有人(?:说|认为|主张)|谁也没有说/u.test(raw);
   const says =
     source.reported ||
     /(?:同事|朋友|家人|父母|老师|作者|书中)(?:认为|说|主张|觉得)|有人(?:说|认为)|他(?:们)?(?:说|认为)|她(?:们)?(?:说|认为)|据说|朋友说/u.test(
@@ -147,7 +148,7 @@ export function examine(hit, text, topic = hit.item) {
         ? '作者反对'
         : '作者赞同';
   const neg =
-    /不只是|不仅仅是|不一定|不必然|并非所有|不是所有|未必是|不等同于|不等于|不完全取决于|不可能|并非一定|不能保证|无法保证/.exec(
+    /没有证据|不能断定|无法确定|不只是|不仅仅是|不一定|不必然|并非所有|不是所有|未必|不等同于|不等于|不完全取决于|不可能|并非一定|不能保证|无法保证/.exec(
       raw,
     );
   const rule = rules.find(([, re]) => re.test(raw));
@@ -165,7 +166,11 @@ export function examine(hit, text, topic = hit.item) {
         : null;
   const note =
     probe?.[2] || (neg ? '注意否定的范围。否定一种必然性，仍然允许它偶尔发生。' : rule?.[2] || '');
-  const speaker = source.question ? '提问，未表态' : attitude || (says ? '转述，作者态度待定' : '');
+  const speaker = denialOfReport
+    ? '否认转述，作者态度待定'
+    : source.question
+      ? '提问，未表态'
+      : attitude || (says ? '转述，作者态度待定' : '');
   return {
     raw,
     marker,

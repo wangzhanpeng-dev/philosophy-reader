@@ -1,3 +1,4 @@
+import { createDepth, gapOf } from './depth.js';
 import { createAtlas } from './atlas.js';
 import { createGuides } from './guides.js';
 import { createDialogue } from './dialogue.js';
@@ -53,6 +54,7 @@ const state = {
   report: null,
   selection: 0,
   overview: false,
+  depth: false,
   resumeOverview: false,
   overviewFilter: 'all',
   overviewQuery: '',
@@ -160,6 +162,7 @@ const sync = createSyncPanel({
   backup: () => study.serialize(learning.progress),
   restore: (raw) => study.merge(raw, learning.progress),
 });
+const depth = createDepth({ h, state, choiceAt, labelAt });
 const overview = createOverview({ h, lookup, state, choiceAt, labelAt });
 const lab = workbench({
   reader,
@@ -278,6 +281,8 @@ function resetReadout() {
   state.sourceOffset = null;
   state.overview = false;
   state.resumeOverview = false;
+  state.depth = false;
+  state.resumeDepth = false;
   state.overviewQuery = '';
   state.overviewFilter = 'all';
   overview.clear();
@@ -972,6 +977,15 @@ function topicAnalysis(t, side, context) {
       )
       .join('') +
     '</fieldset>' +
+    (context === 'result'
+      ? '<div class="flow"><small class="decomp-warn">' +
+        h(gapOf(examine(selectedResult().hit, state.input, t), t, side)) +
+        '</small>' +
+        (entry
+          ? '<button type="button" data-unset-choice class="text-link">暂不选立场</button>'
+          : '') +
+        '</div>'
+      : '') +
     (context === 'topic'
       ? corpusButton('topic', entry ? '用当前主张查找语料' : '用这个问题查找语料')
       : '') +
@@ -1329,6 +1343,10 @@ function renderMatches() {
   const expandedComparisons = box.querySelector('.together')?.open;
   const common = head + (state.overview ? '' : lab.logicSummary(report)) + factNote(report.facts);
   const exportAction = `<div class="report-export"><button class="text-link" type="button" data-download-report>导出全文对读 ↓</button><span>TXT 包含全部线索、相关原句、理由和出处。</span></div>`;
+  if (state.depth) {
+    box.innerHTML = head + depth.page() + exportAction;
+    return;
+  }
   if (state.overview) {
     box.innerHTML = common + overview.page() + lab.logicSummary(report) + exportAction;
     if (showFacts && box.querySelector('.fact-note')) box.querySelector('.fact-note').open = true;
@@ -1382,12 +1400,15 @@ function renderMatches() {
     '<div class="reading-caption"><span class="reading-type">' +
     h(classify(hit)) +
     '</span>' +
-    (state.resumeOverview
-      ? '<button type="button" class="text-link" data-mode="overview" data-resume-overview>回到总览</button>'
-      : '') +
+    (state.resumeDepth
+      ? '<button class="text-link" data-mode="depth" data-resume-depth>返回拆解</button>'
+      : state.resumeOverview
+        ? '<button type="button" class="text-link" data-mode="overview" data-resume-overview>回到总览</button>'
+        : '') +
     '<button type="button" class="text-link" data-locate>定位原句 ↑</button></div>' +
     peerLinks +
     describeClaim(examine(hit, state.input, topic), h) +
+    (hit.unsure ? '<p class="small-note">原句有明确保留，暂不推定立场。</p>' : '') +
     (hit.related ? '' : excerpt(hit) + reasoningGuide(hit)) +
     '<div class="flow dialogue-entry">' +
     link('dialogue', null, '追问练习与 AI 分析 →', 'button primary') +
@@ -1611,7 +1632,7 @@ function render(move = false) {
     const target =
       (state.jump === 'edit'
         ? document.querySelector('#passage')
-        : document.querySelector('#reading-detail, .no-matches, .overview')) ??
+        : document.querySelector('#reading-detail, .no-matches, .overview, .decomposition')) ??
       document.querySelector('#passage');
     state.jump = false;
     if (target?.id === 'reading-detail') target.setAttribute('tabindex', '-1');
@@ -1681,6 +1702,7 @@ main.addEventListener('submit', (event) => {
   }
 });
 main.addEventListener('change', async (event) => {
+  if (event.target.hasAttribute('data-depth-select')) return depth.jump(event.target.value);
   if (event.target.id !== 'notes-file') return;
   const file = event.target.files[0];
   if (!file) return;
@@ -1784,6 +1806,7 @@ main.addEventListener('click', (event) => {
   }
   if (b.hasAttribute('data-back-to-text') || b.dataset.returnReading !== undefined) {
     if (b.dataset.returnReading !== undefined) {
+      state.depth = false;
       state.selection = Number(b.dataset.returnReading);
       state.overview = false;
       state.sourceOffset = null;
@@ -1943,12 +1966,28 @@ main.addEventListener('click', (event) => {
     return;
   }
   if (b.hasAttribute('data-download-report')) {
-    downloadText('哲思图谱-全文对读.txt', overview.exportReport());
+    downloadText('哲思图谱-全文对读.txt', overview.exportReport() + '\n' + depth.exportText());
+    return;
+  }
+  if (b.hasAttribute('data-unset-choice')) {
+    setChoices(null, 'result');
+    document.querySelector('.position-select button')?.focus({ preventScroll: true });
+    return;
+  }
+  if (b.dataset.depthJump !== undefined) return depth.jump(b.dataset.depthJump);
+  if (b.dataset.depthEdit !== undefined) {
+    const s = state.report.hits[Number(b.dataset.depthEdit)].segment;
+    const f = document.getElementById('passage');
+    f.focus();
+    f.setSelectionRange(s.start, s.end ?? s.start + s.text.length);
+    f.scrollIntoView({ block: 'center' });
     return;
   }
   if (b.dataset.mode) {
+    state.depth = b.dataset.mode === 'depth';
     state.overview = b.dataset.mode === 'overview';
     renderMatches();
+    if (b.hasAttribute('data-resume-depth')) return depth.jump(state.selection);
     const line =
       b.hasAttribute('data-resume-overview') && main.querySelector('.overview-row[aria-current]');
     if (line) {
@@ -2025,7 +2064,11 @@ main.addEventListener('click', (event) => {
     b.dataset.pairReading !== undefined ||
     b.dataset.step
   ) {
-    if (b.dataset.openReading !== undefined) state.resumeOverview = true;
+    if (b.dataset.openReading !== undefined) {
+      state.resumeOverview = state.overview;
+      state.resumeDepth = state.depth;
+    }
+    state.depth = false;
     state.selection = b.dataset.step
       ? state.selection + Number(b.dataset.step)
       : Number(

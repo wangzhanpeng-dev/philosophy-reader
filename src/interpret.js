@@ -1,3 +1,4 @@
+import {refineDirection} from './depth.js';
 import { createChineseSearch } from './chinese.js';
 import { findReadings, splitPassage, rankFragment } from './search.js';
 import { makeSemanticIndex } from './semantic.js';
@@ -82,6 +83,7 @@ export function makeReader(index, catalog, debates, passages) {
     const spans = [];
     const known = new Set();
     for (const h of report.hits) {
+      refineDirection(h);
       if (h.kind === 'topic') known.add(h.item.id);
       const parts = h.evidence ?? [h.segment];
       for (const s of parts) {
@@ -174,6 +176,7 @@ export function makeReader(index, catalog, debates, passages) {
           evidence: [segment],
           alternatives: r.topics.slice(1).filter((t) => t.score > 0.46),
         };
+        refineDirection(hit);
         known.add(best.item.id);
         report.hits.push(hit);
         spans.push([start, end, hit]);

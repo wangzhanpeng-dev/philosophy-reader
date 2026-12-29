@@ -114,8 +114,8 @@ export function createOverview({ h, lookup, state, choiceAt, labelAt }) {
   const rows = () => state.report.hits.map((_, i) => row(i));
   function header() {
     return `<div class="result-modes" role="group" aria-label="对读方式">
-    <button type="button" data-mode="detail" aria-pressed="${!state.overview}">逐条对读</button>
-    <button type="button" data-mode="overview" aria-pressed="${state.overview}">全文总览</button></div>`;
+    <button type="button" data-mode="detail" aria-pressed="${!state.overview && !state.depth}">逐条对读</button>
+    <button type="button" data-mode="overview" aria-pressed="${state.overview}">全文总览</button><button type="button" data-mode="depth" aria-pressed="${!!state.depth}">论证拆解</button></div>`;
   }
   function card(r) {
     const reasons = r.lanes
